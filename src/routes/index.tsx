@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { createContext, useContext, useEffect, useRef, useState, type ChangeEvent, type FormEvent, type MouseEvent, type UIEvent } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
+import storeAvatar from "@/assets/uploads/36420.jpg";
 import safetyKitImage from "@/assets/uploads/36415.png";
 import { cn } from "@/lib/utils";
 import { KITS, SHOP, SHIPPING, couponDiscount, money, validCpf, type Product } from "@/lib/storefront-data";
@@ -2257,6 +2258,8 @@ function SourceMarkup(){const ctx=useStoreContext();return (<><div id="photo-she
 <Button type="button" data-close-checkout="" aria-label="Voltar" className={"ttc-back"} variant={"source"} size={"source"}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M15 18 9 12l6-6"></path>
 </svg>
 </Button>
+
+<img src={storeAvatar} alt="Logo SOARFLY" className="ttc-store-avatar" />
 
 <span className={"mx-storebrand on-orange"}><span ><b >{"Kit Ferramenta"}</b>
 <small >{"SOARFLY"}</small>
