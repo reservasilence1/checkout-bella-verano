@@ -183,19 +183,19 @@ function SourceMarkup(){const ctx=useStoreContext();return (<>
 <section aria-label="Imagens do produto" className={"product-gallery"}>
 <div tabIndex={0} className={"gallery-track"} ref={ctx.galleryRef} onScroll={ctx.onGalleryScroll}>
 <div className={"gallery-slide"}>
-<img data-gallery-hero="" src="/__l5e/assets-v1/dfe1a861-af9c-4f59-9dc3-6d0a05b3ef4e/lojas--mixmor--omo-pro.webp" alt="Lava Roupas L\u00edquido Profissional Omo Pro 7L" className={"product-image-module__scEh1G__rounded"} />
+<img data-gallery-hero="" src="/__l5e/assets-v1/dfe1a861-af9c-4f59-9dc3-6d0a05b3ef4e/lojas--mixmor--omo-pro.webp" alt="Lava Roupas Líquido Profissional Omo Pro 7L" className={"product-image-module__scEh1G__rounded"} />
 </div>
 
 <div className={"gallery-slide"}>
-<img src="/__l5e/assets-v1/87b1bcde-91d5-4e5d-a918-b0350f6d1a16/lojas--omo--produtos--produto1--imagens--mulher-600.webp" alt="Pague 2, Leve 3 \u2014 imagem 2" className={"product-image-module__scEh1G__rounded"} />
+<img src="/__l5e/assets-v1/87b1bcde-91d5-4e5d-a918-b0350f6d1a16/lojas--omo--produtos--produto1--imagens--mulher-600.webp" alt="Pague 2, Leve 3 — imagem 2" className={"product-image-module__scEh1G__rounded"} />
 </div>
 
 <div className={"gallery-slide"}>
-<img src="/__l5e/assets-v1/9e6bf1aa-4ab8-41c2-a305-3e6f38801ac7/lojas--omo--produtos--produto1--imagens--imagem2-600.webp" alt="Pague 2, Leve 3 \u2014 imagem 3" className={"product-image-module__scEh1G__rounded"} />
+<img src="/__l5e/assets-v1/9e6bf1aa-4ab8-41c2-a305-3e6f38801ac7/lojas--omo--produtos--produto1--imagens--imagem2-600.webp" alt="Pague 2, Leve 3 — imagem 3" className={"product-image-module__scEh1G__rounded"} />
 </div>
 
 <div className={"gallery-slide"}>
-<img src="/__l5e/assets-v1/8e60d76b-2546-44b0-8aa5-0adeded10e7c/lojas--omo--produtos--produto1--imagens--imagem3-600.webp" alt="Pague 2, Leve 3 \u2014 imagem 4" className={"product-image-module__scEh1G__rounded"} />
+<img src="/__l5e/assets-v1/8e60d76b-2546-44b0-8aa5-0adeded10e7c/lojas--omo--produtos--produto1--imagens--imagem3-600.webp" alt="Pague 2, Leve 3 — imagem 4" className={"product-image-module__scEh1G__rounded"} />
 </div>
 
 </div>
@@ -206,7 +206,7 @@ function SourceMarkup(){const ctx=useStoreContext();return (<>
 
 </Button>
 
-<Button type="button" aria-label="Pr\u00f3xima imagem" className={"gallery-arrow gallery-arrow-next"} variant={"source"} size={"source"}>
+<Button type="button" aria-label="Próxima imagem" className={"gallery-arrow gallery-arrow-next"} variant={"source"} size={"source"}>
 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"><path d="m9 18 6-6-6-6"></path>
 </svg>
 
@@ -220,7 +220,7 @@ function SourceMarkup(){const ctx=useStoreContext();return (<>
 
 </section>
 
-<div aria-label="Oferta rel\u00e2mpago" className={"flash-offer"}>
+<div aria-label="Oferta relâmpago" className={"flash-offer"}>
 <span className={"flash-pricing"}>
 <span className={"flash-price-row"}>
 <span className={"flash-badge"}>{"-"}<span data-anchor-off="">{"50"}</span>
@@ -291,7 +291,7 @@ function SourceMarkup(){const ctx=useStoreContext();return (<>
 </div>
 
 <div className={"anchor-meta"}>
-<a href="#avaliacoes" aria-label="Nota 4.9, 280 ou mais avalia\u00e7\u00f5es" className={"offer-social"}>
+<a href="#avaliacoes" aria-label="Nota 4.9, 280 ou mais avaliações" className={"offer-social"}>
 <span className={"rating-value"}>{"4.9 "}<svg viewBox="0 0 24 24" width="13" height="13" className={"source-inline-12"}><path d="m12 2.8 2.7 5.6 6.2.9-4.5 4.3 1.1 6.1L12 16.8 6.5 19.7l1.1-6.1L3.1 9.3l6.2-.9L12 2.8z"></path>
 </svg>
 </span>
@@ -566,7 +566,7 @@ function SourceMarkup(){const ctx=useStoreContext();return (<>
 </details>
 
 <div className={"customer-protections-module__vxuQzG__wrapper"}>
-<Button type="button" data-open-sheet="protect-sheet" aria-label="Ver prote\u00e7\u00e3o do cliente" className={"customer-protections-module__vxuQzG__card"} variant={"source"} size={"source"}>
+<Button type="button" data-open-sheet="protect-sheet" aria-label="Ver proteção do cliente" className={"customer-protections-module__vxuQzG__card"} variant={"source"} size={"source"}>
 <span className={"customer-protections-module__vxuQzG__heading"}>
 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6Z"></path>
 <path d="m8 12 3 3 5-6"></path>
@@ -618,7 +618,7 @@ function SourceMarkup(){const ctx=useStoreContext();return (<>
 </h2>
 
 <div className={"coupon-list"}>
-<Button type="button" data-coupon="OMO5" aria-label="Cupom OMO5 \u2014 R$ 5,00 de desconto" className={"coupon"} variant={"source"} size={"source"} disabled={false}>
+<Button type="button" data-coupon="OMO5" aria-label="Cupom OMO5 — R$ 5,00 de desconto" className={"coupon"} variant={"source"} size={"source"} disabled={false}>
 <span className={"coupon-value"}><span className={"coupon-amount"}><small >{"R$"}</small>
 <strong >{"5"}</strong>
 </span>
@@ -633,7 +633,7 @@ function SourceMarkup(){const ctx=useStoreContext();return (<>
 
 </Button>
 
-<Button type="button" data-coupon="PIX7" aria-label="Cupom PIX7 \u2014 R$ 7,00 de desconto" className={"coupon"} variant={"source"} size={"source"} disabled={false}>
+<Button type="button" data-coupon="PIX7" aria-label="Cupom PIX7 — R$ 7,00 de desconto" className={"coupon"} variant={"source"} size={"source"} disabled={false}>
 <span className={"coupon-value"}><span className={"coupon-amount"}><small >{"R$"}</small>
 <strong >{"7"}</strong>
 </span>
@@ -648,7 +648,7 @@ function SourceMarkup(){const ctx=useStoreContext();return (<>
 
 </Button>
 
-<Button type="button" data-coupon="PROMO15" aria-label="Cupom PROMO15 \u2014 R$ 15,00 de desconto" className={"coupon"} variant={"source"} size={"source"} disabled={true}>
+<Button type="button" data-coupon="PROMO15" aria-label="Cupom PROMO15 — R$ 15,00 de desconto" className={"coupon"} variant={"source"} size={"source"} disabled={true}>
 <span className={"coupon-value"}><span className={"coupon-amount"}><small >{"R$"}</small>
 <strong >{"15"}</strong>
 </span>
@@ -811,7 +811,7 @@ function SourceMarkup(){const ctx=useStoreContext();return (<>
 <span aria-hidden="true" className={"reviews-module__rkvcnq__scoreSeparator"}>{"·"}</span>
 <small >{"12.847 avaliações"}</small>
 </div>
-<div aria-label="Distribui\u00e7\u00e3o das avalia\u00e7\u00f5es" className={"rating-bars"}><div className={"rating-bar"}><span >{"5 "}<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
+<div aria-label="Distribuição das avaliações" className={"rating-bars"}><div className={"rating-bar"}><span >{"5 "}<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
 </svg>
 </span>
 <div ><i className={"source-inline-162"}></i>
@@ -849,7 +849,7 @@ function SourceMarkup(){const ctx=useStoreContext();return (<>
 </div>
 </div>
 <div className={"reviews-module__rkvcnq__photoSection"}><h3 >{"Fotos de avaliações"}</h3>
-<div aria-label="Fotos de avalia\u00e7\u00f5es" className={"reviews-module__rkvcnq__photoGallery"}><Button type="button" aria-label="Ampliar foto 1 de Eduardo Ranieri" data-photo="/__l5e/assets-v1/549621d0-b9d4-451c-a7fd-d8db53ccbb5b/lojas--omo--produtos--produto1--depoimentos--imagens--img-omo3.webp" data-alt="Foto enviada por Eduardo Ranieri" className={"reviews-module__rkvcnq__galleryPhoto"} variant={"source"} size={"source"}><img src="/__l5e/assets-v1/549621d0-b9d4-451c-a7fd-d8db53ccbb5b/lojas--omo--produtos--produto1--depoimentos--imagens--img-omo3.webp" alt="Foto enviada por Eduardo Ranieri" width="120" height="120" loading="lazy" /><div className={"reviews-module__rkvcnq__photoCaption"}><div ><img src="/__l5e/assets-v1/04ec55fe-aff7-4ee2-8134-95b38031f470/images--avatares--avatar3.webp" alt="" width="16" height="16" loading="lazy" /><span >{"Eduardo Ranieri"}</span>
+<div aria-label="Fotos de avaliações" className={"reviews-module__rkvcnq__photoGallery"}><Button type="button" aria-label="Ampliar foto 1 de Eduardo Ranieri" data-photo="/__l5e/assets-v1/549621d0-b9d4-451c-a7fd-d8db53ccbb5b/lojas--omo--produtos--produto1--depoimentos--imagens--img-omo3.webp" data-alt="Foto enviada por Eduardo Ranieri" className={"reviews-module__rkvcnq__galleryPhoto"} variant={"source"} size={"source"}><img src="/__l5e/assets-v1/549621d0-b9d4-451c-a7fd-d8db53ccbb5b/lojas--omo--produtos--produto1--depoimentos--imagens--img-omo3.webp" alt="Foto enviada por Eduardo Ranieri" width="120" height="120" loading="lazy" /><div className={"reviews-module__rkvcnq__photoCaption"}><div ><img src="/__l5e/assets-v1/04ec55fe-aff7-4ee2-8134-95b38031f470/images--avatares--avatar3.webp" alt="" width="16" height="16" loading="lazy" /><span >{"Eduardo Ranieri"}</span>
 </div>
 <span role="img" aria-label="5 de 5 estrelas" className={"stars"}><svg width="12" height="12" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
 </svg>
@@ -894,7 +894,7 @@ function SourceMarkup(){const ctx=useStoreContext();return (<>
 </span>
 </div>
 </Button>
-<Button type="button" aria-label="Ampliar foto 1 de Patr\u00edcia Nogueira" data-photo="/__l5e/assets-v1/46be83a8-87c4-4f78-aa28-3f82d3ad9fac/lojas--omo--produtos--produto1--depoimentos--imagens--ugc-maquina.png" data-alt="Foto enviada por Patr\u00edcia Nogueira" className={"reviews-module__rkvcnq__galleryPhoto"} variant={"source"} size={"source"}><img src="/__l5e/assets-v1/46be83a8-87c4-4f78-aa28-3f82d3ad9fac/lojas--omo--produtos--produto1--depoimentos--imagens--ugc-maquina.png" alt="Foto enviada por Patr\u00edcia Nogueira" width="120" height="120" loading="lazy" /><div className={"reviews-module__rkvcnq__photoCaption"}><div ><img src="/__l5e/assets-v1/7a8dcb2a-65f2-435c-b9cd-d22e8c0ee667/images--avatares--avatar22.webp" alt="" width="16" height="16" loading="lazy" /><span >{"Patrícia Nogueira"}</span>
+<Button type="button" aria-label="Ampliar foto 1 de Patrícia Nogueira" data-photo="/__l5e/assets-v1/46be83a8-87c4-4f78-aa28-3f82d3ad9fac/lojas--omo--produtos--produto1--depoimentos--imagens--ugc-maquina.png" data-alt="Foto enviada por Patrícia Nogueira" className={"reviews-module__rkvcnq__galleryPhoto"} variant={"source"} size={"source"}><img src="/__l5e/assets-v1/46be83a8-87c4-4f78-aa28-3f82d3ad9fac/lojas--omo--produtos--produto1--depoimentos--imagens--ugc-maquina.png" alt="Foto enviada por Patrícia Nogueira" width="120" height="120" loading="lazy" /><div className={"reviews-module__rkvcnq__photoCaption"}><div ><img src="/__l5e/assets-v1/7a8dcb2a-65f2-435c-b9cd-d22e8c0ee667/images--avatares--avatar22.webp" alt="" width="16" height="16" loading="lazy" /><span >{"Patrícia Nogueira"}</span>
 </div>
 <span role="img" aria-label="5 de 5 estrelas" className={"stars"}><svg width="12" height="12" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
 </svg>
@@ -909,7 +909,7 @@ function SourceMarkup(){const ctx=useStoreContext();return (<>
 </span>
 </div>
 </Button>
-<Button type="button" aria-label="Ampliar foto 2 de Patr\u00edcia Nogueira" data-photo="/__l5e/assets-v1/ec880656-edd2-4dc1-a04e-482c4dc4bdc5/lojas--omo--produtos--produto1--depoimentos--imagens--ugc-maquina2.webp" data-alt="Foto enviada por Patr\u00edcia Nogueira" className={"reviews-module__rkvcnq__galleryPhoto"} variant={"source"} size={"source"}><img src="/__l5e/assets-v1/ec880656-edd2-4dc1-a04e-482c4dc4bdc5/lojas--omo--produtos--produto1--depoimentos--imagens--ugc-maquina2.webp" alt="Foto enviada por Patr\u00edcia Nogueira" width="120" height="120" loading="lazy" /><div className={"reviews-module__rkvcnq__photoCaption"}><div ><img src="/__l5e/assets-v1/7a8dcb2a-65f2-435c-b9cd-d22e8c0ee667/images--avatares--avatar22.webp" alt="" width="16" height="16" loading="lazy" /><span >{"Patrícia Nogueira"}</span>
+<Button type="button" aria-label="Ampliar foto 2 de Patrícia Nogueira" data-photo="/__l5e/assets-v1/ec880656-edd2-4dc1-a04e-482c4dc4bdc5/lojas--omo--produtos--produto1--depoimentos--imagens--ugc-maquina2.webp" data-alt="Foto enviada por Patrícia Nogueira" className={"reviews-module__rkvcnq__galleryPhoto"} variant={"source"} size={"source"}><img src="/__l5e/assets-v1/ec880656-edd2-4dc1-a04e-482c4dc4bdc5/lojas--omo--produtos--produto1--depoimentos--imagens--ugc-maquina2.webp" alt="Foto enviada por Patrícia Nogueira" width="120" height="120" loading="lazy" /><div className={"reviews-module__rkvcnq__photoCaption"}><div ><img src="/__l5e/assets-v1/7a8dcb2a-65f2-435c-b9cd-d22e8c0ee667/images--avatares--avatar22.webp" alt="" width="16" height="16" loading="lazy" /><span >{"Patrícia Nogueira"}</span>
 </div>
 <span role="img" aria-label="5 de 5 estrelas" className={"stars"}><svg width="12" height="12" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
 </svg>
@@ -1001,7 +1001,7 @@ function SourceMarkup(){const ctx=useStoreContext();return (<>
 </Button>
 </div>
 </div>
-<div aria-label="Filtrar avalia\u00e7\u00f5es" className={"review-filters"}><Button type="button" data-star="all" aria-pressed="true" variant={"source"} size={"source"}>{"Todas (17)"}</Button>
+<div aria-label="Filtrar avaliações" className={"review-filters"}><Button type="button" data-star="all" aria-pressed="true" variant={"source"} size={"source"}>{"Todas (17)"}</Button>
 <Button type="button" data-star="5" aria-pressed="false" variant={"source"} size={"source"}>{"5★ (15)"}</Button>
 <Button type="button" data-star="4" aria-pressed="false" variant={"source"} size={"source"}>{"4★ (2)"}</Button>
 </div>
@@ -1085,8 +1085,8 @@ function SourceMarkup(){const ctx=useStoreContext();return (<>
 <span >{"Compra confirmada"}</span>
 </div>
 <div className={"reviews-module__rkvcnq__reviewBody"}><p className={"review-text"}>{"É o melhor sabão líquido que já comprei. Lavo roupas 2 vezes na semana, muitas roupas. Durabilidade para mim é de 3 a 4 meses. Lava super bem, espuma super bem. Custo benefício para mim é ótimo."}</p>
-<div className={"review-media reviews-module__rkvcnq__reviewThumbnails"}><Button type="button" aria-label="Ampliar foto 1 de Patr\u00edcia Nogueira" data-photo="/__l5e/assets-v1/46be83a8-87c4-4f78-aa28-3f82d3ad9fac/lojas--omo--produtos--produto1--depoimentos--imagens--ugc-maquina.png" data-alt="Foto enviada por Patr\u00edcia Nogueira" variant={"source"} size={"source"}><img src="/__l5e/assets-v1/46be83a8-87c4-4f78-aa28-3f82d3ad9fac/lojas--omo--produtos--produto1--depoimentos--imagens--ugc-maquina.png" alt="Foto enviada por Patr\u00edcia Nogueira" loading="lazy" width="60" height="60" /></Button>
-<Button type="button" aria-label="Ampliar foto 2 de Patr\u00edcia Nogueira" data-photo="/__l5e/assets-v1/ec880656-edd2-4dc1-a04e-482c4dc4bdc5/lojas--omo--produtos--produto1--depoimentos--imagens--ugc-maquina2.webp" data-alt="Foto enviada por Patr\u00edcia Nogueira" variant={"source"} size={"source"}><img src="/__l5e/assets-v1/ec880656-edd2-4dc1-a04e-482c4dc4bdc5/lojas--omo--produtos--produto1--depoimentos--imagens--ugc-maquina2.webp" alt="Foto enviada por Patr\u00edcia Nogueira" loading="lazy" width="60" height="60" /></Button>
+<div className={"review-media reviews-module__rkvcnq__reviewThumbnails"}><Button type="button" aria-label="Ampliar foto 1 de Patrícia Nogueira" data-photo="/__l5e/assets-v1/46be83a8-87c4-4f78-aa28-3f82d3ad9fac/lojas--omo--produtos--produto1--depoimentos--imagens--ugc-maquina.png" data-alt="Foto enviada por Patrícia Nogueira" variant={"source"} size={"source"}><img src="/__l5e/assets-v1/46be83a8-87c4-4f78-aa28-3f82d3ad9fac/lojas--omo--produtos--produto1--depoimentos--imagens--ugc-maquina.png" alt="Foto enviada por Patrícia Nogueira" loading="lazy" width="60" height="60" /></Button>
+<Button type="button" aria-label="Ampliar foto 2 de Patrícia Nogueira" data-photo="/__l5e/assets-v1/ec880656-edd2-4dc1-a04e-482c4dc4bdc5/lojas--omo--produtos--produto1--depoimentos--imagens--ugc-maquina2.webp" data-alt="Foto enviada por Patrícia Nogueira" variant={"source"} size={"source"}><img src="/__l5e/assets-v1/ec880656-edd2-4dc1-a04e-482c4dc4bdc5/lojas--omo--produtos--produto1--depoimentos--imagens--ugc-maquina2.webp" alt="Foto enviada por Patrícia Nogueira" loading="lazy" width="60" height="60" /></Button>
 </div>
 </div>
 <div className={"review-media reviews-module__rkvcnq__reviewVideo"}></div>
@@ -1675,7 +1675,7 @@ function SourceMarkup(){const ctx=useStoreContext();return (<>
 
 <div className={"mx-row"}>
 <article className={"mx-card"}>
-<div className={"mx-photo"}><img src="/__l5e/assets-v1/94b54170-7551-4610-a7fa-060948e82ab3/lojas--mixmor--valvula.webp" alt="V\u00e1lvula pump" /><Button type="button" data-shop-add="valvula" aria-label="Adicionar V\u00e1lvula pump" className={"mx-plus"} variant={"source"} size={"source"}><span >{"+"}</span>
+<div className={"mx-photo"}><img src="/__l5e/assets-v1/94b54170-7551-4610-a7fa-060948e82ab3/lojas--mixmor--valvula.webp" alt="Válvula pump" /><Button type="button" data-shop-add="valvula" aria-label="Adicionar Válvula pump" className={"mx-plus"} variant={"source"} size={"source"}><span >{"+"}</span>
 </Button>
 </div>
 
@@ -1834,7 +1834,7 @@ function SourceMarkup(){const ctx=useStoreContext();return (<>
 </section>
 
 <div className={"mx-banner"}>
-<img src="/__l5e/assets-v1/65e635e1-2f93-4271-b605-ae3583bf9c7c/lojas--mixmor--ofertas.jpg" alt="Mix Mor \u2014 Corra e garanta as melhores ofertas" />
+<img src="/__l5e/assets-v1/65e635e1-2f93-4271-b605-ae3583bf9c7c/lojas--mixmor--ofertas.jpg" alt="Mix Mor — Corra e garanta as melhores ofertas" />
 </div>
 
 <section className={"mx-block"}>
@@ -1954,7 +1954,7 @@ function SourceMarkup(){const ctx=useStoreContext();return (<>
 
 </div>
 
-<nav id="buybar" aria-label="A\u00e7\u00f5es do produto" className={"product-purchase-bar-module__IK5SXq__bar"}>
+<nav id="buybar" aria-label="Ações do produto" className={"product-purchase-bar-module__IK5SXq__bar"}>
 <Button type="button" data-open-sheet="chat-sheet" aria-label="Conversar agora" className={"shp-bar-ico"} variant={"source"} size={"source"}>
 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M6 17.5 4 20V6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v8A2.5 2.5 0 0 1 17.5 17H8z"></path>
 </svg>
@@ -1992,7 +1992,7 @@ function SourceMarkup(){const ctx=useStoreContext();return (<>
 <div className={"customer-protections-module__vxuQzG__header"}>
 <h2 id="protect-title">{"Proteção do cliente"}</h2>
 
-<Button type="button" data-close-sheet="" aria-label="Fechar prote\u00e7\u00e3o do cliente" className={"customer-protections-module__vxuQzG__close"} variant={"source"} size={"source"}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"></path>
+<Button type="button" data-close-sheet="" aria-label="Fechar proteção do cliente" className={"customer-protections-module__vxuQzG__close"} variant={"source"} size={"source"}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"></path>
 </svg>
 </Button>
 
@@ -2123,7 +2123,7 @@ function SourceMarkup(){const ctx=useStoreContext();return (<>
 <div id="omo-chat-chips" className={"chips"}><ChatChips /></div>
 
 <form id="omo-chat-form" onSubmit={ctx.onSubmit}>
-<input id="omo-chat-input" placeholder="Digite sua d\u00favida..." autoComplete="off" maxLength={500} value={ctx.chatInput} onChange={(e)=>ctx.setChatInput(e.target.value)} />
+<input id="omo-chat-input" placeholder="Digite sua dúvida..." autoComplete="off" maxLength={500} value={ctx.chatInput} onChange={(e)=>ctx.setChatInput(e.target.value)} />
 <Button type="submit" variant={"source"} size={"source"}>{"Enviar"}</Button>
 
 </form>
@@ -2448,7 +2448,7 @@ function SourceMarkup(){const ctx=useStoreContext();return (<>
 <div className={"ttc-grid"}>
 <label ><span >{"Número"}</span>
 
-<input id="number" placeholder="N\u00ba" className={"tt-input"} value={ctx.fields["number"]??""} onChange={ctx.onFieldChange} onBlur={ctx.onFieldBlur} />
+<input id="number" placeholder="Nº" className={"tt-input"} value={ctx.fields["number"]??""} onChange={ctx.onFieldChange} onBlur={ctx.onFieldBlur} />
 <small data-error-for="number" className={"ttc-err"} hidden={!ctx.errors["number"]}>{ctx.errors["number"]}</small>
 
 </label>
