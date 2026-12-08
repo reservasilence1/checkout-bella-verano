@@ -2261,8 +2261,8 @@ function SourceMarkup(){const ctx=useStoreContext();return (<><div id="photo-she
 
 <img src={storeAvatar} alt="Logo SOARFLY" className="ttc-store-avatar" />
 
-<span className={"mx-storebrand on-orange"}><span ><b >{"Kit Ferramenta"}</b>
-<small >{"SOARFLY"}</small>
+<span className={"mx-storebrand on-orange"}><span ><b >{"SOARFLY Tools BR"}</b>
+<small >{"18.0K vendido(s)"}</small>
 </span>
 </span>
 
