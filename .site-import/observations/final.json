@@ -1,0 +1,28 @@
+[
+  {
+    "route": "/",
+    "viewport": "desktop",
+    "controls": [
+      "review pagination",
+      "helpful votes",
+      "photo viewer",
+      "shop category filter",
+      "identity validation"
+    ],
+    "status": "passed",
+    "errors": []
+  },
+  {
+    "route": "/",
+    "viewport": "phone",
+    "controls": [
+      "review pagination",
+      "helpful votes",
+      "photo viewer",
+      "shop category filter",
+      "identity validation"
+    ],
+    "status": "passed",
+    "errors": []
+  }
+]
