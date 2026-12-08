@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 import { KITS, SHOP, SHIPPING, couponDiscount, money, validCpf, type Product } from "@/lib/storefront-data";
 
 export const Route = createFileRoute("/")({
- head:()=>({meta:[{title:"Mix Mor | Lava Roupas OMO Pro 7L"},{name:"description",content:"Lava Roupas Líquido Profissional OMO Pro 7L. Confira os kits, produtos da Mix Mor e opções de entrega."},{property:"og:title",content:"Mix Mor | Lava Roupas OMO Pro 7L"},{property:"og:description",content:"Confira OMO Pro 7L, kits e produtos da Mix Mor."},{property:"og:type",content:"website"},{name:"twitter:card",content:"summary_large_image"}],links:[{rel:"stylesheet",href:"https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"}]}),
+ head:()=>({meta:[{title:"Kit Ferramenta | SOARFLY 4 em 1 48Vf"},{name:"description",content:"Kit de ferramentas SOARFLY 4 em 1 sem fio, com baterias de íon-lítio 48Vf, acessórios e maleta reforçada."},{property:"og:title",content:"Kit Ferramenta | SOARFLY 4 em 1 48Vf"},{property:"og:description",content:"Conheça o kit de ferramentas SOARFLY 4 em 1."},{property:"og:type",content:"website"},{name:"twitter:card",content:"summary_large_image"}],links:[{rel:"stylesheet",href:"https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"}]}),
  component:Storefront,
 });
 type Panel = "kit"|"cart"|"checkout"|"chat"|"protect"|"search"|"coupon"|"photo"|null;
@@ -15,7 +15,7 @@ interface CepResult {logradouro?:string; bairro?:string; localidade?:string; uf?
 const digits=(value:string):string=>value.replace(/\D/g,"");
 function useStore(){
  const [panel,setPanel]=useState<Panel>("checkout");const [kitId,setKitId]=useState("kit1");const [pick,setPick]=useState("");
- const [qty,setQty]=useState(1);const [inCart,setInCart]=useState(false);const [coupon,setCoupon]=useState("");
+ const [qty,setQty]=useState(1);const [inCart,setInCart]=useState(true);const [coupon,setCoupon]=useState("");
  const [shopQty,setShopQty]=useState<Record<string,number>>({});const [shopOpen,setShopOpen]=useState(false);const [shopTab,setShopTab]=useState("comprar");const [category,setCategory]=useState("");
  const [search,setSearch]=useState("");const [saved,setSaved]=useState(false);const [following,setFollowing]=useState(false);const [live,setLive]=useState(false);
  const [step,setStep]=useState(1);const [shipping,setShipping]=useState("free");const [fields,setFields]=useState<Record<string,string>>({});const [errors,setErrors]=useState<Record<string,string>>({});const [formError,setFormError]=useState("");
@@ -71,10 +71,10 @@ function Storefront(){const ctx=useStore();return <StoreContext.Provider value={
 function ProductCard({item}:{item:Product}){const ctx=useStoreContext();return <article className="mx-card" data-cat={item.cat}><div className="mx-photo">{item.off&&<i className="mx-off">{item.off}</i>}<img src={item.image} alt={item.name} loading="lazy"/><Button variant="source" size="source" className="mx-plus" data-shop-add={item.id} aria-label={`Adicionar ${item.name}`}><span>+</span>{(ctx.shopQty[item.id]??0)>0&&<b>{ctx.shopQty[item.id]}</b>}</Button></div>{item.flags&&<span className="mx-flags">{item.flags}</span>}<p>{item.name}</p><strong>{money(item.price)}{item.pix&&<small> no Pix</small>}</strong><em><u>★ {item.rating}</u>{item.sold&&` | ${item.sold}`}</em></article>;}
 function ProductGrid({group}:{group:string}){const ctx=useStoreContext();return <>{SHOP.filter(p=>(group==='all'||p.group===group)&&(group!=='all'||!ctx.category||p.cat===ctx.category)).map(item=><ProductCard key={item.id} item={item}/>)}</>;}
 function SearchResults(){const ctx=useStoreContext();const results=SHOP.filter(p=>p.name.toLowerCase().includes(ctx.search.toLowerCase()));return <div className="mx-grid source-search-results">{results.length?results.map(item=><ProductCard key={item.id} item={item}/>):<p>Nenhum produto encontrado.</p>}</div>;}
-function CartItems(){const ctx=useStoreContext();return <>{ctx.inCart&&<div className="sku-top"><img src={ctx.kit.image} alt={ctx.kit.title}/><div><p className="sku-return">Devolução gratuita</p><p className="sku-price">{money(ctx.kit.price*ctx.qty)} <span>no PIX</span></p><p className="sku-was"><s>{money(ctx.kit.compare*ctx.qty)}</s></p></div><div className="sku-qty"><Button variant="source" size="source" data-qty="-1" aria-label="Diminuir">−</Button><b>{ctx.qty}</b><Button variant="source" size="source" data-qty="1" aria-label="Aumentar">+</Button></div></div>}{ctx.extras.map(p=><div className="sku-top source-extra-item" key={p.id}><img src={p.image} alt={p.name}/><div><strong>{p.name}</strong><p className="sku-price">{money(p.price*(ctx.shopQty[p.id]??0))}</p></div><div className="sku-qty"><Button variant="source" size="source" data-shop-remove={p.id} aria-label={`Remover ${p.name}`}>−</Button><b>{ctx.shopQty[p.id]}</b><Button variant="source" size="source" data-shop-add={p.id} aria-label={`Adicionar ${p.name}`}>+</Button></div></div>)}</>;}
+function CartItems(){const ctx=useStoreContext();return <>{ctx.inCart&&<div className="sku-top"><img src={ctx.kit.image} alt={ctx.kit.title}/><div><p className="sku-return">4 ferramentas sem fio · inclui maleta</p><p className="sku-price">{ctx.kit.price>0?money(ctx.kit.price*ctx.qty):"Valor a confirmar"}</p>{ctx.kit.compare>ctx.kit.price&&<p className="sku-was"><s>{money(ctx.kit.compare*ctx.qty)}</s></p>}</div><div className="sku-qty"><Button variant="source" size="source" data-qty="-1" aria-label="Diminuir">−</Button><b>{ctx.qty}</b><Button variant="source" size="source" data-qty="1" aria-label="Aumentar">+</Button></div></div>}{ctx.extras.map(p=><div className="sku-top source-extra-item" key={p.id}><img src={p.image} alt={p.name}/><div><strong>{p.name}</strong><p className="sku-price">{money(p.price*(ctx.shopQty[p.id]??0))}</p></div><div className="sku-qty"><Button variant="source" size="source" data-shop-remove={p.id} aria-label={`Remover ${p.name}`}>−</Button><b>{ctx.shopQty[p.id]}</b><Button variant="source" size="source" data-shop-add={p.id} aria-label={`Adicionar ${p.name}`}>+</Button></div></div>)}</>;}
 function CartBody(){const ctx=useStoreContext();if(!ctx.count)return <div className="cart-empty"><h2 id="cart-title">Sua sacola está vazia</h2><p>Escolha um kit de 7 litros e aproveite a oferta com frete grátis.</p><Button variant="source" size="source" className="drawer-cta" data-open-kits="buy">Ver ofertas</Button></div>;return <><h2 className="sku-title" id="cart-title">{ctx.inCart?ctx.kit.headline:'Sua sacola'}</h2><CartItems/><div className="sku-ship"><span>Entrega em 10 a 12 dias</span><b>Grátis</b></div><p className="sku-pick">OMO · Escolha seu kit e economize mais (3)</p><div className="sku-thumbs">{KITS.map(k=><Button key={k.id} variant="source" size="source" className={cn(ctx.kitId===k.id&&'on')} data-kit={k.id}><img src={k.image} alt=""/><span>{k.unitsLabel}</span></Button>)}</div></>;}
 function CartFooter(){const ctx=useStoreContext();if(!ctx.count)return null;return <><div className="sku-total"><span>Total ({ctx.count} itens)</span><b>{money(ctx.total)}</b></div><Button variant="source" size="source" className="drawer-cta" data-go-checkout>Comprar agora</Button></>;}
-function CheckoutSummary(){const ctx=useStoreContext();return <div className="source-order-summary"><strong>Mix Mor</strong><CartItems/><div className="sku-total"><span>Total {ctx.coupon&&`· ${ctx.coupon}`}</span><b>{money(ctx.total)}</b></div></div>;}
+function CheckoutSummary(){const ctx=useStoreContext();return <div className="source-order-summary"><strong>Kit Ferramenta</strong><CartItems/><div className="sku-total"><span>Total {ctx.coupon&&`· ${ctx.coupon}`}</span><b>{ctx.kit.price>0?money(ctx.total):"Valor a confirmar"}</b></div></div>;}
 function ShippingOptions(){const ctx=useStoreContext();return <>{SHIPPING.map(s=><Button key={s.id} variant="source" size="source" className={cn('source-shipping-option',ctx.shipping===s.id&&'on')} data-ship={s.id} aria-pressed={ctx.shipping===s.id}><span><b>{s.name}</b><small>{s.days}</small></span><strong>{s.price?money(s.price):'Grátis'}</strong></Button>)}{ctx.cep.isPending&&<p role="status">Buscando endereço…</p>}</>;}
 function ChatLog(){const ctx=useStoreContext();const ref=useRef<HTMLDivElement>(null);useEffect(()=>{ref.current?.scrollIntoView({block:'nearest'});},[ctx.messages]);return <>{ctx.messages.map(m=><div key={m.id} className={cn('m',m.role==='user'?'u':'a')}>{m.text}</div>)}<div ref={ref}/></>;}
 function ChatChips(){const ctx=useStoreContext();const menus:Record<string,string[]>={root:['O galão e os kits','Entrega e frete','Pagamento','Rastreio do pedido','Segurança e garantia'],kit:['O que vem em cada kit?','Qual kit compensa mais?','Posso comprar só 1 galão?'],delivery:['Quanto tempo leva para chegar?','Quanto custa o frete?','Quais opções de entrega existem?'],payment:['Como recebo o QR Code?','Onde fica o código Copia e Cola?','O PIX expirou ou deu erro','Meu pagamento já foi confirmado?'],tracking:['Quando recebo o rastreio?','Como acompanho meu pedido?','Não recebi meu rastreio'],security:['É seguro comprar?','Qual é a garantia?','Como funciona troca ou devolução?']};const rootMenus:Record<string,string>={'O galão e os kits':'kit','Entrega e frete':'delivery','Pagamento':'payment','Rastreio do pedido':'tracking','Segurança e garantia':'security'};return <>{(menus[ctx.chatMenu]??menus['root']??[]).map(label=><Button variant="source" size="source" key={label} {...(ctx.chatMenu==='root'?{'data-chat-menu':rootMenus[label]}:{'data-chat-reply':label})}>{label}</Button>)}{ctx.chatMenu!=='root'&&<Button variant="source" size="source" data-chat-menu="root">← Voltar ao menu</Button>}</>;}
@@ -755,7 +755,7 @@ function SourceMarkup(){const ctx=useStoreContext();return (<><div id="photo-she
 <div aria-hidden="true" className={"mall-avatar"}><img src="/__l5e/assets-v1/46027456-70ea-4585-9f4a-85c84469229e/lojas--mixmor--logo.webp" alt="" /></div>
 
 <div className={"mall-seller-copy"}>
-<strong >{"Mix Mor"}</strong>
+<strong >{"Kit Ferramenta"}</strong>
 
 <span >{"Atacado e varejo desde 2018"}</span>
 
@@ -2255,8 +2255,8 @@ function SourceMarkup(){const ctx=useStoreContext();return (<><div id="photo-she
 </svg>
 </Button>
 
-<span className={"mx-storebrand on-orange"}><img src="/__l5e/assets-v1/46027456-70ea-4585-9f4a-85c84469229e/lojas--mixmor--logo.webp" alt="" /><span ><b >{"Mix Mor"}</b>
-<small >{"Especial Black Friday"}</small>
+<span className={"mx-storebrand on-orange"}><span ><b >{"Kit Ferramenta"}</b>
+<small >{"SOARFLY"}</small>
 </span>
 </span>
 
@@ -2376,7 +2376,7 @@ function SourceMarkup(){const ctx=useStoreContext();return (<><div id="photo-she
 <img src="/__l5e/assets-v1/dfbfb703-26ca-4a40-bb6f-c15ffdcf64c5/images--checkout--pix-logo.webp" alt="Pix" />
 </div>
 
-<p className={"copy"}>{"© 2026 Loja Black"}</p>
+<p className={"copy"}>{"© 2026 Kit Ferramenta"}</p>
 
 <div className={"ttc-pill"}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path>
 <path d="m9 12 2 2 4-4"></path>
@@ -2509,7 +2509,7 @@ function SourceMarkup(){const ctx=useStoreContext();return (<><div id="photo-she
 <img src="/__l5e/assets-v1/dfbfb703-26ca-4a40-bb6f-c15ffdcf64c5/images--checkout--pix-logo.webp" alt="Pix" />
 </div>
 
-<p className={"copy"}>{"© 2026 Loja Black"}</p>
+<p className={"copy"}>{"© 2026 Kit Ferramenta"}</p>
 
 <div className={"ttc-pill"}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path>
 <path d="m9 12 2 2 4-4"></path>
@@ -2636,7 +2636,7 @@ function SourceMarkup(){const ctx=useStoreContext();return (<><div id="photo-she
 <img src="/__l5e/assets-v1/dfbfb703-26ca-4a40-bb6f-c15ffdcf64c5/images--checkout--pix-logo.webp" alt="Pix" />
 </div>
 
-<p className={"copy"}>{"© 2026 Loja Black"}</p>
+<p className={"copy"}>{"© 2026 Kit Ferramenta"}</p>
 
 <div className={"ttc-pill"}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path>
 <path d="m9 12 2 2 4-4"></path>
