@@ -1,0 +1,50 @@
+[
+  {
+    "route": "/",
+    "viewport": "desktop",
+    "trigger": "[data-open-cart]",
+    "expected": "#cart-drawer",
+    "preview_status": "passed",
+    "screenshot": "/tmp/browser/sabao-import/preview-desktop-cart.png"
+  },
+  {
+    "route": "/",
+    "viewport": "desktop",
+    "trigger": "[data-open-search]",
+    "expected": "#shp-find",
+    "preview_status": "passed",
+    "screenshot": "/tmp/browser/sabao-import/preview-desktop-search.png"
+  },
+  {
+    "route": "/",
+    "viewport": "desktop",
+    "trigger": "[data-open-sheet=\"chat-sheet\"]",
+    "expected": "#chat-sheet",
+    "preview_status": "passed",
+    "screenshot": "/tmp/browser/sabao-import/preview-desktop-chat.png"
+  },
+  {
+    "route": "/",
+    "viewport": "phone",
+    "trigger": "[data-open-cart]",
+    "expected": "#cart-drawer",
+    "preview_status": "passed",
+    "screenshot": "/tmp/browser/sabao-import/preview-phone-cart.png"
+  },
+  {
+    "route": "/",
+    "viewport": "phone",
+    "trigger": "[data-open-search]",
+    "expected": "#shp-find",
+    "preview_status": "passed",
+    "screenshot": "/tmp/browser/sabao-import/preview-phone-search.png"
+  },
+  {
+    "route": "/",
+    "viewport": "phone",
+    "trigger": "[data-open-sheet=\"chat-sheet\"]",
+    "expected": "#chat-sheet",
+    "preview_status": "passed",
+    "screenshot": "/tmp/browser/sabao-import/preview-phone-chat.png"
+  }
+]

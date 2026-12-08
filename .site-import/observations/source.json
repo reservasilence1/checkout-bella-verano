@@ -1,0 +1,96 @@
+[
+  {
+    "route": "/",
+    "viewport": "desktop",
+    "trigger": "[data-buy-now]",
+    "expected": "#kit-picker",
+    "source_status": "passed",
+    "screenshot": "/tmp/browser/sabao-import/source-desktop-buy.png"
+  },
+  {
+    "route": "/",
+    "viewport": "desktop",
+    "trigger": "[data-open-cart]",
+    "expected": "#cart-drawer",
+    "source_status": "passed",
+    "screenshot": "/tmp/browser/sabao-import/source-desktop-cart.png"
+  },
+  {
+    "route": "/",
+    "viewport": "desktop",
+    "trigger": "[data-open-search]",
+    "expected": "#shp-find",
+    "source_status": "passed",
+    "screenshot": "/tmp/browser/sabao-import/source-desktop-search.png"
+  },
+  {
+    "route": "/",
+    "viewport": "desktop",
+    "trigger": "[data-open-sheet=\"chat-sheet\"]",
+    "expected": "#chat-sheet",
+    "source_status": "passed",
+    "screenshot": "/tmp/browser/sabao-import/source-desktop-chat.png"
+  },
+  {
+    "route": "/",
+    "viewport": "desktop",
+    "trigger": "[data-open-sheet=\"protect-sheet\"]",
+    "source_status": "blocked",
+    "reason": "Locator.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-open-sheet=\\\"protect-sheet\\\"]\").filter(visible=True).first\n"
+  },
+  {
+    "route": "/",
+    "viewport": "desktop",
+    "trigger": "[data-open-shop]",
+    "expected": "#shop-view",
+    "source_status": "passed",
+    "screenshot": "/tmp/browser/sabao-import/source-desktop-shop.png"
+  },
+  {
+    "route": "/",
+    "viewport": "phone",
+    "trigger": "[data-buy-now]",
+    "expected": "#kit-picker",
+    "source_status": "passed",
+    "screenshot": "/tmp/browser/sabao-import/source-phone-buy.png"
+  },
+  {
+    "route": "/",
+    "viewport": "phone",
+    "trigger": "[data-open-cart]",
+    "expected": "#cart-drawer",
+    "source_status": "passed",
+    "screenshot": "/tmp/browser/sabao-import/source-phone-cart.png"
+  },
+  {
+    "route": "/",
+    "viewport": "phone",
+    "trigger": "[data-open-search]",
+    "expected": "#shp-find",
+    "source_status": "passed",
+    "screenshot": "/tmp/browser/sabao-import/source-phone-search.png"
+  },
+  {
+    "route": "/",
+    "viewport": "phone",
+    "trigger": "[data-open-sheet=\"chat-sheet\"]",
+    "expected": "#chat-sheet",
+    "source_status": "passed",
+    "screenshot": "/tmp/browser/sabao-import/source-phone-chat.png"
+  },
+  {
+    "route": "/",
+    "viewport": "phone",
+    "trigger": "[data-open-sheet=\"protect-sheet\"]",
+    "source_status": "blocked",
+    "reason": "Locator.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-open-sheet=\\\"protect-sheet\\\"]\").filter(visible=True).first\n"
+  },
+  {
+    "route": "/",
+    "viewport": "phone",
+    "trigger": "[data-open-shop]",
+    "expected": "#shop-view",
+    "source_status": "passed",
+    "screenshot": "/tmp/browser/sabao-import/source-phone-shop.png"
+  }
+]

@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- Keep the imported storefront as React-rendered markup in the index route with state-driven controls; do not execute the archived DOM-repair or tracking scripts, because their backend and consent context are absent.
+- Preserve the imported CSS cascade through centralized OKLCH tokens and the source Button variant so source appearance survives framework conversion.
+- Keep imported media as asset pointers, and keep live payments disabled until the original service contract and verified server-side charge implementation are available.

@@ -1,0 +1,108 @@
+{
+  "source": "https://github.com/reservasilence1/sabao.git",
+  "permission_confirmed": true,
+  "capabilities": [
+    {
+      "capability": "code",
+      "source": "index.html and assets",
+      "outcome": "migrate",
+      "status": "verified",
+      "next_action": "None for imported frontend; live payment and order verification remain blocked separately",
+      "verification": "Desktop 1440\u00d71000 and phone 390\u00d7844: gallery, kit selection, checkout validation, safe unavailable-payment result, cart quantity/totals, search, help submenu, store item addition, categories, review pagination, helpful votes, and photo viewer; no runtime errors; six tests passed; build OK."
+    },
+    {
+      "capability": "schema",
+      "source": "No backend schema supplied",
+      "outcome": "migrate",
+      "status": "pending",
+      "next_action": "Provide the original order backend/schema"
+    },
+    {
+      "capability": "records",
+      "source": "No order export supplied",
+      "outcome": "migrate",
+      "status": "pending",
+      "next_action": "Provide order CSV or JSON if existing orders must be retained"
+    },
+    {
+      "capability": "auth identities",
+      "source": "No authentication detected",
+      "outcome": "not_applicable",
+      "status": "verified",
+      "next_action": "None"
+    },
+    {
+      "capability": "authorization",
+      "source": "No server implementation supplied",
+      "outcome": "migrate",
+      "status": "pending",
+      "next_action": "Verify server-side order access once backend supplied"
+    },
+    {
+      "capability": "uploaded file bytes",
+      "source": "Bundled repository product images",
+      "outcome": "preserve",
+      "status": "verified",
+      "next_action": "None for imported frontend; live payment and order verification remain blocked separately",
+      "verification": "Desktop 1440\u00d71000 and phone 390\u00d7844: gallery, kit selection, checkout validation, safe unavailable-payment result, cart quantity/totals, search, help submenu, store item addition, categories, review pagination, helpful votes, and photo viewer; no runtime errors; six tests passed; build OK."
+    },
+    {
+      "capability": "external providers",
+      "source": "PIX / Fruitfy, ViaCEP, Meta, UTMify",
+      "outcome": "preserve",
+      "status": "pending",
+      "next_action": "Provide missing payment backend and securely configure retained providers"
+    },
+    {
+      "capability": "public endpoints",
+      "source": "/api/health, /api/pix/charge, /api/order/:id, /api/meta/capi",
+      "outcome": "preserve",
+      "status": "pending",
+      "next_action": "Original handlers absent from repository"
+    },
+    {
+      "capability": "callbacks and webhooks",
+      "source": "Payment confirmation expected; no handler supplied",
+      "outcome": "preserve",
+      "status": "pending",
+      "next_action": "Supply original confirmation implementation"
+    },
+    {
+      "capability": "schedules",
+      "source": "No schedule implementation detected",
+      "outcome": "not_applicable",
+      "status": "verified",
+      "next_action": "None"
+    },
+    {
+      "capability": "secrets",
+      "source": "No credentials or environment manifest supplied",
+      "outcome": "preserve",
+      "status": "pending",
+      "next_action": "Identify provider requirements from missing backend"
+    },
+    {
+      "capability": "cutover",
+      "source": "/pagamento-completar/index.html absent",
+      "outcome": "preserve",
+      "status": "pending",
+      "next_action": "Provide missing post-payment page"
+    },
+    {
+      "capability": "verification",
+      "source": "Storefront and checkout interactions",
+      "outcome": "verify",
+      "status": "verified",
+      "next_action": "None for imported frontend; live payment and order verification remain blocked separately",
+      "verification": "Desktop 1440\u00d71000 and phone 390\u00d7844: gallery, kit selection, checkout validation, safe unavailable-payment result, cart quantity/totals, search, help submenu, store item addition, categories, review pagination, helpful votes, and photo viewer; no runtime errors; six tests passed; build OK."
+    }
+  ],
+  "remaining_gaps": [
+    "PIX service, order database and confirmation endpoints absent from source",
+    "Meta/UTMify integration retained as source references only; scripts not activated without original configuration and consent context",
+    "Post-payment page absent",
+    "Source protection control is CSS-hidden and could not be exercised",
+    "Original countdown shows source timer; no server-backed offer expiry supplied",
+    "No meaningful video/canvas in the supplied storefront; no media fallback added"
+  ]
+}
