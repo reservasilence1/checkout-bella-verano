@@ -15969,8 +15969,20 @@ body:has(#lightbox:not([hidden])) #buybar {
 }
 
 .source-order-bump.on .source-bump-circle {
-  background: var(--source-color-46);
+  background: var(--source-color-11);
   border-color: var(--source-color-46);
+}
+
+.source-order-bump.on .source-bump-circle::after {
+  content: "";
+  background: var(--source-color-46);
+  border-radius: 50%;
+  width: 10px;
+  height: 10px;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
 }
 
 .source-bump-content b {
@@ -16016,6 +16028,7 @@ body:has(#lightbox:not([hidden])) #buybar {
   border-radius: 50%;
   width: 22px;
   height: 22px;
+  position: relative;
 }
 
 .source-order-totals {
