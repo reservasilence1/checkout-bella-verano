@@ -74,6 +74,8 @@
 }
 
 :root {
+  --qr-paper: oklch(1 0 0);
+  --qr-ink: oklch(0 0 0);
   --radius: 0.625rem;
   --background: oklch(1 0 0);
   --foreground: oklch(0.129 0.042 264.695);
@@ -155,3 +157,7 @@
     color: var(--color-foreground);
   }
 }
+
+.demo-qr { background: var(--qr-paper); }
+.demo-qr svg path:first-of-type { fill: var(--qr-paper); }
+.demo-qr svg path:last-of-type { fill: var(--qr-ink); }
