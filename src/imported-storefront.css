@@ -16060,7 +16060,9 @@ body:has(#lightbox:not([hidden])) #buybar {
   color: var(--source-color-177);
 }
 
-
+.source-order-totals .source-free-shipping {
+  color: var(--source-color-46);
+}
 
 .source-order-totals .source-order-total {
   border-top: 1px solid var(--source-color-39);
