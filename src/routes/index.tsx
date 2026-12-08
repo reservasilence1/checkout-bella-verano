@@ -4,9 +4,9 @@ import { useMutation } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import storeAvatar from "@/assets/uploads/36420.jpg";
 import safetyKitImage from "@/assets/uploads/36415.png";
-import fullShippingLogo from "@/assets/uploads/36430.png";
-import jadlogShippingLogo from "@/assets/uploads/36431.jpeg";
-import sedexShippingLogo from "@/assets/uploads/36432.jpeg";
+import fullShippingLogo from "@/assets/uploads/36434.jpeg";
+import jadlogShippingLogo from "@/assets/uploads/36435.jpeg";
+import sedexShippingLogo from "@/assets/uploads/36436.png";
 import { cn } from "@/lib/utils";
 import { KITS, SHOP, SHIPPING, couponDiscount, money, validCpf, type Product } from "@/lib/storefront-data";
 
