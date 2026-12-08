@@ -15006,9 +15006,9 @@ body, .phone-shell, .phone-shell button, .phone-shell input, .phone-shell select
 
 .flash-offer .flash-compare-price {
   color: var(--source-color-405) !important;
-  font-size: 12px !important;
+  font-size: 14px !important;
   font-weight: 400 !important;
-  text-decoration: none !important;
+  text-decoration: line-through !important;
 }
 
 .shp-sold {
