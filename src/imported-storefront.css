@@ -16207,4 +16207,30 @@ body:has(#lightbox:not([hidden])) #buybar {
   }
 }
 
+#checkout:not([hidden]) {
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+}
+
+#checkout:not([hidden]) .ttc {
+  flex: none;
+  height: auto;
+  min-height: 100dvh;
+}
+
+#checkout:not([hidden]) .ttc-head {
+  position: sticky;
+  top: 0;
+}
+
+#checkout .ttc-scroll {
+  flex: none;
+  min-height: auto;
+  overflow: visible;
+  touch-action: auto;
+}
+
 
