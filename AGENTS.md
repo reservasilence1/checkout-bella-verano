@@ -31,6 +31,6 @@ use the editor.
 
 - Keep the imported storefront as React-rendered markup in the index route with state-driven controls; do not execute the archived DOM-repair or tracking scripts, because their backend and consent context are absent.
 - Preserve the imported CSS cascade through centralized OKLCH tokens and the source Button variant so source appearance survives framework conversion.
-- Keep imported media as asset pointers, and keep live payments disabled until the original service contract and verified server-side charge implementation are available.
-- Keep payment demonstrations in a separate client-only component with a non-EMV payload, so visual tests cannot create or confirm real payments.
+- Keep imported media as asset pointers. Create Pagap charges and query their status only in server functions through the linked connector gateway; derive amounts from the server-side catalog and never retry charge creation automatically because Pagap has no idempotency.
+- Keep the real PIX presentation separate from checkout state, show only provider-returned EMV payloads, and display payment confirmation only after Pagap reports `paid`.
 - Pass the existing checkout summary into the payment presentation and scope payment styling to its wrapper, so cart totals stay shared and earlier checkout steps remain unchanged.

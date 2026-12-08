@@ -1,8 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { createContext, useContext, useEffect, useRef, useState, type ChangeEvent, type FormEvent, type MouseEvent, type UIEvent } from "react";
 import { useMutation } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import { Button } from "@/components/ui/button";
-import { PaymentDemo } from "@/components/payment-demo";
+import { PixPayment } from "@/components/pix-payment";
+import { createPixPayment } from "@/lib/pix-payment.functions";
+import { pixChargeSchema, type PixCharge, type PixPaymentInput } from "@/lib/pix-payment";
 import storeAvatar from "@/assets/uploads/36420.jpg";
 import safetyKitImage from "@/assets/uploads/36415.png";
 import fullShippingLogo from "@/assets/uploads/36434.jpeg";
@@ -25,7 +28,7 @@ function useStore(){
  const [qty,setQty]=useState(1);const [inCart,setInCart]=useState(true);const [coupon,setCoupon]=useState("");const [bumpSelected,setBumpSelected]=useState(false);
  const [shopQty,setShopQty]=useState<Record<string,number>>({});const [shopOpen,setShopOpen]=useState(false);const [shopTab,setShopTab]=useState("comprar");const [category,setCategory]=useState("");
  const [search,setSearch]=useState("");const [saved,setSaved]=useState(false);const [following,setFollowing]=useState(false);const [live,setLive]=useState(false);
- const [step,setStep]=useState(1);const [shipping,setShipping]=useState("free");const [fields,setFields]=useState<Record<string,string>>({});const [errors,setErrors]=useState<Record<string,string>>({});const [formError,setFormError]=useState("");
+ const [step,setStep]=useState(1);const [shipping,setShipping]=useState("free");const [fields,setFields]=useState<Record<string,string>>({});const [errors,setErrors]=useState<Record<string,string>>({});const [formError,setFormError]=useState("");const [charge,setCharge]=useState<PixCharge|null>(null);
  const [photo,setPhoto]=useState("");const [gallery,setGallery]=useState(0);const galleryRef=useRef<HTMLDivElement>(null);const shellRef=useRef<HTMLDivElement>(null);const lastFocus=useRef<HTMLElement|null>(null);
  const [chatInput,setChatInput]=useState("");const [chatMenu,setChatMenu]=useState("root");const [messages,setMessages]=useState<ChatMessage[]>([{id:0,role:"assistant",text:"Olá! Como posso ajudar? Escolha um assunto abaixo."}]);
  const kit=KITS.find(k=>k.id===kitId)??KITS[0];if(!kit)throw new Error("Catálogo indisponível");
@@ -37,8 +40,12 @@ function useStore(){
  function onFieldChange(e:ChangeEvent<HTMLInputElement>){const {id,value}=e.target;setFields(f=>({...f,[id]:value}));setErrors(v=>({...v,[id]:""}));}
  function onFieldBlur(e:ChangeEvent<HTMLInputElement>){if(e.target.id==="cep"&&digits(e.target.value).length===8)cep.mutate(e.target.value);}
  function validateIdentity():boolean{const next:Record<string,string>={};if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fields['email']??""))next['email']="E-mail inválido.";if(digits(fields['phone']??"").length<10)next['phone']="Telefone incompleto.";if(!(fields['name']??"").trim())next['name']="Informe o nome.";if(!validCpf(fields['cpf']??""))next['cpf']="CPF inválido. Verifique os números digitados.";setErrors(next);return Object.keys(next).length===0;}
- function onSubmit(e:FormEvent<HTMLFormElement>){e.preventDefault();if(e.currentTarget.id==="omo-chat-form"){if(chatInput.trim())reply(chatInput);setChatInput("");return;}const next:Record<string,string>={};for(const id of ['cep','street','number','neighborhood','city','state'])if(!(fields[id]??"").trim())next[id]="Preencha este campo.";if(digits(fields['cep']??"").length!==8)next['cep']="CEP deve ter 8 dígitos.";setErrors(next);if(Object.keys(next).length===0)setFormError("Pagamento PIX indisponível: o serviço de pagamento não foi incluído no código importado. Nenhum pedido foi enviado e nenhuma cobrança foi criada.");}
- function reply(text:string){const answer=CHAT_REPLIES[text]??(/frete|entrega|prazo/i.test(text)?CHAT_REPLIES['Quanto tempo leva para chegar?']: /pix|pagamento/i.test(text)?"O serviço PIX ainda não está disponível nesta loja.":CHAT_REPLIES['O que vem em cada kit?'])??"Escolha um dos assuntos para saber mais.";setMessages(m=>[...m,{id:m.length,role:"user",text},{id:m.length+1,role:"assistant",text:answer}]);}
+ const createCharge=useServerFn(createPixPayment);const paymentLock=useRef(false);
+ const payment=useMutation({retry:false,mutationFn:(input:PixPaymentInput)=>createCharge({data:input}),onSuccess:(result)=>{if(result.ok){setCharge(result.charge);sessionStorage.setItem("soarfly.pix-charge",JSON.stringify(result.charge));setFormError("");setStep(3);}else setFormError(result.error);},onError:()=>setFormError("Não foi possível gerar o Pix. Verifique sua conta Pagap antes de tentar novamente."),onSettled:()=>{paymentLock.current=false;}});
+ useEffect(()=>{try{const saved=sessionStorage.getItem("soarfly.pix-charge");if(!saved)return;const parsed=pixChargeSchema.safeParse(JSON.parse(saved));if(parsed.success){setCharge(parsed.data);setStep(3);}else sessionStorage.removeItem("soarfly.pix-charge");}catch{sessionStorage.removeItem("soarfly.pix-charge");}},[]);
+ function backFromPayment(){sessionStorage.removeItem("soarfly.pix-charge");setCharge(null);setStep(2);}
+ function onSubmit(e:FormEvent<HTMLFormElement>){e.preventDefault();if(e.currentTarget.id==="omo-chat-form"){if(chatInput.trim())reply(chatInput);setChatInput("");return;}if(!validateIdentity()){setStep(1);return;}const next:Record<string,string>={};for(const id of ['cep','street','number','neighborhood','city','state'])if(!(fields[id]??"").trim())next[id]="Preencha este campo.";if(digits(fields['cep']??"").length!==8)next['cep']="CEP deve ter 8 dígitos.";setErrors(next);if(Object.keys(next).length>0||count===0||payment.isPending||paymentLock.current)return;paymentLock.current=true;setFormError("");payment.mutate({customerName:fields['name']??"",customerDocument:fields['cpf']??"",customerEmail:fields['email']??"",customerPhone:fields['phone']??"",postalCode:fields['cep']??"",address:fields['street']??"",addressNumber:fields['number']??"",complement:fields['complement']??"",neighborhood:fields['neighborhood']??"",city:fields['city']??"",state:fields['state']??"",includeKit:inCart,kitId,kitQuantity:qty,extras:extras.map(item=>({id:item.id,quantity:shopQty[item.id]??1})),bumpSelected,coupon,shippingId:shipping});}
+ function reply(text:string){const answer=CHAT_REPLIES[text]??(/frete|entrega|prazo/i.test(text)?CHAT_REPLIES['Quanto tempo leva para chegar?']: /pix|pagamento/i.test(text)?"Preencha a identificação e o endereço para gerar uma cobrança Pix real. A tela avisa quando o banco confirmar o pagamento.":CHAT_REPLIES['O que vem em cada kit?'])??"Escolha um dos assuntos para saber mais.";setMessages(m=>[...m,{id:m.length,role:"user",text},{id:m.length+1,role:"assistant",text:answer}]);}
  function onGalleryScroll(e:UIEvent<HTMLDivElement>){const el=e.currentTarget;if(el.clientWidth)setGallery(Math.round(el.scrollLeft/el.clientWidth));}
  function open(value:Panel){lastFocus.current=document.activeElement instanceof HTMLElement?document.activeElement:null;setPanel(value);}
  function onClick(e:MouseEvent<HTMLDivElement>){
@@ -63,7 +70,6 @@ function useStore(){
   if('bumpToggle'in d){setBumpSelected(v=>!v);return;}
   if('goCheckout'in d||'shopBuy'in d){if(count===0){setPick("");open("kit");return;}setStep(1);open("checkout");return;}
   if('ckNext'in d){if(validateIdentity())setStep(2);return;}if('ckBack'in d){setStep(Number(d['ckBack']));return;}
-  if('testPix'in d){setStep(3);return;}
   if('closeCheckout'in d){if(step>1)setStep(step-1);else setPanel(null);return;}if('changeProduct'in d){open("cart");return;}
   if('ship'in d){setShipping(d['ship']??"free");return;}
   if('chatMenu'in d){setChatMenu(d['chatMenu']??"root");return;}if('chatReply'in d){reply(d['chatReply']??"");return;}
@@ -71,7 +77,7 @@ function useStore(){
  }
  const [reviewFilter,setReviewFilter]=useState("all");const [reviewPage,setReviewPage]=useState(0);const [helpful,setHelpful]=useState<Record<string,boolean>>({});
  useEffect(()=>{const parent=shellRef.current;if(!parent)return;const previous=document.body.style.overflow;document.body.style.overflow=panel?"hidden":"";const target=panel?parent.querySelector<HTMLElement>(`#${({kit:'kit-picker',cart:'cart-drawer',checkout:'checkout',chat:'chat-sheet',protect:'protect-sheet',search:'shp-find',coupon:'coupon-sheet',photo:'photo-sheet'})[panel]}`):null;const focusables=()=>Array.from(target?.querySelectorAll<HTMLElement>('button:not([disabled]),input,summary,[tabindex="0"]')??[]).filter(el=>el.getClientRects().length>0);focusables()[0]?.focus();function key(e:KeyboardEvent){if(e.key==='Escape'){setPanel(null);return;}if(e.key==='Tab'&&target){const list=focusables();const first=list[0],last=list.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus();}}}parent.addEventListener('keydown',key);return()=>{document.body.style.overflow=previous;parent.removeEventListener('keydown',key);lastFocus.current?.focus();};},[panel]);
- return {panel,setPanel,kitId,kit,pick,qty,inCart,coupon,bumpSelected,shopQty,shopOpen,shopTab,category,search,setSearch,saved,following,live,step,setStep,shipping,fields,errors,formError,photo,gallery,galleryRef,shellRef,chatInput,setChatInput,chatMenu,messages,extras,count,total,clock,cep,onFieldChange,onFieldBlur,onSubmit,onGalleryScroll,onClick,reviewFilter,reviewPage,helpful};
+ return {panel,setPanel,kitId,kit,pick,qty,inCart,coupon,bumpSelected,shopQty,shopOpen,shopTab,category,search,setSearch,saved,following,live,step,setStep,shipping,fields,errors,formError,charge,payment,backFromPayment,photo,gallery,galleryRef,shellRef,chatInput,setChatInput,chatMenu,messages,extras,count,total,clock,cep,onFieldChange,onFieldBlur,onSubmit,onGalleryScroll,onClick,reviewFilter,reviewPage,helpful};
 }
 type StoreState=ReturnType<typeof useStore>;
 const StoreContext=createContext<StoreState|null>(null);
@@ -2377,7 +2383,6 @@ function SourceMarkup(){const ctx=useStoreContext();return (<><div id="photo-she
 </div>
 
 <Button type="button" data-ck-next="2" className={"tt-btn"} variant={"source"} size={"source"}>{"IR PARA A ENTREGA"}</Button>
-<Button type="button" data-test-pix="" className="ttc-ghost" variant="source" size="source">Ver QR Code de teste — sem cobrança</Button>
 
 </div>
 
@@ -2508,8 +2513,7 @@ function SourceMarkup(){const ctx=useStoreContext();return (<><div id="photo-she
 
 <p id="form-error" className={"ttc-api"}>{ctx.formError}</p>
 
-<Button id="pay-btn" type="submit" className={"tt-btn"} variant={"source"} size={"source"}>{"IR PARA O PAGAMENTO"}</Button>
-<Button type="button" data-test-pix="" className="ttc-ghost" variant="source" size="source">Ver QR Code de teste — sem cobrança</Button>
+<Button id="pay-btn" type="submit" className={"tt-btn"} variant={"source"} size={"source"} disabled={ctx.payment.isPending}>{ctx.payment.isPending?"GERANDO PIX…":"IR PARA O PAGAMENTO"}</Button>
 
 <Button type="button" data-ck-back="1" className={"ttc-ghost"} variant={"source"} size={"source"}>{"Voltar"}</Button>
 
@@ -2539,7 +2543,7 @@ function SourceMarkup(){const ctx=useStoreContext();return (<><div id="photo-she
 
 </div>
 
-{ctx.step===3&&<PaymentDemo amount={ctx.total} summary={<CheckoutSummary />} onBack={()=>ctx.setStep(1)} />}
+{ctx.step===3&&ctx.charge&&<PixPayment charge={ctx.charge} summary={<CheckoutSummary />} onBack={ctx.backFromPayment} />}
 <div id="pix-view" className={"ttc-scroll"} hidden={true}>
 <section data-ck-cart="pay" className={"ttc-card"}><CheckoutSummary /></section>
 

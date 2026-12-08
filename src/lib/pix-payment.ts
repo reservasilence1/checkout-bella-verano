@@ -1,0 +1,118 @@
+import { z } from "zod";
+import { KITS, SHOP, SHIPPING, couponDiscount, validCpf } from "@/lib/storefront-data";
+
+const BUMP_PRICE = 19.9;
+const transactionId = z.string().regex(/^txn_[A-Za-z0-9-]+$/).min(5).max(50);
+const phoneIsValid = (value: string): boolean => {
+  const valueDigits = value.replace(/\D/g, "");
+  return /^\d{10,11}$/.test(valueDigits) || (/^55\d{10,11}$/.test(valueDigits));
+};
+
+export const pixPaymentInputSchema = z.object({
+  customerName: z.string().trim().min(3).max(100),
+  customerDocument: z.string().refine(validCpf, "CPF inválido"),
+  customerEmail: z.string().trim().email().max(254),
+  customerPhone: z.string().refine(phoneIsValid, "Telefone inválido"),
+  postalCode: z.string().refine((value) => /^\d{8}$/.test(value.replace(/\D/g, "")), "CEP inválido"),
+  address: z.string().trim().min(1).max(200),
+  addressNumber: z.string().trim().min(1).max(20),
+  complement: z.string().trim().max(100),
+  neighborhood: z.string().trim().min(1).max(100),
+  city: z.string().trim().min(1).max(100),
+  state: z.string().trim().regex(/^[A-Za-z]{2}$/).transform((value) => value.toUpperCase()),
+  includeKit: z.boolean(),
+  kitId: z.string(),
+  kitQuantity: z.number().int().min(1).max(100),
+  extras: z.array(z.object({ id: z.string(), quantity: z.number().int().min(1).max(100) })).max(30),
+  bumpSelected: z.boolean(),
+  coupon: z.string().trim().max(20),
+  shippingId: z.string(),
+});
+
+export type PixPaymentInput = z.infer<typeof pixPaymentInputSchema>;
+export type PixPaymentStatus = "pending" | "paid" | "expired" | "refunded";
+export const pixChargeSchema = z.object({
+  transactionId,
+  payload: z.string().refine(isPayablePixPayload, "Código Pix inválido"),
+  expiresAt: z.string().refine((value) => Number.isFinite(Date.parse(value))),
+  amount: z.number().positive(),
+});
+export type PixCharge = z.infer<typeof pixChargeSchema>;
+export interface PixChargeSuccess { ok: true; charge: PixCharge }
+export interface PixOperationFailure { ok: false; error: string }
+export type PixChargeResult = PixChargeSuccess | PixOperationFailure;
+export interface PixStatusSuccess { ok: true; status: PixPaymentStatus; amount: number; paidAt: string | null }
+export type PixStatusResult = PixStatusSuccess | PixOperationFailure;
+export interface PixOrderItem { name: string; quantity: number; price: number }
+export interface PixOrderCalculation { amount: number; items: PixOrderItem[] }
+
+/** Prices are always resolved from the catalog, never accepted from the browser. */
+export function calculatePixOrder(input: PixPaymentInput): PixOrderCalculation {
+  const kit = KITS.find((item) => item.id === input.kitId);
+  const shipping = SHIPPING.find((item) => item.id === input.shippingId);
+  if (!kit) throw new Error("Kit indisponível.");
+  if (!shipping) throw new Error("Entrega indisponível.");
+  const seen = new Set<string>();
+  const items: PixOrderItem[] = input.includeKit ? [{ name: kit.title, quantity: input.kitQuantity, price: kit.price }] : [];
+  let subtotal = input.includeKit ? kit.price * input.kitQuantity : 0;
+  for (const requested of input.extras) {
+    if (seen.has(requested.id)) throw new Error("Produto adicional repetido.");
+    seen.add(requested.id);
+    const product = SHOP.find((item) => item.id === requested.id);
+    if (!product) throw new Error("Produto adicional indisponível.");
+    items.push({ name: product.name, quantity: requested.quantity, price: product.price });
+    subtotal += product.price * requested.quantity;
+  }
+  if (input.bumpSelected) {
+    items.push({ name: "Kit de Proteção Óculos + Luvas de Segurança", quantity: 1, price: BUMP_PRICE });
+    subtotal += BUMP_PRICE;
+  }
+  if (subtotal <= 0) throw new Error("O carrinho está vazio.");
+  if (shipping.price > 0) items.push({ name: `Frete — ${shipping.name}`, quantity: 1, price: shipping.price });
+  const amount = Math.round((Math.max(0, subtotal - couponDiscount(input.coupon, subtotal)) + shipping.price) * 100) / 100;
+  if (amount < 1 || amount > 1_000_000) throw new Error("Valor do pedido fora do limite permitido.");
+  return { amount, items };
+}
+
+export function isPayablePixPayload(payload: string): boolean {
+  return payload.length >= 20 && payload.length <= 4096 && payload.startsWith("000201") && payload.includes("br.gov.bcb.pix");
+}
+
+export function providerChargeBody(input: PixPaymentInput, siteUrl: string): Record<string, unknown> {
+  const order = calculatePixOrder(input);
+  const phoneDigits = input.customerPhone.replace(/\D/g, "");
+  return {
+    amount: order.amount,
+    customer_name: input.customerName,
+    customer_document: input.customerDocument.replace(/\D/g, ""),
+    customer_email: input.customerEmail,
+    customer_phone: phoneDigits.startsWith("55") && phoneDigits.length > 11 ? `+${phoneDigits}` : phoneDigits,
+    customer_postal_code: input.postalCode.replace(/\D/g, ""),
+    customer_address: input.address,
+    customer_address_number: input.addressNumber,
+    customer_complement: input.complement,
+    customer_neighborhood: input.neighborhood,
+    customer_city: input.city,
+    customer_state: input.state,
+    items: order.items,
+    site_url: siteUrl,
+  };
+}
+
+export const pagapChargeSchema = z.object({
+  success: z.literal(true),
+  transaction_id: transactionId,
+  pix_qrcode: z.string().optional(),
+  pix_copy_paste: z.string().optional(),
+  expires_at: z.string().refine((value) => Number.isFinite(Date.parse(value))),
+  amount: z.number().positive(),
+});
+
+export const pagapStatusSchema = z.object({
+  transaction_id: transactionId,
+  status: z.enum(["pending", "paid", "expired", "refunded"]),
+  amount: z.number().positive(),
+  paid_at: z.string().nullable().optional(),
+});
+
+export const transactionIdSchema = z.object({ transactionId });
