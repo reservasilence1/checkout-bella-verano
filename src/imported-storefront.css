@@ -5470,3 +5470,8 @@ body:has(#lightbox:not([hidden])) #buybar { display: none !important; }
 .source-storefront button:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
 .source-storefront [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){.source-storefront *{animation:none!important;scroll-behavior:auto!important;transition:none!important}}
+
+.source-search-results{padding:12px;background:var(--background)}
+.source-extra-item strong{display:block;font-size:13px;line-height:1.3}
+.source-order-summary{display:grid;gap:12px;padding:14px 16px}
+.source-shipping-option{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;margin-top:8px;border:1px solid var(--border);border-radius:8px;background:var(--background);text-align:left}.source-shipping-option.on{border-color:var(--foreground)}.source-shipping-option small{display:block;color:var(--muted-foreground)}
