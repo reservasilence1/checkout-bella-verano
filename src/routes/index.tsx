@@ -2448,7 +2448,7 @@ function SourceMarkup(){const ctx=useStoreContext();return (<><div id="photo-she
 
 <p className={"ttc-hint"}>{"Digite o CEP para carregar cidade, estado e endereço automaticamente. Informe número e complemento."}</p>
 
-<div id="address-fields" hidden={false}>
+<div id="address-fields" hidden={digits(ctx.fields["cep"]??"").length!==8}>
 <label ><span >{"Endereço"}</span>
 
 <input id="street" autoComplete="address-line1" placeholder="Rua, Avenida..." className={"tt-input"} value={ctx.fields["street"]??""} onChange={ctx.onFieldChange} onBlur={ctx.onFieldBlur} />
