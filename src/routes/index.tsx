@@ -58,16 +58,16 @@ function useStore(){
   if('closeCheckout'in d){if(step>1)setStep(step-1);else setPanel(null);return;}if('changeProduct'in d){open("cart");return;}
   if('ship'in d){setShipping(d['ship']??"free");return;}
   if('chatMenu'in d){setChatMenu(d['chatMenu']??"root");return;}if('chatReply'in d){reply(d['chatReply']??"");return;}
-  if('star'in d){setReviewFilter(d['star']??"all");return;}
+  if('star'in d){setReviewFilter(d['star']??"all");setReviewPage(0);return;}if('reviewPage'in d){setReviewPage(p=>Math.max(0,Math.min(5,p+Number(d['reviewPage']))));return;}if('helpful'in d){const id=d['helpful'];if(id)setHelpful(v=>({...v,[id]:!v[id]}));return;}
  }
- const [reviewFilter,setReviewFilter]=useState("all");
+ const [reviewFilter,setReviewFilter]=useState("all");const [reviewPage,setReviewPage]=useState(0);const [helpful,setHelpful]=useState<Record<string,boolean>>({});
  useEffect(()=>{const parent=shellRef.current;if(!parent)return;const previous=document.body.style.overflow;document.body.style.overflow=panel?"hidden":"";const target=panel?parent.querySelector<HTMLElement>(`#${({kit:'kit-picker',cart:'cart-drawer',checkout:'checkout',chat:'chat-sheet',protect:'protect-sheet',search:'shp-find',coupon:'coupon-sheet',photo:'photo-sheet'})[panel]}`):null;const focusables=()=>Array.from(target?.querySelectorAll<HTMLElement>('button:not([disabled]),input,summary,[tabindex="0"]')??[]).filter(el=>el.getClientRects().length>0);focusables()[0]?.focus();function key(e:KeyboardEvent){if(e.key==='Escape'){setPanel(null);return;}if(e.key==='Tab'&&target){const list=focusables();const first=list[0],last=list.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus();}}}parent.addEventListener('keydown',key);return()=>{document.body.style.overflow=previous;parent.removeEventListener('keydown',key);lastFocus.current?.focus();};},[panel]);
- return {panel,setPanel,kitId,kit,pick,qty,inCart,coupon,shopQty,shopOpen,shopTab,category,search,setSearch,saved,following,live,step,shipping,fields,errors,formError,photo,gallery,galleryRef,shellRef,chatInput,setChatInput,chatMenu,messages,extras,count,total,clock,cep,onFieldChange,onFieldBlur,onSubmit,onGalleryScroll,onClick,reviewFilter};
+ return {panel,setPanel,kitId,kit,pick,qty,inCart,coupon,shopQty,shopOpen,shopTab,category,search,setSearch,saved,following,live,step,shipping,fields,errors,formError,photo,gallery,galleryRef,shellRef,chatInput,setChatInput,chatMenu,messages,extras,count,total,clock,cep,onFieldChange,onFieldBlur,onSubmit,onGalleryScroll,onClick,reviewFilter,reviewPage,helpful};
 }
 type StoreState=ReturnType<typeof useStore>;
 const StoreContext=createContext<StoreState|null>(null);
 function useStoreContext():StoreState{const ctx=useContext(StoreContext);if(!ctx)throw new Error("Storefront context missing");return ctx;}
-function Storefront(){const ctx=useStore();return <StoreContext.Provider value={ctx}><div className="source-storefront" ref={ctx.shellRef} onClick={ctx.onClick}><SourceMarkup /></div></StoreContext.Provider>;}
+function Storefront(){const ctx=useStore();return <StoreContext.Provider value={ctx}><div className={cn("source-storefront",ctx.shopOpen&&"source-shop-open")} ref={ctx.shellRef} onClick={ctx.onClick}><SourceMarkup /></div></StoreContext.Provider>;}
 function ProductCard({item}:{item:Product}){const ctx=useStoreContext();return <article className="mx-card" data-cat={item.cat}><div className="mx-photo">{item.off&&<i className="mx-off">{item.off}</i>}<img src={item.image} alt={item.name} loading="lazy"/><Button variant="source" size="source" className="mx-plus" data-shop-add={item.id} aria-label={`Adicionar ${item.name}`}><span>+</span>{(ctx.shopQty[item.id]??0)>0&&<b>{ctx.shopQty[item.id]}</b>}</Button></div>{item.flags&&<span className="mx-flags">{item.flags}</span>}<p>{item.name}</p><strong>{money(item.price)}{item.pix&&<small> no Pix</small>}</strong><em><u>★ {item.rating}</u>{item.sold&&` | ${item.sold}`}</em></article>;}
 function ProductGrid({group}:{group:string}){const ctx=useStoreContext();return <>{SHOP.filter(p=>(group==='all'||p.group===group)&&(group!=='all'||!ctx.category||p.cat===ctx.category)).map(item=><ProductCard key={item.id} item={item}/>)}</>;}
 function SearchResults(){const ctx=useStoreContext();const results=SHOP.filter(p=>p.name.toLowerCase().includes(ctx.search.toLowerCase()));return <div className="mx-grid source-search-results">{results.length?results.map(item=><ProductCard key={item.id} item={item}/>):<p>Nenhum produto encontrado.</p>}</div>;}
@@ -80,7 +80,7 @@ function ChatLog(){const ctx=useStoreContext();const ref=useRef<HTMLDivElement>(
 function ChatChips(){const ctx=useStoreContext();const menus:Record<string,string[]>={root:['O galão e os kits','Entrega e frete','Pagamento','Rastreio do pedido','Segurança e garantia'],kit:['O que vem em cada kit?','Qual kit compensa mais?','Posso comprar só 1 galão?'],delivery:['Quanto tempo leva para chegar?','Quanto custa o frete?','Quais opções de entrega existem?'],payment:['Como recebo o QR Code?','Onde fica o código Copia e Cola?','O PIX expirou ou deu erro','Meu pagamento já foi confirmado?'],tracking:['Quando recebo o rastreio?','Como acompanho meu pedido?','Não recebi meu rastreio'],security:['É seguro comprar?','Qual é a garantia?','Como funciona troca ou devolução?']};const rootMenus:Record<string,string>={'O galão e os kits':'kit','Entrega e frete':'delivery','Pagamento':'payment','Rastreio do pedido':'tracking','Segurança e garantia':'security'};return <>{(menus[ctx.chatMenu]??menus['root']??[]).map(label=><Button variant="source" size="source" key={label} {...(ctx.chatMenu==='root'?{'data-chat-menu':rootMenus[label]}:{'data-chat-reply':label})}>{label}</Button>)}{ctx.chatMenu!=='root'&&<Button variant="source" size="source" data-chat-menu="root">← Voltar ao menu</Button>}</>;}
 
 const CHAT_REPLIES:Record<string,string>={"O que vem em cada kit?": "São galões de OMO Lavanderia de 7 litros.\n\n• 1 galão de 7 litros — R$ 39,90\n• Pague 2, leve 3 — R$ 79,80\n• 5 galões de 7 litros — R$ 129,90\n\nO selo Mais vendido fica no Pague 2, leve 3.", "Qual kit compensa mais?": "O kit em destaque é o Pague 2, leve 3: 3 galões por R$ 79,80, o preço de 2. O kit de 5 galões fica R$ 129,90.", "Posso comprar só 1 galão?": "Sim. Na hora de comprar, escolha 1 galão de 7 litros por R$ 39,90. Também dá para levar o Pague 2, leve 3 ou o kit de 5 galões.", "Quanto tempo leva para chegar?": "No checkout você escolhe:\n\n• Frete Grátis — entrega em 10 a 12 dias\n• JADLOG — 2 a 5 dias corridos\n• SEDEX 12 — de 12h a 24h", "Quanto custa o frete?": "A opção padrão é Frete Grátis. Se quiser mais rápido, a JADLOG custa R$ 15,90 e o SEDEX 12 custa R$ 29,90. O valor entra no total antes de gerar o PIX.", "Quais opções de entrega existem?": "São três: Frete Grátis (10 a 12 dias), JADLOG (2 a 5 dias corridos, R$ 15,90) e SEDEX 12 (12h a 24h, R$ 29,90).", "Como recebo o QR Code?": "Depois de preencher a identificação e o endereço, toque em IR PARA O PAGAMENTO. O QR Code aparece na etapa Pagamento, na mesma tela.", "Onde fica o código Copia e Cola?": "Na etapa Pagamento, abaixo do valor total. Toque em COPIAR CÓDIGO PIX e cole no aplicativo do seu banco.", "O PIX expirou ou deu erro": "O código fica disponível por 10 minutos. Se expirar ou der erro, volte para a etapa de pagamento e gere um novo QR Code.", "Meu pagamento já foi confirmado?": "A tela acompanha a confirmação do banco. Em geral isso leva cerca de 1 minuto depois que o PIX é pago.", "Quando recebo o rastreio?": "O código de rastreio é enviado para o e-mail informado na identificação, depois que o pedido é despachado. Confira também a caixa de spam.", "Como acompanho meu pedido?": "Use o código de rastreio que chega no e-mail do pedido. O envio começa depois que o PIX é confirmado.", "Não recebi meu rastreio": "Confira o spam e o e-mail digitado no checkout. O rastreio só sai depois da confirmação do PIX e do despacho. Se o pagamento ainda estiver pendente, o pedido ainda não foi enviado.", "É seguro comprar?": "O pagamento é por PIX. Os dados informados são usados para gerar o pedido, a nota e a entrega.", "Qual é a garantia?": "A compra tem devolução gratuita em 30 dias. Se o pedido não for despachado em até 7 dias úteis, ele é cancelado e o valor é reembolsado.", "Como funciona troca ou devolução?": "Você pode solicitar a devolução em até 30 dias. O reembolso, quando aprovado, segue em até 7 dias úteis. Se o pedido não for enviado no prazo, o cancelamento e o estorno são feitos automaticamente."};
-function SourceMarkup(){const ctx=useStoreContext();return (<>
+function SourceMarkup(){const ctx=useStoreContext();return (<><div id="photo-sheet" className="source-photo-sheet" role="dialog" aria-modal="true" aria-label="Foto da avaliação" hidden={ctx.panel!=="photo"}><Button variant="source" size="source" data-close-sheet aria-label="Fechar foto">×</Button>{ctx.photo&&<img src={ctx.photo} alt="Foto da avaliação"/>}</div>
 
 <div id="topo" className={"phone-shell"}>
 <header className={"site-header shp-top"}>
@@ -799,10 +799,10 @@ function SourceMarkup(){const ctx=useStoreContext();return (<>
 
 </section>
 
-<section id="avaliacoes" className={"section-pad reviews-module__rkvcnq__reviews"}><div className={"reviews-heading"}><div ><h2 >{"Avaliações dos clientes"}</h2>
+<section id="avaliacoes" className={"section-pad reviews-module__rkvcnq__reviews"}><div className={"reviews-heading"}><div ><h2 >{"Avaliações do produto (24,4mil)"}</h2>
 <p >{"Experiências com o produto e a entrega"}</p>
 </div>
-<span className={"reviews-verified"}>{"✓ Verificadas"}</span>
+<span className={"reviews-verified"}>{"Ver mais"}</span>
 </div>
 <div className={"review-rating-overview"}><div className={"review-score"}><strong >{"4,9"}</strong>
 <span aria-label="4,9 de 5 estrelas" className={"reviews-module__rkvcnq__scoreStar"}><svg width="18" height="18" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
@@ -848,7 +848,489 @@ function SourceMarkup(){const ctx=useStoreContext();return (<>
 </div>
 </div>
 </div>
-<div className={"reviews-module__rkvcnq__photoSection"}><h3 >{"Fotos de avaliações"}</h3>
+<div className="shp-chips"><span>Ótimo produto (15)</span><span>Entrega rápida (10)</span><span>Chegou no prazo (7)</span></div><div aria-label="Filtrar avaliações" className={"review-filters"}><Button type="button" data-star="all" aria-pressed="true" variant={"source"} size={"source"}>{"Todas (17)"}</Button>
+<Button type="button" data-star="5" aria-pressed="false" variant={"source"} size={"source"}>{"5★ (15)"}</Button>
+<Button type="button" data-star="4" aria-pressed="false" variant={"source"} size={"source"}>{"4★ (2)"}</Button>
+</div>
+<div className={"review-list"}><article data-review="5" hidden={(ctx.reviewFilter!=="all"&&ctx.reviewFilter!=="5")||Math.floor(0/3)!==ctx.reviewPage} className={"review-card"}><div className={"review-card-header"}><div className={"review-author"}><img src="/__l5e/assets-v1/04ec55fe-aff7-4ee2-8134-95b38031f470/images--avatares--avatar3.webp" alt="" width="36" height="36" loading="lazy" /><div ><strong >{"Eduardo Ranieri"}</strong>
+<span ><b aria-hidden="true">{"·"}</b>
+{" Compra verificada"}</span>
+</div>
+</div>
+<small >{"Cliente OMO"}</small>
+</div>
+<div className={"review-card-rating"}><span role="img" aria-label="5 de 5 estrelas" className={"stars"}><svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
+</svg>
+<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
+</svg>
+<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
+</svg>
+<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
+</svg>
+<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
+</svg>
+</span>
+<span >{"Compra confirmada"}</span>
+</div>
+<div className={"reviews-module__rkvcnq__reviewBody"}><p className={"review-text"}>{"Comprei só um pra testar, pra ver se chegava mesmo e se era bom kkkk. Chegou direitinho, já usei e gostei bastante. Vou comprar de novo com certeza, porque por aqui saiu bem mais em conta."}</p>
+<div className={"review-media reviews-module__rkvcnq__reviewThumbnails"}><Button type="button" aria-label="Ampliar foto 1 de Eduardo Ranieri" data-photo="/__l5e/assets-v1/549621d0-b9d4-451c-a7fd-d8db53ccbb5b/lojas--omo--produtos--produto1--depoimentos--imagens--img-omo3.webp" data-alt="Foto enviada por Eduardo Ranieri" variant={"source"} size={"source"}><img src="/__l5e/assets-v1/549621d0-b9d4-451c-a7fd-d8db53ccbb5b/lojas--omo--produtos--produto1--depoimentos--imagens--img-omo3.webp" alt="Foto enviada por Eduardo Ranieri" loading="lazy" width="60" height="60" /></Button>
+</div>
+</div>
+<div className={"review-media reviews-module__rkvcnq__reviewVideo"}></div>
+<div className={"review-meta"}><span >{"Item: OMO Lavanderia · 7 L"}</span>
+<Button type="button" data-helpful="0" aria-pressed={ctx.helpful["0"]??false} variant={"source"} size={"source"}>{ctx.helpful["0"]?"♥ Útil":"Útil"}</Button>
+</div>
+</article>
+<article data-review="5" hidden={(ctx.reviewFilter!=="all"&&ctx.reviewFilter!=="5")||Math.floor(1/3)!==ctx.reviewPage} className={"review-card"}><div className={"review-card-header"}><div className={"review-author"}><img src="/__l5e/assets-v1/eb85d7dc-9e99-47a5-980c-02acc82be779/images--avatares--avatar4.webp" alt="" width="36" height="36" loading="lazy" /><div ><strong >{"Felipe Almeida"}</strong>
+<span ><b aria-hidden="true">{"·"}</b>
+{" Compra verificada"}</span>
+</div>
+</div>
+<small >{"Cliente OMO"}</small>
+</div>
+<div className={"review-card-rating"}><span role="img" aria-label="5 de 5 estrelas" className={"stars"}><svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
+</svg>
+<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
+</svg>
+<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
+</svg>
+<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
+</svg>
+<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
+</svg>
+</span>
+<span >{"Compra confirmada"}</span>
+</div>
+<div className={"reviews-module__rkvcnq__reviewBody"}><p className={"review-text"}>{"Moro no interior e chegou 2 dias antes do prazo, fiquei até surpreso kkk. Fiz um vídeo do galão assim que chegou pra mostrar como veio. Já é meu segundo pedido: o primeiro rendeu tanto aqui em casa que aproveitei pra comprar de novo."}</p>
+<div className={"review-media reviews-module__rkvcnq__reviewThumbnails"}><Button type="button" aria-label="Ampliar foto 1 de Felipe Almeida" data-photo="/__l5e/assets-v1/6b00d029-3e6c-43d4-b35f-4d18e543a333/lojas--omo--produtos--produto1--depoimentos--imagens--felipe-omo1.webp" data-alt="Foto enviada por Felipe Almeida" variant={"source"} size={"source"}><img src="/__l5e/assets-v1/6b00d029-3e6c-43d4-b35f-4d18e543a333/lojas--omo--produtos--produto1--depoimentos--imagens--felipe-omo1.webp" alt="Foto enviada por Felipe Almeida" loading="lazy" width="60" height="60" /></Button>
+<Button type="button" aria-label="Ampliar foto 2 de Felipe Almeida" data-photo="/__l5e/assets-v1/cb6017b6-fb86-425a-abaa-93003daeefca/lojas--omo--produtos--produto1--depoimentos--imagens--felipe-omo2.webp" data-alt="Foto enviada por Felipe Almeida" variant={"source"} size={"source"}><img src="/__l5e/assets-v1/cb6017b6-fb86-425a-abaa-93003daeefca/lojas--omo--produtos--produto1--depoimentos--imagens--felipe-omo2.webp" alt="Foto enviada por Felipe Almeida" loading="lazy" width="60" height="60" /></Button>
+</div>
+</div>
+<div className={"review-media reviews-module__rkvcnq__reviewVideo"}></div>
+<div className={"review-meta"}><span >{"Item: OMO Lavanderia · 7 L"}</span>
+<Button type="button" data-helpful="1" aria-pressed={ctx.helpful["1"]??false} variant={"source"} size={"source"}>{ctx.helpful["1"]?"♥ Útil":"Útil"}</Button>
+</div>
+</article>
+<article data-review="5" hidden={(ctx.reviewFilter!=="all"&&ctx.reviewFilter!=="5")||Math.floor(2/3)!==ctx.reviewPage} className={"review-card"}><div className={"review-card-header"}><div className={"review-author"}><img src="/__l5e/assets-v1/7a8dcb2a-65f2-435c-b9cd-d22e8c0ee667/images--avatares--avatar22.webp" alt="" width="36" height="36" loading="lazy" /><div ><strong >{"Patrícia Nogueira"}</strong>
+<span ><b aria-hidden="true">{"·"}</b>
+{" Compra verificada"}</span>
+</div>
+</div>
+<small >{"Cliente OMO"}</small>
+</div>
+<div className={"review-card-rating"}><span role="img" aria-label="5 de 5 estrelas" className={"stars"}><svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
+</svg>
+<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
+</svg>
+<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
+</svg>
+<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
+</svg>
+<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
+</svg>
+</span>
+<span >{"Compra confirmada"}</span>
+</div>
+<div className={"reviews-module__rkvcnq__reviewBody"}><p className={"review-text"}>{"É o melhor sabão líquido que já comprei. Lavo roupas 2 vezes na semana, muitas roupas. Durabilidade para mim é de 3 a 4 meses. Lava super bem, espuma super bem. Custo benefício para mim é ótimo."}</p>
+<div className={"review-media reviews-module__rkvcnq__reviewThumbnails"}><Button type="button" aria-label="Ampliar foto 1 de Patrícia Nogueira" data-photo="/__l5e/assets-v1/46be83a8-87c4-4f78-aa28-3f82d3ad9fac/lojas--omo--produtos--produto1--depoimentos--imagens--ugc-maquina.png" data-alt="Foto enviada por Patrícia Nogueira" variant={"source"} size={"source"}><img src="/__l5e/assets-v1/46be83a8-87c4-4f78-aa28-3f82d3ad9fac/lojas--omo--produtos--produto1--depoimentos--imagens--ugc-maquina.png" alt="Foto enviada por Patrícia Nogueira" loading="lazy" width="60" height="60" /></Button>
+<Button type="button" aria-label="Ampliar foto 2 de Patrícia Nogueira" data-photo="/__l5e/assets-v1/ec880656-edd2-4dc1-a04e-482c4dc4bdc5/lojas--omo--produtos--produto1--depoimentos--imagens--ugc-maquina2.webp" data-alt="Foto enviada por Patrícia Nogueira" variant={"source"} size={"source"}><img src="/__l5e/assets-v1/ec880656-edd2-4dc1-a04e-482c4dc4bdc5/lojas--omo--produtos--produto1--depoimentos--imagens--ugc-maquina2.webp" alt="Foto enviada por Patrícia Nogueira" loading="lazy" width="60" height="60" /></Button>
+</div>
+</div>
+<div className={"review-media reviews-module__rkvcnq__reviewVideo"}></div>
+<div className={"review-meta"}><span >{"Item: OMO Lavanderia · 7 L"}</span>
+<Button type="button" data-helpful="2" aria-pressed={ctx.helpful["2"]??false} variant={"source"} size={"source"}>{ctx.helpful["2"]?"♥ Útil":"Útil"}</Button>
+</div>
+</article>
+<article data-review="5" hidden={(ctx.reviewFilter!=="all"&&ctx.reviewFilter!=="5")||Math.floor(3/3)!==ctx.reviewPage} className={"review-card"}><div className={"review-card-header"}><div className={"review-author"}><img src="/__l5e/assets-v1/456b649e-3c5f-4679-9610-02edccd77459/images--avatares--avatar5.webp" alt="" width="36" height="36" loading="lazy" /><div ><strong >{"Gustavo Prado"}</strong>
+<span ><b aria-hidden="true">{"·"}</b>
+{" Compra verificada"}</span>
+</div>
+</div>
+<small >{"Cliente OMO"}</small>
+</div>
+<div className={"review-card-rating"}><span role="img" aria-label="5 de 5 estrelas" className={"stars"}><svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
+</svg>
+<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
+</svg>
+<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
+</svg>
+<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
+</svg>
+<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
+</svg>
+</span>
+<span >{"Compra confirmada"}</span>
+</div>
+<div className={"reviews-module__rkvcnq__reviewBody"}><p className={"review-text"}>{"Tirei essa foto assim que o entregador saiu do portão. Confesso que estava desconfiado, achando que podia ser golpe kkk. Mas chegaram os dois galões de omo, bem embalados e ainda lacrados. Agora é testar na próxima lavagem!"}</p>
+<div className={"review-media reviews-module__rkvcnq__reviewThumbnails"}><Button type="button" aria-label="Ampliar foto 1 de Gustavo Prado" data-photo="/__l5e/assets-v1/8978f8a8-d905-41d5-81ce-77ff5578dde9/lojas--omo--produtos--produto1--depoimentos--imagens--imagem-omo1.webp" data-alt="Foto enviada por Gustavo Prado" variant={"source"} size={"source"}><img src="/__l5e/assets-v1/8978f8a8-d905-41d5-81ce-77ff5578dde9/lojas--omo--produtos--produto1--depoimentos--imagens--imagem-omo1.webp" alt="Foto enviada por Gustavo Prado" loading="lazy" width="60" height="60" /></Button>
+</div>
+</div>
+<div className={"review-media reviews-module__rkvcnq__reviewVideo"}></div>
+<div className={"review-meta"}><span >{"Item: OMO Lavanderia · 7 L"}</span>
+<Button type="button" data-helpful="3" aria-pressed={ctx.helpful["3"]??false} variant={"source"} size={"source"}>{ctx.helpful["3"]?"♥ Útil":"Útil"}</Button>
+</div>
+</article>
+<article data-review="5" hidden={(ctx.reviewFilter!=="all"&&ctx.reviewFilter!=="5")||Math.floor(4/3)!==ctx.reviewPage} className={"review-card"}><div className={"review-card-header"}><div className={"review-author"}><img src="/__l5e/assets-v1/ee003b9f-baed-4320-bc36-ede570670f2b/images--avatares--avatar11.webp" alt="" width="36" height="36" loading="lazy" /><div ><strong >{"Ricardo Mendes"}</strong>
+<span ><b aria-hidden="true">{"·"}</b>
+{" Compra verificada"}</span>
+</div>
+</div>
+<small >{"Cliente OMO"}</small>
+</div>
+<div className={"review-card-rating"}><span role="img" aria-label="5 de 5 estrelas" className={"stars"}><svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
+</svg>
+<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
+</svg>
+<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
+</svg>
+<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
+</svg>
+<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
+</svg>
+</span>
+<span >{"Compra confirmada"}</span>
+</div>
+<div className={"reviews-module__rkvcnq__reviewBody"}><p className={"review-text"}>{"Caracaa, esse Omo rende demais kkkkkk. Não sei se é porque moro sozinho ou porque não sujo tanta roupa, mas o galão tá durando muito aqui. Gostei bastante, tá aprovado!"}</p>
+<div className={"review-media reviews-module__rkvcnq__reviewThumbnails"}><Button type="button" aria-label="Ampliar foto 1 de Ricardo Mendes" data-photo="/__l5e/assets-v1/3e0bdee5-6cf3-400d-bdf0-7e4085671c98/lojas--omo--produtos--produto1--depoimentos--imagens--ricar-omo1.webp" data-alt="Foto enviada por Ricardo Mendes" variant={"source"} size={"source"}><img src="/__l5e/assets-v1/3e0bdee5-6cf3-400d-bdf0-7e4085671c98/lojas--omo--produtos--produto1--depoimentos--imagens--ricar-omo1.webp" alt="Foto enviada por Ricardo Mendes" loading="lazy" width="60" height="60" /></Button>
+</div>
+</div>
+<div className={"review-media reviews-module__rkvcnq__reviewVideo"}></div>
+<div className={"review-meta"}><span >{"Item: OMO Lavanderia · 7 L"}</span>
+<Button type="button" data-helpful="4" aria-pressed={ctx.helpful["4"]??false} variant={"source"} size={"source"}>{ctx.helpful["4"]?"♥ Útil":"Útil"}</Button>
+</div>
+</article>
+<article data-review="5" hidden={(ctx.reviewFilter!=="all"&&ctx.reviewFilter!=="5")||Math.floor(5/3)!==ctx.reviewPage} className={"review-card"}><div className={"review-card-header"}><div className={"review-author"}><img src="/__l5e/assets-v1/fe016f6d-f2db-453c-91a9-609d7a5ca96d/images--avatares--avatar7.webp" alt="" width="36" height="36" loading="lazy" /><div ><strong >{"Carla Silveira"}</strong>
+<span ><b aria-hidden="true">{"·"}</b>
+{" Compra verificada"}</span>
+</div>
+</div>
+<small >{"Cliente OMO"}</small>
+</div>
+<div className={"review-card-rating"}><span role="img" aria-label="5 de 5 estrelas" className={"stars"}><svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
+</svg>
+<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
+</svg>
+<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
+</svg>
+<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
+</svg>
+<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
+</svg>
+</span>
+<span >{"Compra confirmada"}</span>
+</div>
+<div className={"reviews-module__rkvcnq__reviewBody"}><p className={"review-text"}>{"Gente, eu amei essa promoção da Omo kkk chegou rapidinho e já tô usando aqui em casa. Os meninos sujam roupa que só vendo, então esse galão tá me ajudando demais. E rende muito, viu!"}</p>
+<div className={"review-media reviews-module__rkvcnq__reviewThumbnails"}><Button type="button" aria-label="Ampliar foto 1 de Carla Silveira" data-photo="/__l5e/assets-v1/becc5501-b051-491d-bd80-0c1a02cc2f25/lojas--omo--produtos--produto1--depoimentos--imagens--carla-omo1.png" data-alt="Foto enviada por Carla Silveira" variant={"source"} size={"source"}><img src="/__l5e/assets-v1/becc5501-b051-491d-bd80-0c1a02cc2f25/lojas--omo--produtos--produto1--depoimentos--imagens--carla-omo1.png" alt="Foto enviada por Carla Silveira" loading="lazy" width="60" height="60" /></Button>
+</div>
+</div>
+<div className={"review-media reviews-module__rkvcnq__reviewVideo"}></div>
+<div className={"review-meta"}><span >{"Item: OMO Lavanderia · 7 L"}</span>
+<Button type="button" data-helpful="5" aria-pressed={ctx.helpful["5"]??false} variant={"source"} size={"source"}>{ctx.helpful["5"]?"♥ Útil":"Útil"}</Button>
+</div>
+</article>
+<article data-review="5" hidden={(ctx.reviewFilter!=="all"&&ctx.reviewFilter!=="5")||Math.floor(6/3)!==ctx.reviewPage} className={"review-card"}><div className={"review-card-header"}><div className={"review-author"}><img src="/__l5e/assets-v1/81c9d6e3-eb67-44d6-8b21-6c22bc52c06e/images--avatares--avatar15.webp" alt="" width="36" height="36" loading="lazy" /><div ><strong >{"Mariana Costa"}</strong>
+<span ><b aria-hidden="true">{"·"}</b>
+{" Compra verificada"}</span>
+</div>
+</div>
+<small >{"Cliente OMO"}</small>
+</div>
+<div className={"review-card-rating"}><span role="img" aria-label="5 de 5 estrelas" className={"stars"}><svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
+</svg>
+<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
+</svg>
+<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
+</svg>
+<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
+</svg>
+<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
+</svg>
+</span>
+<span >{"Compra confirmada"}</span>
+</div>
+<div className={"reviews-module__rkvcnq__reviewBody"}><p className={"review-text"}>{"Deixei os galões lá na área de serviço e agora tô tranquila, tem sabão pro mês todo kkkk. Aqui em casa a roupa não para de aparecer, então é bom não ter que sair correndo pro mercado quando acaba."}</p>
+<div className={"review-media reviews-module__rkvcnq__reviewThumbnails"}><Button type="button" aria-label="Ampliar foto 1 de Mariana Costa" data-photo="/__l5e/assets-v1/db46ee5e-d426-44c9-9740-b1fba0b59608/lojas--omo--produtos--produto1--depoimentos--imagens--mari-omo1.webp" data-alt="Foto enviada por Mariana Costa" variant={"source"} size={"source"}><img src="/__l5e/assets-v1/db46ee5e-d426-44c9-9740-b1fba0b59608/lojas--omo--produtos--produto1--depoimentos--imagens--mari-omo1.webp" alt="Foto enviada por Mariana Costa" loading="lazy" width="60" height="60" /></Button>
+</div>
+</div>
+<div className={"review-media reviews-module__rkvcnq__reviewVideo"}></div>
+<div className={"review-meta"}><span >{"Item: OMO Lavanderia · 7 L"}</span>
+<Button type="button" data-helpful="6" aria-pressed={ctx.helpful["6"]??false} variant={"source"} size={"source"}>{ctx.helpful["6"]?"♥ Útil":"Útil"}</Button>
+</div>
+</article>
+<article data-review="5" hidden={(ctx.reviewFilter!=="all"&&ctx.reviewFilter!=="5")||Math.floor(7/3)!==ctx.reviewPage} className={"review-card"}><div className={"review-card-header"}><div className={"review-author"}><img src="/__l5e/assets-v1/8bcf6c75-b2db-4a09-807c-4be51eadc9f2/images--avatares--avatar13.webp" alt="" width="36" height="36" loading="lazy" /><div ><strong >{"Marcos Souza"}</strong>
+<span ><b aria-hidden="true">{"·"}</b>
+{" Compra verificada"}</span>
+</div>
+</div>
+<small >{"Cliente OMO"}</small>
+</div>
+<div className={"review-card-rating"}><span role="img" aria-label="5 de 5 estrelas" className={"stars"}><svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
+</svg>
+<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
+</svg>
+<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
+</svg>
+<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
+</svg>
+<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
+</svg>
+</span>
+<span >{"Compra confirmada"}</span>
+</div>
+<div className={"reviews-module__rkvcnq__reviewBody"}><p className={"review-text"}>{"Comprei o galão de 7 litros e chegou já no dia seguinte. Agora vou testar na primeira lavagem."}</p>
+<div className={"review-media reviews-module__rkvcnq__reviewThumbnails"}><Button type="button" aria-label="Ampliar foto 1 de Marcos Souza" data-photo="/__l5e/assets-v1/06fe5466-6579-4ba0-8570-d70bf7a0d983/lojas--omo--produtos--produto1--depoimentos--imagens--marcos-omo1.webp" data-alt="Foto enviada por Marcos Souza" variant={"source"} size={"source"}><img src="/__l5e/assets-v1/06fe5466-6579-4ba0-8570-d70bf7a0d983/lojas--omo--produtos--produto1--depoimentos--imagens--marcos-omo1.webp" alt="Foto enviada por Marcos Souza" loading="lazy" width="60" height="60" /></Button>
+</div>
+</div>
+<div className={"review-media reviews-module__rkvcnq__reviewVideo"}></div>
+<div className={"review-meta"}><span >{"Item: OMO Lavanderia · 7 L"}</span>
+<Button type="button" data-helpful="7" aria-pressed={ctx.helpful["7"]??false} variant={"source"} size={"source"}>{ctx.helpful["7"]?"♥ Útil":"Útil"}</Button>
+</div>
+</article>
+<article data-review="5" hidden={(ctx.reviewFilter!=="all"&&ctx.reviewFilter!=="5")||Math.floor(8/3)!==ctx.reviewPage} className={"review-card"}><div className={"review-card-header"}><div className={"review-author"}><img src="/__l5e/assets-v1/ba12a9f2-b462-4580-8b5b-fd8fd08282f8/images--avatares--avatar14.webp" alt="" width="36" height="36" loading="lazy" /><div ><strong >{"Juliana Prado"}</strong>
+<span ><b aria-hidden="true">{"·"}</b>
+{" Compra verificada"}</span>
+</div>
+</div>
+<small >{"Cliente OMO"}</small>
+</div>
+<div className={"review-card-rating"}><span role="img" aria-label="5 de 5 estrelas" className={"stars"}><svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
+</svg>
+<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
+</svg>
+<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
+</svg>
+<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
+</svg>
+<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
+</svg>
+</span>
+<span >{"Compra confirmada"}</span>
+</div>
+<div className={"reviews-module__rkvcnq__reviewBody"}><p className={"review-text"}>{"Paguei no Pix e recebi o código de rastreio no mesmo dia. Dois dias depois o galão já tava aqui em casa. Já usei pra lavar roupa e gostei bastante do cheiro"}</p>
+</div>
+<div className={"review-media reviews-module__rkvcnq__reviewVideo"}></div>
+<div className={"review-meta"}><span >{"Item: OMO Lavanderia · 7 L"}</span>
+<Button type="button" data-helpful="8" aria-pressed={ctx.helpful["8"]??false} variant={"source"} size={"source"}>{ctx.helpful["8"]?"♥ Útil":"Útil"}</Button>
+</div>
+</article>
+<article data-review="5" hidden={(ctx.reviewFilter!=="all"&&ctx.reviewFilter!=="5")||Math.floor(9/3)!==ctx.reviewPage} className={"review-card"}><div className={"review-card-header"}><div className={"review-author"}><img src="/__l5e/assets-v1/0e099b75-663e-4445-881e-f49f5cc9bcb0/images--avatares--avatar17.webp" alt="" width="36" height="36" loading="lazy" /><div ><strong >{"André Bittencourt"}</strong>
+<span ><b aria-hidden="true">{"·"}</b>
+{" Compra verificada"}</span>
+</div>
+</div>
+<small >{"Cliente OMO"}</small>
+</div>
+<div className={"review-card-rating"}><span role="img" aria-label="5 de 5 estrelas" className={"stars"}><svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
+</svg>
+<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
+</svg>
+<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
+</svg>
+<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
+</svg>
+<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
+</svg>
+</span>
+<span >{"Compra confirmada"}</span>
+</div>
+<div className={"reviews-module__rkvcnq__reviewBody"}><p className={"review-text"}>{"Na primeira vez comprei só 1 galão pra testar, meio com o pé atrás. Deu tudo certo, aí passei a pegar a caixa com 5. Já é a quarta vez que compro e nunca tive problema."}</p>
+</div>
+<div className={"review-media reviews-module__rkvcnq__reviewVideo"}></div>
+<div className={"review-meta"}><span >{"Item: OMO Lavanderia · 7 L"}</span>
+<Button type="button" data-helpful="9" aria-pressed={ctx.helpful["9"]??false} variant={"source"} size={"source"}>{ctx.helpful["9"]?"♥ Útil":"Útil"}</Button>
+</div>
+</article>
+<article data-review="4" hidden={(ctx.reviewFilter!=="all"&&ctx.reviewFilter!=="4")||Math.floor(10/3)!==ctx.reviewPage} className={"review-card"}><div className={"review-card-header"}><div className={"review-author"}><img src="/__l5e/assets-v1/548c1ea4-5ff7-4367-b78b-f430a2b781e4/images--avatares--avatar12.webp" alt="" width="36" height="36" loading="lazy" /><div ><strong >{"Simone Barreto"}</strong>
+<span ><b aria-hidden="true">{"·"}</b>
+{" Compra verificada"}</span>
+</div>
+</div>
+<small >{"Cliente OMO"}</small>
+</div>
+<div className={"review-card-rating"}><span role="img" aria-label="4 de 5 estrelas" className={"stars"}><svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
+</svg>
+<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
+</svg>
+<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
+</svg>
+<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
+</svg>
+</span>
+<span >{"Compra confirmada"}</span>
+</div>
+<div className={"reviews-module__rkvcnq__reviewBody"}><p className={"review-text"}>{"Chegou um dia depois do prazo, por isso dei 4 estrelas. O galão veio inteiro, sem vazamento, e o sabão é igual ao que eu já usava. Tirando o atraso, deu tudo certo."}</p>
+</div>
+<div className={"review-media reviews-module__rkvcnq__reviewVideo"}></div>
+<div className={"review-meta"}><span >{"Item: OMO Lavanderia · 7 L"}</span>
+<Button type="button" data-helpful="10" aria-pressed={ctx.helpful["10"]??false} variant={"source"} size={"source"}>{ctx.helpful["10"]?"♥ Útil":"Útil"}</Button>
+</div>
+</article>
+<article data-review="5" hidden={(ctx.reviewFilter!=="all"&&ctx.reviewFilter!=="5")||Math.floor(11/3)!==ctx.reviewPage} className={"review-card"}><div className={"review-card-header"}><div className={"review-author"}><img src="/__l5e/assets-v1/faf9df8e-69a9-4b15-af20-ed13e700bec1/images--avatares--avatar18.webp" alt="" width="36" height="36" loading="lazy" /><div ><strong >{"Thiago Ramos"}</strong>
+<span ><b aria-hidden="true">{"·"}</b>
+{" Compra verificada"}</span>
+</div>
+</div>
+<small >{"Cliente OMO"}</small>
+</div>
+<div className={"review-card-rating"}><span role="img" aria-label="5 de 5 estrelas" className={"stars"}><svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
+</svg>
+<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
+</svg>
+<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
+</svg>
+<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
+</svg>
+<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
+</svg>
+</span>
+<span >{"Compra confirmada"}</span>
+</div>
+<div className={"reviews-module__rkvcnq__reviewBody"}><p className={"review-text"}>{"Recebi na portaria do prédio. Minha preocupação era o galão vazar no caminho e fazer aquela bagunça kkkk, mas chegou muito bem embalado e com a tampa fechada e a caixa sequinha. Deu tudo certo."}</p>
+</div>
+<div className={"review-media reviews-module__rkvcnq__reviewVideo"}></div>
+<div className={"review-meta"}><span >{"Item: OMO Lavanderia · 7 L"}</span>
+<Button type="button" data-helpful="11" aria-pressed={ctx.helpful["11"]??false} variant={"source"} size={"source"}>{ctx.helpful["11"]?"♥ Útil":"Útil"}</Button>
+</div>
+</article>
+<article data-review="5" hidden={(ctx.reviewFilter!=="all"&&ctx.reviewFilter!=="5")||Math.floor(12/3)!==ctx.reviewPage} className={"review-card"}><div className={"review-card-header"}><div className={"review-author"}><img src="/__l5e/assets-v1/f176c125-b0e2-4890-8a33-18ade88871a6/images--avatares--avatar8.webp" alt="" width="36" height="36" loading="lazy" /><div ><strong >{"Luciana Ferraz"}</strong>
+<span ><b aria-hidden="true">{"·"}</b>
+{" Compra verificada"}</span>
+</div>
+</div>
+<small >{"Cliente OMO"}</small>
+</div>
+<div className={"review-card-rating"}><span role="img" aria-label="5 de 5 estrelas" className={"stars"}><svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
+</svg>
+<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
+</svg>
+<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
+</svg>
+<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
+</svg>
+<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
+</svg>
+</span>
+<span >{"Compra confirmada"}</span>
+</div>
+<div className={"reviews-module__rkvcnq__reviewBody"}><p className={"review-text"}>{"Comprei pra usar nas roupas aqui de casa, mas meu marido é bem enjoado com cheiro kkk. Tirei umas dúvidas antes de pedir e me explicaram tudo direitinho, sem enrolação. Já lavei algumas peças e ele gostou do perfume, então passou no teste!"}</p>
+</div>
+<div className={"review-media reviews-module__rkvcnq__reviewVideo"}></div>
+<div className={"review-meta"}><span >{"Item: OMO Lavanderia · 7 L"}</span>
+<Button type="button" data-helpful="12" aria-pressed={ctx.helpful["12"]??false} variant={"source"} size={"source"}>{ctx.helpful["12"]?"♥ Útil":"Útil"}</Button>
+</div>
+</article>
+<article data-review="5" hidden={(ctx.reviewFilter!=="all"&&ctx.reviewFilter!=="5")||Math.floor(13/3)!==ctx.reviewPage} className={"review-card"}><div className={"review-card-header"}><div className={"review-author"}><img src="/__l5e/assets-v1/dfd81615-28a9-420c-853f-5931fd332b41/images--avatares--avatar10.webp" alt="" width="36" height="36" loading="lazy" /><div ><strong >{"Camila Duarte"}</strong>
+<span ><b aria-hidden="true">{"·"}</b>
+{" Compra verificada"}</span>
+</div>
+</div>
+<small >{"Cliente OMO"}</small>
+</div>
+<div className={"review-card-rating"}><span role="img" aria-label="5 de 5 estrelas" className={"stars"}><svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
+</svg>
+<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
+</svg>
+<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
+</svg>
+<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
+</svg>
+<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
+</svg>
+</span>
+<span >{"Compra confirmada"}</span>
+</div>
+<div className={"reviews-module__rkvcnq__reviewBody"}><p className={"review-text"}>{"Primeira coisa que fiz quando chegou foi conferir o lote e a validade. Tudo certo. Semana passada peguei umas roupas que estavam guardadas fazia tempo pra lavar e aproveitei pra testar o Omo. Gostei do cheirinho que ficou, agora quero ver quanto tempo esse galão vai durar aqui kkk"}</p>
+</div>
+<div className={"review-media reviews-module__rkvcnq__reviewVideo"}></div>
+<div className={"review-meta"}><span >{"Item: OMO Lavanderia · 7 L"}</span>
+<Button type="button" data-helpful="13" aria-pressed={ctx.helpful["13"]??false} variant={"source"} size={"source"}>{ctx.helpful["13"]?"♥ Útil":"Útil"}</Button>
+</div>
+</article>
+<article data-review="5" hidden={(ctx.reviewFilter!=="all"&&ctx.reviewFilter!=="5")||Math.floor(14/3)!==ctx.reviewPage} className={"review-card"}><div className={"review-card-header"}><div className={"review-author"}><img src="/__l5e/assets-v1/18f6a5b4-c8f5-474f-82e1-c6259e913463/images--avatares--avatar9.webp" alt="" width="36" height="36" loading="lazy" /><div ><strong >{"Fernanda Lima"}</strong>
+<span ><b aria-hidden="true">{"·"}</b>
+{" Compra verificada"}</span>
+</div>
+</div>
+<small >{"Cliente OMO"}</small>
+</div>
+<div className={"review-card-rating"}><span role="img" aria-label="5 de 5 estrelas" className={"stars"}><svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
+</svg>
+<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
+</svg>
+<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
+</svg>
+<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
+</svg>
+<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
+</svg>
+</span>
+<span >{"Compra confirmada"}</span>
+</div>
+<div className={"reviews-module__rkvcnq__reviewBody"}><p className={"review-text"}>{"Gostei muito desse sabão, sério. Usei uns 200 ml numa máquina no nível alto, fez bastante espuma e o cheiro é maravilhoso! Só achei ele um pouco ralo. E fiquei meio assim com o lacre, porque quando abri não senti ele romper, parecia que já tinha sido aberto. Se melhorarem o lacre e deixarem um pouquinho mais concentrado, pra mim fica perfeito kkk"}</p>
+</div>
+<div className={"review-media reviews-module__rkvcnq__reviewVideo"}></div>
+<div className={"review-meta"}><span >{"Item: OMO Lavanderia · 7 L"}</span>
+<Button type="button" data-helpful="14" aria-pressed={ctx.helpful["14"]??false} variant={"source"} size={"source"}>{ctx.helpful["14"]?"♥ Útil":"Útil"}</Button>
+</div>
+</article>
+<article data-review="5" hidden={(ctx.reviewFilter!=="all"&&ctx.reviewFilter!=="5")||Math.floor(15/3)!==ctx.reviewPage} className={"review-card"}><div className={"review-card-header"}><div className={"review-author"}><img src="/__l5e/assets-v1/e7227e98-5895-4a19-9e1d-f1631ed1ddb7/images--avatares--avatar16.webp" alt="" width="36" height="36" loading="lazy" /><div ><strong >{"Rodrigo Peixoto"}</strong>
+<span ><b aria-hidden="true">{"·"}</b>
+{" Compra verificada"}</span>
+</div>
+</div>
+<small >{"Cliente OMO"}</small>
+</div>
+<div className={"review-card-rating"}><span role="img" aria-label="5 de 5 estrelas" className={"stars"}><svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
+</svg>
+<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
+</svg>
+<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
+</svg>
+<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
+</svg>
+<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
+</svg>
+</span>
+<span >{"Compra confirmada"}</span>
+</div>
+<div className={"reviews-module__rkvcnq__reviewBody"}><p className={"review-text"}>{"O produto é de qualidade, já bem conhecido, por isso sei que cumpre o que promete."}</p>
+</div>
+<div className={"review-media reviews-module__rkvcnq__reviewVideo"}></div>
+<div className={"review-meta"}><span >{"Item: OMO Lavanderia · 7 L"}</span>
+<Button type="button" data-helpful="15" aria-pressed={ctx.helpful["15"]??false} variant={"source"} size={"source"}>{ctx.helpful["15"]?"♥ Útil":"Útil"}</Button>
+</div>
+</article>
+<article data-review="4" hidden={(ctx.reviewFilter!=="all"&&ctx.reviewFilter!=="4")||Math.floor(16/3)!==ctx.reviewPage} className={"review-card"}><div className={"review-card-header"}><div className={"review-author"}><img src="/__l5e/assets-v1/6190443d-38a1-4bd7-8d52-b76a2e7948d9/images--avatares--avatar19.webp" alt="" width="36" height="36" loading="lazy" /><div ><strong >{"Marta Ribeiro"}</strong>
+<span ><b aria-hidden="true">{"·"}</b>
+{" Compra verificada"}</span>
+</div>
+</div>
+<small >{"Cliente OMO"}</small>
+</div>
+<div className={"review-card-rating"}><span role="img" aria-label="4 de 5 estrelas" className={"stars"}><svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
+</svg>
+<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
+</svg>
+<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
+</svg>
+<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
+</svg>
+</span>
+<span >{"Compra confirmada"}</span>
+</div>
+<div className={"reviews-module__rkvcnq__reviewBody"}><p className={"review-text"}>{"Excelente. Meu esposo gostou muito e o perfume é muito bom. Recomendo muito."}</p>
+</div>
+<div className={"review-media reviews-module__rkvcnq__reviewVideo"}></div>
+<div className={"review-meta"}><span >{"Item: OMO Lavanderia · 7 L"}</span>
+<Button type="button" data-helpful="16" aria-pressed={ctx.helpful["16"]??false} variant={"source"} size={"source"}>{ctx.helpful["16"]?"♥ Útil":"Útil"}</Button>
+</div>
+</article>
+</div>
+<div className={"pagination"}><Button type="button" data-review-page="-1" disabled={ctx.reviewPage===0} variant={"source"} size={"source"}>{"← Anterior"}</Button>
+<span >{"Página 1 de 6"}</span>
+<Button type="button" data-review-page="1" disabled={ctx.reviewPage===5} variant={"source"} size={"source"}>{"Próxima →"}</Button>
+</div>
+<div className={"reviews-module__rkvcnq__photoSection"}><h3 >{"Galeria do Comprador"}</h3>
 <div aria-label="Fotos de avaliações" className={"reviews-module__rkvcnq__photoGallery"}><Button type="button" aria-label="Ampliar foto 1 de Eduardo Ranieri" data-photo="/__l5e/assets-v1/549621d0-b9d4-451c-a7fd-d8db53ccbb5b/lojas--omo--produtos--produto1--depoimentos--imagens--img-omo3.webp" data-alt="Foto enviada por Eduardo Ranieri" className={"reviews-module__rkvcnq__galleryPhoto"} variant={"source"} size={"source"}><img src="/__l5e/assets-v1/549621d0-b9d4-451c-a7fd-d8db53ccbb5b/lojas--omo--produtos--produto1--depoimentos--imagens--img-omo3.webp" alt="Foto enviada por Eduardo Ranieri" width="120" height="120" loading="lazy" /><div className={"reviews-module__rkvcnq__photoCaption"}><div ><img src="/__l5e/assets-v1/04ec55fe-aff7-4ee2-8134-95b38031f470/images--avatares--avatar3.webp" alt="" width="16" height="16" loading="lazy" /><span >{"Eduardo Ranieri"}</span>
 </div>
 <span role="img" aria-label="5 de 5 estrelas" className={"stars"}><svg width="12" height="12" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
@@ -1000,488 +1482,6 @@ function SourceMarkup(){const ctx=useStoreContext();return (<>
 </div>
 </Button>
 </div>
-</div>
-<div aria-label="Filtrar avaliações" className={"review-filters"}><Button type="button" data-star="all" aria-pressed="true" variant={"source"} size={"source"}>{"Todas (17)"}</Button>
-<Button type="button" data-star="5" aria-pressed="false" variant={"source"} size={"source"}>{"5★ (15)"}</Button>
-<Button type="button" data-star="4" aria-pressed="false" variant={"source"} size={"source"}>{"4★ (2)"}</Button>
-</div>
-<div className={"review-list"}><article data-review="5" className={"review-card"}><div className={"review-card-header"}><div className={"review-author"}><img src="/__l5e/assets-v1/04ec55fe-aff7-4ee2-8134-95b38031f470/images--avatares--avatar3.webp" alt="" width="36" height="36" loading="lazy" /><div ><strong >{"Eduardo Ranieri"}</strong>
-<span ><b aria-hidden="true">{"·"}</b>
-{" Compra verificada"}</span>
-</div>
-</div>
-<small >{"Cliente OMO"}</small>
-</div>
-<div className={"review-card-rating"}><span role="img" aria-label="5 de 5 estrelas" className={"stars"}><svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
-</svg>
-<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
-</svg>
-<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
-</svg>
-<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
-</svg>
-<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
-</svg>
-</span>
-<span >{"Compra confirmada"}</span>
-</div>
-<div className={"reviews-module__rkvcnq__reviewBody"}><p className={"review-text"}>{"Comprei só um pra testar, pra ver se chegava mesmo e se era bom kkkk. Chegou direitinho, já usei e gostei bastante. Vou comprar de novo com certeza, porque por aqui saiu bem mais em conta."}</p>
-<div className={"review-media reviews-module__rkvcnq__reviewThumbnails"}><Button type="button" aria-label="Ampliar foto 1 de Eduardo Ranieri" data-photo="/__l5e/assets-v1/549621d0-b9d4-451c-a7fd-d8db53ccbb5b/lojas--omo--produtos--produto1--depoimentos--imagens--img-omo3.webp" data-alt="Foto enviada por Eduardo Ranieri" variant={"source"} size={"source"}><img src="/__l5e/assets-v1/549621d0-b9d4-451c-a7fd-d8db53ccbb5b/lojas--omo--produtos--produto1--depoimentos--imagens--img-omo3.webp" alt="Foto enviada por Eduardo Ranieri" loading="lazy" width="60" height="60" /></Button>
-</div>
-</div>
-<div className={"review-media reviews-module__rkvcnq__reviewVideo"}></div>
-<div className={"review-meta"}><span >{"Item: OMO Lavanderia · 7 L"}</span>
-<Button type="button" aria-pressed="false" variant={"source"} size={"source"}>{"♡ Útil"}</Button>
-</div>
-</article>
-<article data-review="5" className={"review-card"}><div className={"review-card-header"}><div className={"review-author"}><img src="/__l5e/assets-v1/eb85d7dc-9e99-47a5-980c-02acc82be779/images--avatares--avatar4.webp" alt="" width="36" height="36" loading="lazy" /><div ><strong >{"Felipe Almeida"}</strong>
-<span ><b aria-hidden="true">{"·"}</b>
-{" Compra verificada"}</span>
-</div>
-</div>
-<small >{"Cliente OMO"}</small>
-</div>
-<div className={"review-card-rating"}><span role="img" aria-label="5 de 5 estrelas" className={"stars"}><svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
-</svg>
-<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
-</svg>
-<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
-</svg>
-<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
-</svg>
-<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
-</svg>
-</span>
-<span >{"Compra confirmada"}</span>
-</div>
-<div className={"reviews-module__rkvcnq__reviewBody"}><p className={"review-text"}>{"Moro no interior e chegou 2 dias antes do prazo, fiquei até surpreso kkk. Fiz um vídeo do galão assim que chegou pra mostrar como veio. Já é meu segundo pedido: o primeiro rendeu tanto aqui em casa que aproveitei pra comprar de novo."}</p>
-<div className={"review-media reviews-module__rkvcnq__reviewThumbnails"}><Button type="button" aria-label="Ampliar foto 1 de Felipe Almeida" data-photo="/__l5e/assets-v1/6b00d029-3e6c-43d4-b35f-4d18e543a333/lojas--omo--produtos--produto1--depoimentos--imagens--felipe-omo1.webp" data-alt="Foto enviada por Felipe Almeida" variant={"source"} size={"source"}><img src="/__l5e/assets-v1/6b00d029-3e6c-43d4-b35f-4d18e543a333/lojas--omo--produtos--produto1--depoimentos--imagens--felipe-omo1.webp" alt="Foto enviada por Felipe Almeida" loading="lazy" width="60" height="60" /></Button>
-<Button type="button" aria-label="Ampliar foto 2 de Felipe Almeida" data-photo="/__l5e/assets-v1/cb6017b6-fb86-425a-abaa-93003daeefca/lojas--omo--produtos--produto1--depoimentos--imagens--felipe-omo2.webp" data-alt="Foto enviada por Felipe Almeida" variant={"source"} size={"source"}><img src="/__l5e/assets-v1/cb6017b6-fb86-425a-abaa-93003daeefca/lojas--omo--produtos--produto1--depoimentos--imagens--felipe-omo2.webp" alt="Foto enviada por Felipe Almeida" loading="lazy" width="60" height="60" /></Button>
-</div>
-</div>
-<div className={"review-media reviews-module__rkvcnq__reviewVideo"}></div>
-<div className={"review-meta"}><span >{"Item: OMO Lavanderia · 7 L"}</span>
-<Button type="button" aria-pressed="false" variant={"source"} size={"source"}>{"♡ Útil"}</Button>
-</div>
-</article>
-<article data-review="5" className={"review-card"}><div className={"review-card-header"}><div className={"review-author"}><img src="/__l5e/assets-v1/7a8dcb2a-65f2-435c-b9cd-d22e8c0ee667/images--avatares--avatar22.webp" alt="" width="36" height="36" loading="lazy" /><div ><strong >{"Patrícia Nogueira"}</strong>
-<span ><b aria-hidden="true">{"·"}</b>
-{" Compra verificada"}</span>
-</div>
-</div>
-<small >{"Cliente OMO"}</small>
-</div>
-<div className={"review-card-rating"}><span role="img" aria-label="5 de 5 estrelas" className={"stars"}><svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
-</svg>
-<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
-</svg>
-<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
-</svg>
-<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
-</svg>
-<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
-</svg>
-</span>
-<span >{"Compra confirmada"}</span>
-</div>
-<div className={"reviews-module__rkvcnq__reviewBody"}><p className={"review-text"}>{"É o melhor sabão líquido que já comprei. Lavo roupas 2 vezes na semana, muitas roupas. Durabilidade para mim é de 3 a 4 meses. Lava super bem, espuma super bem. Custo benefício para mim é ótimo."}</p>
-<div className={"review-media reviews-module__rkvcnq__reviewThumbnails"}><Button type="button" aria-label="Ampliar foto 1 de Patrícia Nogueira" data-photo="/__l5e/assets-v1/46be83a8-87c4-4f78-aa28-3f82d3ad9fac/lojas--omo--produtos--produto1--depoimentos--imagens--ugc-maquina.png" data-alt="Foto enviada por Patrícia Nogueira" variant={"source"} size={"source"}><img src="/__l5e/assets-v1/46be83a8-87c4-4f78-aa28-3f82d3ad9fac/lojas--omo--produtos--produto1--depoimentos--imagens--ugc-maquina.png" alt="Foto enviada por Patrícia Nogueira" loading="lazy" width="60" height="60" /></Button>
-<Button type="button" aria-label="Ampliar foto 2 de Patrícia Nogueira" data-photo="/__l5e/assets-v1/ec880656-edd2-4dc1-a04e-482c4dc4bdc5/lojas--omo--produtos--produto1--depoimentos--imagens--ugc-maquina2.webp" data-alt="Foto enviada por Patrícia Nogueira" variant={"source"} size={"source"}><img src="/__l5e/assets-v1/ec880656-edd2-4dc1-a04e-482c4dc4bdc5/lojas--omo--produtos--produto1--depoimentos--imagens--ugc-maquina2.webp" alt="Foto enviada por Patrícia Nogueira" loading="lazy" width="60" height="60" /></Button>
-</div>
-</div>
-<div className={"review-media reviews-module__rkvcnq__reviewVideo"}></div>
-<div className={"review-meta"}><span >{"Item: OMO Lavanderia · 7 L"}</span>
-<Button type="button" aria-pressed="false" variant={"source"} size={"source"}>{"♡ Útil"}</Button>
-</div>
-</article>
-<article data-review="5" hidden className={"review-card"}><div className={"review-card-header"}><div className={"review-author"}><img src="/__l5e/assets-v1/456b649e-3c5f-4679-9610-02edccd77459/images--avatares--avatar5.webp" alt="" width="36" height="36" loading="lazy" /><div ><strong >{"Gustavo Prado"}</strong>
-<span ><b aria-hidden="true">{"·"}</b>
-{" Compra verificada"}</span>
-</div>
-</div>
-<small >{"Cliente OMO"}</small>
-</div>
-<div className={"review-card-rating"}><span role="img" aria-label="5 de 5 estrelas" className={"stars"}><svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
-</svg>
-<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
-</svg>
-<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
-</svg>
-<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
-</svg>
-<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
-</svg>
-</span>
-<span >{"Compra confirmada"}</span>
-</div>
-<div className={"reviews-module__rkvcnq__reviewBody"}><p className={"review-text"}>{"Tirei essa foto assim que o entregador saiu do portão. Confesso que estava desconfiado, achando que podia ser golpe kkk. Mas chegaram os dois galões de omo, bem embalados e ainda lacrados. Agora é testar na próxima lavagem!"}</p>
-<div className={"review-media reviews-module__rkvcnq__reviewThumbnails"}><Button type="button" aria-label="Ampliar foto 1 de Gustavo Prado" data-photo="/__l5e/assets-v1/8978f8a8-d905-41d5-81ce-77ff5578dde9/lojas--omo--produtos--produto1--depoimentos--imagens--imagem-omo1.webp" data-alt="Foto enviada por Gustavo Prado" variant={"source"} size={"source"}><img src="/__l5e/assets-v1/8978f8a8-d905-41d5-81ce-77ff5578dde9/lojas--omo--produtos--produto1--depoimentos--imagens--imagem-omo1.webp" alt="Foto enviada por Gustavo Prado" loading="lazy" width="60" height="60" /></Button>
-</div>
-</div>
-<div className={"review-media reviews-module__rkvcnq__reviewVideo"}></div>
-<div className={"review-meta"}><span >{"Item: OMO Lavanderia · 7 L"}</span>
-<Button type="button" aria-pressed="false" variant={"source"} size={"source"}>{"♡ Útil"}</Button>
-</div>
-</article>
-<article data-review="5" hidden className={"review-card"}><div className={"review-card-header"}><div className={"review-author"}><img src="/__l5e/assets-v1/ee003b9f-baed-4320-bc36-ede570670f2b/images--avatares--avatar11.webp" alt="" width="36" height="36" loading="lazy" /><div ><strong >{"Ricardo Mendes"}</strong>
-<span ><b aria-hidden="true">{"·"}</b>
-{" Compra verificada"}</span>
-</div>
-</div>
-<small >{"Cliente OMO"}</small>
-</div>
-<div className={"review-card-rating"}><span role="img" aria-label="5 de 5 estrelas" className={"stars"}><svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
-</svg>
-<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
-</svg>
-<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
-</svg>
-<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
-</svg>
-<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
-</svg>
-</span>
-<span >{"Compra confirmada"}</span>
-</div>
-<div className={"reviews-module__rkvcnq__reviewBody"}><p className={"review-text"}>{"Caracaa, esse Omo rende demais kkkkkk. Não sei se é porque moro sozinho ou porque não sujo tanta roupa, mas o galão tá durando muito aqui. Gostei bastante, tá aprovado!"}</p>
-<div className={"review-media reviews-module__rkvcnq__reviewThumbnails"}><Button type="button" aria-label="Ampliar foto 1 de Ricardo Mendes" data-photo="/__l5e/assets-v1/3e0bdee5-6cf3-400d-bdf0-7e4085671c98/lojas--omo--produtos--produto1--depoimentos--imagens--ricar-omo1.webp" data-alt="Foto enviada por Ricardo Mendes" variant={"source"} size={"source"}><img src="/__l5e/assets-v1/3e0bdee5-6cf3-400d-bdf0-7e4085671c98/lojas--omo--produtos--produto1--depoimentos--imagens--ricar-omo1.webp" alt="Foto enviada por Ricardo Mendes" loading="lazy" width="60" height="60" /></Button>
-</div>
-</div>
-<div className={"review-media reviews-module__rkvcnq__reviewVideo"}></div>
-<div className={"review-meta"}><span >{"Item: OMO Lavanderia · 7 L"}</span>
-<Button type="button" aria-pressed="false" variant={"source"} size={"source"}>{"♡ Útil"}</Button>
-</div>
-</article>
-<article data-review="5" hidden className={"review-card"}><div className={"review-card-header"}><div className={"review-author"}><img src="/__l5e/assets-v1/fe016f6d-f2db-453c-91a9-609d7a5ca96d/images--avatares--avatar7.webp" alt="" width="36" height="36" loading="lazy" /><div ><strong >{"Carla Silveira"}</strong>
-<span ><b aria-hidden="true">{"·"}</b>
-{" Compra verificada"}</span>
-</div>
-</div>
-<small >{"Cliente OMO"}</small>
-</div>
-<div className={"review-card-rating"}><span role="img" aria-label="5 de 5 estrelas" className={"stars"}><svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
-</svg>
-<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
-</svg>
-<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
-</svg>
-<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
-</svg>
-<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
-</svg>
-</span>
-<span >{"Compra confirmada"}</span>
-</div>
-<div className={"reviews-module__rkvcnq__reviewBody"}><p className={"review-text"}>{"Gente, eu amei essa promoção da Omo kkk chegou rapidinho e já tô usando aqui em casa. Os meninos sujam roupa que só vendo, então esse galão tá me ajudando demais. E rende muito, viu!"}</p>
-<div className={"review-media reviews-module__rkvcnq__reviewThumbnails"}><Button type="button" aria-label="Ampliar foto 1 de Carla Silveira" data-photo="/__l5e/assets-v1/becc5501-b051-491d-bd80-0c1a02cc2f25/lojas--omo--produtos--produto1--depoimentos--imagens--carla-omo1.png" data-alt="Foto enviada por Carla Silveira" variant={"source"} size={"source"}><img src="/__l5e/assets-v1/becc5501-b051-491d-bd80-0c1a02cc2f25/lojas--omo--produtos--produto1--depoimentos--imagens--carla-omo1.png" alt="Foto enviada por Carla Silveira" loading="lazy" width="60" height="60" /></Button>
-</div>
-</div>
-<div className={"review-media reviews-module__rkvcnq__reviewVideo"}></div>
-<div className={"review-meta"}><span >{"Item: OMO Lavanderia · 7 L"}</span>
-<Button type="button" aria-pressed="false" variant={"source"} size={"source"}>{"♡ Útil"}</Button>
-</div>
-</article>
-<article data-review="5" hidden className={"review-card"}><div className={"review-card-header"}><div className={"review-author"}><img src="/__l5e/assets-v1/81c9d6e3-eb67-44d6-8b21-6c22bc52c06e/images--avatares--avatar15.webp" alt="" width="36" height="36" loading="lazy" /><div ><strong >{"Mariana Costa"}</strong>
-<span ><b aria-hidden="true">{"·"}</b>
-{" Compra verificada"}</span>
-</div>
-</div>
-<small >{"Cliente OMO"}</small>
-</div>
-<div className={"review-card-rating"}><span role="img" aria-label="5 de 5 estrelas" className={"stars"}><svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
-</svg>
-<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
-</svg>
-<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
-</svg>
-<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
-</svg>
-<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
-</svg>
-</span>
-<span >{"Compra confirmada"}</span>
-</div>
-<div className={"reviews-module__rkvcnq__reviewBody"}><p className={"review-text"}>{"Deixei os galões lá na área de serviço e agora tô tranquila, tem sabão pro mês todo kkkk. Aqui em casa a roupa não para de aparecer, então é bom não ter que sair correndo pro mercado quando acaba."}</p>
-<div className={"review-media reviews-module__rkvcnq__reviewThumbnails"}><Button type="button" aria-label="Ampliar foto 1 de Mariana Costa" data-photo="/__l5e/assets-v1/db46ee5e-d426-44c9-9740-b1fba0b59608/lojas--omo--produtos--produto1--depoimentos--imagens--mari-omo1.webp" data-alt="Foto enviada por Mariana Costa" variant={"source"} size={"source"}><img src="/__l5e/assets-v1/db46ee5e-d426-44c9-9740-b1fba0b59608/lojas--omo--produtos--produto1--depoimentos--imagens--mari-omo1.webp" alt="Foto enviada por Mariana Costa" loading="lazy" width="60" height="60" /></Button>
-</div>
-</div>
-<div className={"review-media reviews-module__rkvcnq__reviewVideo"}></div>
-<div className={"review-meta"}><span >{"Item: OMO Lavanderia · 7 L"}</span>
-<Button type="button" aria-pressed="false" variant={"source"} size={"source"}>{"♡ Útil"}</Button>
-</div>
-</article>
-<article data-review="5" hidden className={"review-card"}><div className={"review-card-header"}><div className={"review-author"}><img src="/__l5e/assets-v1/8bcf6c75-b2db-4a09-807c-4be51eadc9f2/images--avatares--avatar13.webp" alt="" width="36" height="36" loading="lazy" /><div ><strong >{"Marcos Souza"}</strong>
-<span ><b aria-hidden="true">{"·"}</b>
-{" Compra verificada"}</span>
-</div>
-</div>
-<small >{"Cliente OMO"}</small>
-</div>
-<div className={"review-card-rating"}><span role="img" aria-label="5 de 5 estrelas" className={"stars"}><svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
-</svg>
-<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
-</svg>
-<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
-</svg>
-<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
-</svg>
-<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
-</svg>
-</span>
-<span >{"Compra confirmada"}</span>
-</div>
-<div className={"reviews-module__rkvcnq__reviewBody"}><p className={"review-text"}>{"Comprei o galão de 7 litros e chegou já no dia seguinte. Agora vou testar na primeira lavagem."}</p>
-<div className={"review-media reviews-module__rkvcnq__reviewThumbnails"}><Button type="button" aria-label="Ampliar foto 1 de Marcos Souza" data-photo="/__l5e/assets-v1/06fe5466-6579-4ba0-8570-d70bf7a0d983/lojas--omo--produtos--produto1--depoimentos--imagens--marcos-omo1.webp" data-alt="Foto enviada por Marcos Souza" variant={"source"} size={"source"}><img src="/__l5e/assets-v1/06fe5466-6579-4ba0-8570-d70bf7a0d983/lojas--omo--produtos--produto1--depoimentos--imagens--marcos-omo1.webp" alt="Foto enviada por Marcos Souza" loading="lazy" width="60" height="60" /></Button>
-</div>
-</div>
-<div className={"review-media reviews-module__rkvcnq__reviewVideo"}></div>
-<div className={"review-meta"}><span >{"Item: OMO Lavanderia · 7 L"}</span>
-<Button type="button" aria-pressed="false" variant={"source"} size={"source"}>{"♡ Útil"}</Button>
-</div>
-</article>
-<article data-review="5" hidden className={"review-card"}><div className={"review-card-header"}><div className={"review-author"}><img src="/__l5e/assets-v1/ba12a9f2-b462-4580-8b5b-fd8fd08282f8/images--avatares--avatar14.webp" alt="" width="36" height="36" loading="lazy" /><div ><strong >{"Juliana Prado"}</strong>
-<span ><b aria-hidden="true">{"·"}</b>
-{" Compra verificada"}</span>
-</div>
-</div>
-<small >{"Cliente OMO"}</small>
-</div>
-<div className={"review-card-rating"}><span role="img" aria-label="5 de 5 estrelas" className={"stars"}><svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
-</svg>
-<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
-</svg>
-<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
-</svg>
-<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
-</svg>
-<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
-</svg>
-</span>
-<span >{"Compra confirmada"}</span>
-</div>
-<div className={"reviews-module__rkvcnq__reviewBody"}><p className={"review-text"}>{"Paguei no Pix e recebi o código de rastreio no mesmo dia. Dois dias depois o galão já tava aqui em casa. Já usei pra lavar roupa e gostei bastante do cheiro"}</p>
-</div>
-<div className={"review-media reviews-module__rkvcnq__reviewVideo"}></div>
-<div className={"review-meta"}><span >{"Item: OMO Lavanderia · 7 L"}</span>
-<Button type="button" aria-pressed="false" variant={"source"} size={"source"}>{"♡ Útil"}</Button>
-</div>
-</article>
-<article data-review="5" hidden className={"review-card"}><div className={"review-card-header"}><div className={"review-author"}><img src="/__l5e/assets-v1/0e099b75-663e-4445-881e-f49f5cc9bcb0/images--avatares--avatar17.webp" alt="" width="36" height="36" loading="lazy" /><div ><strong >{"André Bittencourt"}</strong>
-<span ><b aria-hidden="true">{"·"}</b>
-{" Compra verificada"}</span>
-</div>
-</div>
-<small >{"Cliente OMO"}</small>
-</div>
-<div className={"review-card-rating"}><span role="img" aria-label="5 de 5 estrelas" className={"stars"}><svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
-</svg>
-<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
-</svg>
-<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
-</svg>
-<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
-</svg>
-<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
-</svg>
-</span>
-<span >{"Compra confirmada"}</span>
-</div>
-<div className={"reviews-module__rkvcnq__reviewBody"}><p className={"review-text"}>{"Na primeira vez comprei só 1 galão pra testar, meio com o pé atrás. Deu tudo certo, aí passei a pegar a caixa com 5. Já é a quarta vez que compro e nunca tive problema."}</p>
-</div>
-<div className={"review-media reviews-module__rkvcnq__reviewVideo"}></div>
-<div className={"review-meta"}><span >{"Item: OMO Lavanderia · 7 L"}</span>
-<Button type="button" aria-pressed="false" variant={"source"} size={"source"}>{"♡ Útil"}</Button>
-</div>
-</article>
-<article data-review="4" hidden className={"review-card"}><div className={"review-card-header"}><div className={"review-author"}><img src="/__l5e/assets-v1/548c1ea4-5ff7-4367-b78b-f430a2b781e4/images--avatares--avatar12.webp" alt="" width="36" height="36" loading="lazy" /><div ><strong >{"Simone Barreto"}</strong>
-<span ><b aria-hidden="true">{"·"}</b>
-{" Compra verificada"}</span>
-</div>
-</div>
-<small >{"Cliente OMO"}</small>
-</div>
-<div className={"review-card-rating"}><span role="img" aria-label="4 de 5 estrelas" className={"stars"}><svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
-</svg>
-<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
-</svg>
-<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
-</svg>
-<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
-</svg>
-</span>
-<span >{"Compra confirmada"}</span>
-</div>
-<div className={"reviews-module__rkvcnq__reviewBody"}><p className={"review-text"}>{"Chegou um dia depois do prazo, por isso dei 4 estrelas. O galão veio inteiro, sem vazamento, e o sabão é igual ao que eu já usava. Tirando o atraso, deu tudo certo."}</p>
-</div>
-<div className={"review-media reviews-module__rkvcnq__reviewVideo"}></div>
-<div className={"review-meta"}><span >{"Item: OMO Lavanderia · 7 L"}</span>
-<Button type="button" aria-pressed="false" variant={"source"} size={"source"}>{"♡ Útil"}</Button>
-</div>
-</article>
-<article data-review="5" hidden className={"review-card"}><div className={"review-card-header"}><div className={"review-author"}><img src="/__l5e/assets-v1/faf9df8e-69a9-4b15-af20-ed13e700bec1/images--avatares--avatar18.webp" alt="" width="36" height="36" loading="lazy" /><div ><strong >{"Thiago Ramos"}</strong>
-<span ><b aria-hidden="true">{"·"}</b>
-{" Compra verificada"}</span>
-</div>
-</div>
-<small >{"Cliente OMO"}</small>
-</div>
-<div className={"review-card-rating"}><span role="img" aria-label="5 de 5 estrelas" className={"stars"}><svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
-</svg>
-<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
-</svg>
-<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
-</svg>
-<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
-</svg>
-<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
-</svg>
-</span>
-<span >{"Compra confirmada"}</span>
-</div>
-<div className={"reviews-module__rkvcnq__reviewBody"}><p className={"review-text"}>{"Recebi na portaria do prédio. Minha preocupação era o galão vazar no caminho e fazer aquela bagunça kkkk, mas chegou muito bem embalado e com a tampa fechada e a caixa sequinha. Deu tudo certo."}</p>
-</div>
-<div className={"review-media reviews-module__rkvcnq__reviewVideo"}></div>
-<div className={"review-meta"}><span >{"Item: OMO Lavanderia · 7 L"}</span>
-<Button type="button" aria-pressed="false" variant={"source"} size={"source"}>{"♡ Útil"}</Button>
-</div>
-</article>
-<article data-review="5" hidden className={"review-card"}><div className={"review-card-header"}><div className={"review-author"}><img src="/__l5e/assets-v1/f176c125-b0e2-4890-8a33-18ade88871a6/images--avatares--avatar8.webp" alt="" width="36" height="36" loading="lazy" /><div ><strong >{"Luciana Ferraz"}</strong>
-<span ><b aria-hidden="true">{"·"}</b>
-{" Compra verificada"}</span>
-</div>
-</div>
-<small >{"Cliente OMO"}</small>
-</div>
-<div className={"review-card-rating"}><span role="img" aria-label="5 de 5 estrelas" className={"stars"}><svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
-</svg>
-<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
-</svg>
-<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
-</svg>
-<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
-</svg>
-<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
-</svg>
-</span>
-<span >{"Compra confirmada"}</span>
-</div>
-<div className={"reviews-module__rkvcnq__reviewBody"}><p className={"review-text"}>{"Comprei pra usar nas roupas aqui de casa, mas meu marido é bem enjoado com cheiro kkk. Tirei umas dúvidas antes de pedir e me explicaram tudo direitinho, sem enrolação. Já lavei algumas peças e ele gostou do perfume, então passou no teste!"}</p>
-</div>
-<div className={"review-media reviews-module__rkvcnq__reviewVideo"}></div>
-<div className={"review-meta"}><span >{"Item: OMO Lavanderia · 7 L"}</span>
-<Button type="button" aria-pressed="false" variant={"source"} size={"source"}>{"♡ Útil"}</Button>
-</div>
-</article>
-<article data-review="5" hidden className={"review-card"}><div className={"review-card-header"}><div className={"review-author"}><img src="/__l5e/assets-v1/dfd81615-28a9-420c-853f-5931fd332b41/images--avatares--avatar10.webp" alt="" width="36" height="36" loading="lazy" /><div ><strong >{"Camila Duarte"}</strong>
-<span ><b aria-hidden="true">{"·"}</b>
-{" Compra verificada"}</span>
-</div>
-</div>
-<small >{"Cliente OMO"}</small>
-</div>
-<div className={"review-card-rating"}><span role="img" aria-label="5 de 5 estrelas" className={"stars"}><svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
-</svg>
-<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
-</svg>
-<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
-</svg>
-<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
-</svg>
-<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
-</svg>
-</span>
-<span >{"Compra confirmada"}</span>
-</div>
-<div className={"reviews-module__rkvcnq__reviewBody"}><p className={"review-text"}>{"Primeira coisa que fiz quando chegou foi conferir o lote e a validade. Tudo certo. Semana passada peguei umas roupas que estavam guardadas fazia tempo pra lavar e aproveitei pra testar o Omo. Gostei do cheirinho que ficou, agora quero ver quanto tempo esse galão vai durar aqui kkk"}</p>
-</div>
-<div className={"review-media reviews-module__rkvcnq__reviewVideo"}></div>
-<div className={"review-meta"}><span >{"Item: OMO Lavanderia · 7 L"}</span>
-<Button type="button" aria-pressed="false" variant={"source"} size={"source"}>{"♡ Útil"}</Button>
-</div>
-</article>
-<article data-review="5" hidden className={"review-card"}><div className={"review-card-header"}><div className={"review-author"}><img src="/__l5e/assets-v1/18f6a5b4-c8f5-474f-82e1-c6259e913463/images--avatares--avatar9.webp" alt="" width="36" height="36" loading="lazy" /><div ><strong >{"Fernanda Lima"}</strong>
-<span ><b aria-hidden="true">{"·"}</b>
-{" Compra verificada"}</span>
-</div>
-</div>
-<small >{"Cliente OMO"}</small>
-</div>
-<div className={"review-card-rating"}><span role="img" aria-label="5 de 5 estrelas" className={"stars"}><svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
-</svg>
-<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
-</svg>
-<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
-</svg>
-<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
-</svg>
-<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
-</svg>
-</span>
-<span >{"Compra confirmada"}</span>
-</div>
-<div className={"reviews-module__rkvcnq__reviewBody"}><p className={"review-text"}>{"Gostei muito desse sabão, sério. Usei uns 200 ml numa máquina no nível alto, fez bastante espuma e o cheiro é maravilhoso! Só achei ele um pouco ralo. E fiquei meio assim com o lacre, porque quando abri não senti ele romper, parecia que já tinha sido aberto. Se melhorarem o lacre e deixarem um pouquinho mais concentrado, pra mim fica perfeito kkk"}</p>
-</div>
-<div className={"review-media reviews-module__rkvcnq__reviewVideo"}></div>
-<div className={"review-meta"}><span >{"Item: OMO Lavanderia · 7 L"}</span>
-<Button type="button" aria-pressed="false" variant={"source"} size={"source"}>{"♡ Útil"}</Button>
-</div>
-</article>
-<article data-review="5" hidden className={"review-card"}><div className={"review-card-header"}><div className={"review-author"}><img src="/__l5e/assets-v1/e7227e98-5895-4a19-9e1d-f1631ed1ddb7/images--avatares--avatar16.webp" alt="" width="36" height="36" loading="lazy" /><div ><strong >{"Rodrigo Peixoto"}</strong>
-<span ><b aria-hidden="true">{"·"}</b>
-{" Compra verificada"}</span>
-</div>
-</div>
-<small >{"Cliente OMO"}</small>
-</div>
-<div className={"review-card-rating"}><span role="img" aria-label="5 de 5 estrelas" className={"stars"}><svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
-</svg>
-<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
-</svg>
-<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
-</svg>
-<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
-</svg>
-<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
-</svg>
-</span>
-<span >{"Compra confirmada"}</span>
-</div>
-<div className={"reviews-module__rkvcnq__reviewBody"}><p className={"review-text"}>{"O produto é de qualidade, já bem conhecido, por isso sei que cumpre o que promete."}</p>
-</div>
-<div className={"review-media reviews-module__rkvcnq__reviewVideo"}></div>
-<div className={"review-meta"}><span >{"Item: OMO Lavanderia · 7 L"}</span>
-<Button type="button" aria-pressed="false" variant={"source"} size={"source"}>{"♡ Útil"}</Button>
-</div>
-</article>
-<article data-review="4" hidden className={"review-card"}><div className={"review-card-header"}><div className={"review-author"}><img src="/__l5e/assets-v1/6190443d-38a1-4bd7-8d52-b76a2e7948d9/images--avatares--avatar19.webp" alt="" width="36" height="36" loading="lazy" /><div ><strong >{"Marta Ribeiro"}</strong>
-<span ><b aria-hidden="true">{"·"}</b>
-{" Compra verificada"}</span>
-</div>
-</div>
-<small >{"Cliente OMO"}</small>
-</div>
-<div className={"review-card-rating"}><span role="img" aria-label="4 de 5 estrelas" className={"stars"}><svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
-</svg>
-<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
-</svg>
-<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
-</svg>
-<svg width="16" height="16" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m25.22 2.72.12.06c1 .6 1.4 1.9 1.82 2.9l4.12 9.92.1.24.26.02 10.7.86c1.1.09 2.45.06 3.33.83.66.63.97 1.5.85 2.42-.19 1.2-1.36 2.01-2.22 2.76l-8.16 6.98-.2.17.06.25 2.5 10.45c.24 1.07.7 2.35.23 3.41a2.79 2.79 0 0 1-2.04 1.56c-1.2.2-2.33-.67-3.3-1.26l-9.17-5.6-.22-.13-.22.13-9.17 5.6c-.93.57-2.01 1.4-3.17 1.28a2.78 2.78 0 0 1-2.11-1.45c-.56-1.09-.09-2.44.18-3.54L12 30.13l.06-.25-.2-.17-8.15-6.98c-.84-.72-1.95-1.5-2.2-2.63-.19-.95.12-1.88.82-2.55.88-.77 2.24-.74 3.33-.83l10.7-.86.26-.02.1-.24 4.12-9.91c.44-1.05.85-2.42 1.94-2.97a2.8 2.8 0 0 1 2.44 0Z"></path>
-</svg>
-</span>
-<span >{"Compra confirmada"}</span>
-</div>
-<div className={"reviews-module__rkvcnq__reviewBody"}><p className={"review-text"}>{"Excelente. Meu esposo gostou muito e o perfume é muito bom. Recomendo muito."}</p>
-</div>
-<div className={"review-media reviews-module__rkvcnq__reviewVideo"}></div>
-<div className={"review-meta"}><span >{"Item: OMO Lavanderia · 7 L"}</span>
-<Button type="button" aria-pressed="false" variant={"source"} size={"source"}>{"♡ Útil"}</Button>
-</div>
-</article>
-</div>
-<div className={"pagination"}><Button type="button" disabled variant={"source"} size={"source"}>{"← Anterior"}</Button>
-<span >{"Página 1 de 6"}</span>
-<Button type="button" variant={"source"} size={"source"}>{"Próxima →"}</Button>
 </div>
 </section>
 
@@ -1771,13 +1771,13 @@ function SourceMarkup(){const ctx=useStoreContext();return (<>
 </div>
 
 <div className={"mx-tabs"}>
-<Button type="button" data-shop-tab="comprar" className={"on"} variant={"source"} size={"source"}>{"Comprar"}</Button>
+<Button type="button" data-shop-tab="comprar" className={cn(ctx.shopTab==="comprar"&&"on")} aria-pressed={ctx.shopTab==="comprar"} variant={"source"} size={"source"}>{"Comprar"}</Button>
 
-<Button type="button" data-shop-tab="produtos" variant={"source"} size={"source"}>{"Produtos"}</Button>
+<Button type="button" data-shop-tab="produtos" className={cn(ctx.shopTab==="produtos"&&"on")} aria-pressed={ctx.shopTab==="produtos"} variant={"source"} size={"source"}>{"Produtos"}</Button>
 
-<Button type="button" data-shop-tab="categorias" variant={"source"} size={"source"}>{"Categorias"}</Button>
+<Button type="button" data-shop-tab="categorias" className={cn(ctx.shopTab==="categorias"&&"on")} aria-pressed={ctx.shopTab==="categorias"} variant={"source"} size={"source"}>{"Categorias"}</Button>
 
-<Button type="button" data-shop-tab="clube" variant={"source"} size={"source"}>{"Clube"}</Button>
+<Button type="button" data-shop-tab="clube" className={cn(ctx.shopTab==="clube"&&"on")} aria-pressed={ctx.shopTab==="clube"} variant={"source"} size={"source"}>{"Clube"}</Button>
 
 <Button type="button" data-open-sheet="chat-sheet" aria-label="Chat" className={"mx-iconbtn"} variant={"source"} size={"source"}>
 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M21 12a8 8 0 0 1-8 8H7l-4 3V12a8 8 0 1 1 18 0Z"></path>
