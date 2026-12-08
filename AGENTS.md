@@ -33,3 +33,4 @@ use the editor.
 - Preserve the imported CSS cascade through centralized OKLCH tokens and the source Button variant so source appearance survives framework conversion.
 - Keep imported media as asset pointers, and keep live payments disabled until the original service contract and verified server-side charge implementation are available.
 - Keep payment demonstrations in a separate client-only component with a non-EMV payload, so visual tests cannot create or confirm real payments.
+- Pass the existing checkout summary into the payment presentation and scope payment styling to its wrapper, so cart totals stay shared and earlier checkout steps remain unchanged.

@@ -2539,7 +2539,7 @@ function SourceMarkup(){const ctx=useStoreContext();return (<><div id="photo-she
 
 </div>
 
-{ctx.step===3&&<PaymentDemo amount={ctx.total} onBack={()=>ctx.setStep(1)} />}
+{ctx.step===3&&<PaymentDemo amount={ctx.total} summary={<CheckoutSummary />} onBack={()=>ctx.setStep(1)} />}
 <div id="pix-view" className={"ttc-scroll"} hidden={true}>
 <section data-ck-cart="pay" className={"ttc-card"}><CheckoutSummary /></section>
 
