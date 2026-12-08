@@ -15807,6 +15807,14 @@ body:has(#lightbox:not([hidden])) #buybar {
   display: none !important;
 }
 
+.source-storefront.checkout-only > :not(#checkout) {
+  display: none !important;
+}
+
+.source-storefront.checkout-only > #checkout {
+  display: block !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .source-storefront * {
     scroll-behavior: auto !important;
