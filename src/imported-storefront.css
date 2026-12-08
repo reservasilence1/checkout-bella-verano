@@ -15853,8 +15853,15 @@ body:has(#lightbox:not([hidden])) #buybar {
 }
 
 #checkout .ttc-scroll {
+  flex: 1 1 0%;
+  min-height: 0;
   gap: 4px;
   padding: 6px 4px 20px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
 }
 
 #checkout .ttc-card {
@@ -16123,7 +16130,11 @@ body:has(#lightbox:not([hidden])) #buybar {
     min-width: 0;
     align-items: stretch;
     overflow-x: hidden;
+    overflow-y: auto;
     overscroll-behavior-x: none;
+    overscroll-behavior-y: contain;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
   }
 
   #checkout .ttc-card {
