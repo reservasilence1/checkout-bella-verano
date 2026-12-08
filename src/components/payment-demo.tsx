@@ -4,9 +4,17 @@ import { Copy, ArrowLeft, ShieldCheck, Info, LockKeyhole } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { createPaymentDemoPayload } from "@/lib/payment-demo";
 import { money } from "@/lib/storefront-data";
-import { cn } from "@/lib/utils";
 
 const pixLogo = "/__l5e/assets-v1/dfbfb703-26ca-4a40-bb6f-c15ffdcf64c5/images--checkout--pix-logo.webp";
+
+/** Check glyph used by the source checkout for completed steps. */
+function StepCheck() {
+  return (
+    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M20 6 9 17l-5-5" />
+    </svg>
+  );
+}
 
 export interface PaymentDemoProps {
   amount: number;
@@ -28,15 +36,24 @@ export function PaymentDemo({ amount, onBack, summary }: PaymentDemoProps) {
   return (
     <div id="payment-demo-view" className="ttc-scroll payment-layout">
       <section aria-label="Resumo do carrinho" className="ttc-card payment-summary">{summary}</section>
-      <nav aria-label="Etapas do checkout" className="ttc-card payment-progress">
-        <ol>
-          {["Identificação", "Entrega", "Pagamento"].map((label, index) => (
-            <li key={label} className={cn("payment-step", index === 2 && "is-current")} aria-current={index === 2 ? "step" : undefined}>
-              <span className="payment-step-dot">{index + 1}</span><span>{label}</span>
-            </li>
-          ))}
-        </ol>
-      </nav>
+      <section aria-label="Etapas do checkout" className="ttc-card pad">
+        <div className="ttc-steps">
+          <div className="ttc-step">
+            <i className="line done" aria-hidden="true" />
+            <div className="ttc-dot on"><StepCheck /></div>
+            <span>Identificação</span>
+          </div>
+          <div className="ttc-step">
+            <i className="line done" aria-hidden="true" />
+            <div className="ttc-dot on"><StepCheck /></div>
+            <span>Entrega</span>
+          </div>
+          <div className="ttc-step" aria-current="step">
+            <div className="ttc-dot on">3</div>
+            <span className="on">Pagamento</span>
+          </div>
+        </div>
+      </section>
       <section aria-labelledby="payment-demo-title" className="ttc-card payment-panel">
         <header className="payment-method">
           <img src={pixLogo} alt="Pix" width="56" height="28" />

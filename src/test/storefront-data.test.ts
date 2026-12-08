@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { KITS, couponDiscount, validCpf } from "@/lib/storefront-data";
 
 describe("Imported storefront pricing", () => {
-  it("preserves the three source kit prices", () => {
-    expect(KITS.map(k => [k.qty, k.price])).toEqual([[1, 39.9], [3, 79.8], [5, 129.9]]);
+  it("sells the single SOARFLY kit at the chosen price", () => {
+    expect(KITS.map(k => [k.qty, k.price])).toEqual([[1, 67.9]]);
   });
   it("requires the source minimum subtotal for OMO5", () => {
     expect(couponDiscount("OMO5", 14.99)).toBe(0);
