@@ -8997,8 +8997,11 @@ body:has(#checkout:not([hidden])) .product-purchase-bar-module__IK5SXq__bar, bod
 }
 
 #checkout .ttc-brand img.ttc-seal {
-  width: 20px;
-  height: 20px;
+  width: 15px;
+  height: 15px;
+  align-self: flex-start;
+  margin-top: 3px;
+  margin-left: -5px;
   display: block;
 }
 
