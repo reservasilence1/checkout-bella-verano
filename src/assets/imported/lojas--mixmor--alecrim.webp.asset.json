@@ -1,11 +1,11 @@
 {
-  "version": 1,
   "asset_id": "56806b06-528b-4c31-b07b-3fc1f3a0ef30",
-  "project_id": "61a3a188-f230-4664-ad82-8eb1aa865c93",
-  "url": "/__l5e/assets-v1/56806b06-528b-4c31-b07b-3fc1f3a0ef30/lojas--mixmor--alecrim.webp",
-  "r2_key": "a/v1/61a3a188-f230-4664-ad82-8eb1aa865c93/56806b06-528b-4c31-b07b-3fc1f3a0ef30/lojas--mixmor--alecrim.webp",
-  "original_filename": "lojas--mixmor--alecrim.webp",
-  "size": 130382,
   "content_type": "image/jpeg",
-  "created_at": "2026-12-08T09:11:19Z"
+  "created_at": "2026-12-08T09:11:19Z",
+  "original_filename": "lojas--mixmor--alecrim.webp",
+  "project_id": "cbe9fd81-c5c8-4f60-97c9-7adc3fbb3183",
+  "r2_key": "a/v1/cbe9fd81-c5c8-4f60-97c9-7adc3fbb3183/56806b06-528b-4c31-b07b-3fc1f3a0ef30/lojas--mixmor--alecrim.webp",
+  "size": 130382,
+  "url": "/__l5e/assets-v1/56806b06-528b-4c31-b07b-3fc1f3a0ef30/lojas--mixmor--alecrim.webp",
+  "version": 1
 }

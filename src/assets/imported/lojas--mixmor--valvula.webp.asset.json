@@ -1,11 +1,11 @@
 {
-  "version": 1,
   "asset_id": "94b54170-7551-4610-a7fa-060948e82ab3",
-  "project_id": "61a3a188-f230-4664-ad82-8eb1aa865c93",
-  "url": "/__l5e/assets-v1/94b54170-7551-4610-a7fa-060948e82ab3/lojas--mixmor--valvula.webp",
-  "r2_key": "a/v1/61a3a188-f230-4664-ad82-8eb1aa865c93/94b54170-7551-4610-a7fa-060948e82ab3/lojas--mixmor--valvula.webp",
-  "original_filename": "lojas--mixmor--valvula.webp",
-  "size": 59039,
   "content_type": "image/jpeg",
-  "created_at": "2026-12-08T09:11:20Z"
+  "created_at": "2026-12-08T09:11:20Z",
+  "original_filename": "lojas--mixmor--valvula.webp",
+  "project_id": "cbe9fd81-c5c8-4f60-97c9-7adc3fbb3183",
+  "r2_key": "a/v1/cbe9fd81-c5c8-4f60-97c9-7adc3fbb3183/94b54170-7551-4610-a7fa-060948e82ab3/lojas--mixmor--valvula.webp",
+  "size": 59039,
+  "url": "/__l5e/assets-v1/94b54170-7551-4610-a7fa-060948e82ab3/lojas--mixmor--valvula.webp",
+  "version": 1
 }

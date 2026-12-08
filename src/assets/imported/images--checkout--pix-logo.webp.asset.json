@@ -1,11 +1,11 @@
 {
-  "version": 1,
   "asset_id": "dfbfb703-26ca-4a40-bb6f-c15ffdcf64c5",
-  "project_id": "61a3a188-f230-4664-ad82-8eb1aa865c93",
-  "url": "/__l5e/assets-v1/dfbfb703-26ca-4a40-bb6f-c15ffdcf64c5/images--checkout--pix-logo.webp",
-  "r2_key": "a/v1/61a3a188-f230-4664-ad82-8eb1aa865c93/dfbfb703-26ca-4a40-bb6f-c15ffdcf64c5/images--checkout--pix-logo.webp",
-  "original_filename": "images--checkout--pix-logo.webp",
-  "size": 42762,
   "content_type": "image/webp",
-  "created_at": "2026-12-08T09:11:23Z"
+  "created_at": "2026-12-08T09:11:23Z",
+  "original_filename": "images--checkout--pix-logo.webp",
+  "project_id": "cbe9fd81-c5c8-4f60-97c9-7adc3fbb3183",
+  "r2_key": "a/v1/cbe9fd81-c5c8-4f60-97c9-7adc3fbb3183/dfbfb703-26ca-4a40-bb6f-c15ffdcf64c5/images--checkout--pix-logo.webp",
+  "size": 42762,
+  "url": "/__l5e/assets-v1/dfbfb703-26ca-4a40-bb6f-c15ffdcf64c5/images--checkout--pix-logo.webp",
+  "version": 1
 }

@@ -1,11 +1,11 @@
 {
-  "version": 1,
   "asset_id": "1407004e-c79e-4a8d-a77d-ccd273897071",
-  "project_id": "61a3a188-f230-4664-ad82-8eb1aa865c93",
-  "url": "/__l5e/assets-v1/1407004e-c79e-4a8d-a77d-ccd273897071/lojas--omo--produtos--produto1--imagens--hero-tres-galoes.jpg",
-  "r2_key": "a/v1/61a3a188-f230-4664-ad82-8eb1aa865c93/1407004e-c79e-4a8d-a77d-ccd273897071/lojas--omo--produtos--produto1--imagens--hero-tres-galoes.jpg",
-  "original_filename": "lojas--omo--produtos--produto1--imagens--hero-tres-galoes.jpg",
-  "size": 210469,
   "content_type": "image/jpeg",
-  "created_at": "2026-12-08T09:11:20Z"
+  "created_at": "2026-12-08T09:11:20Z",
+  "original_filename": "lojas--omo--produtos--produto1--imagens--hero-tres-galoes.jpg",
+  "project_id": "cbe9fd81-c5c8-4f60-97c9-7adc3fbb3183",
+  "r2_key": "a/v1/cbe9fd81-c5c8-4f60-97c9-7adc3fbb3183/1407004e-c79e-4a8d-a77d-ccd273897071/lojas--omo--produtos--produto1--imagens--hero-tres-galoes.jpg",
+  "size": 210469,
+  "url": "/__l5e/assets-v1/1407004e-c79e-4a8d-a77d-ccd273897071/lojas--omo--produtos--produto1--imagens--hero-tres-galoes.jpg",
+  "version": 1
 }

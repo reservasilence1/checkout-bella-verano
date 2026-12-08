@@ -1,11 +1,11 @@
 {
-  "version": 1,
   "asset_id": "3e0bdee5-6cf3-400d-bdf0-7e4085671c98",
-  "project_id": "61a3a188-f230-4664-ad82-8eb1aa865c93",
-  "url": "/__l5e/assets-v1/3e0bdee5-6cf3-400d-bdf0-7e4085671c98/lojas--omo--produtos--produto1--depoimentos--imagens--ricar-omo1.webp",
-  "r2_key": "a/v1/61a3a188-f230-4664-ad82-8eb1aa865c93/3e0bdee5-6cf3-400d-bdf0-7e4085671c98/lojas--omo--produtos--produto1--depoimentos--imagens--ricar-omo1.webp",
-  "original_filename": "lojas--omo--produtos--produto1--depoimentos--imagens--ricar-omo1.webp",
-  "size": 39640,
   "content_type": "image/webp",
-  "created_at": "2026-12-08T09:11:21Z"
+  "created_at": "2026-12-08T09:11:21Z",
+  "original_filename": "lojas--omo--produtos--produto1--depoimentos--imagens--ricar-omo1.webp",
+  "project_id": "cbe9fd81-c5c8-4f60-97c9-7adc3fbb3183",
+  "r2_key": "a/v1/cbe9fd81-c5c8-4f60-97c9-7adc3fbb3183/3e0bdee5-6cf3-400d-bdf0-7e4085671c98/lojas--omo--produtos--produto1--depoimentos--imagens--ricar-omo1.webp",
+  "size": 39640,
+  "url": "/__l5e/assets-v1/3e0bdee5-6cf3-400d-bdf0-7e4085671c98/lojas--omo--produtos--produto1--depoimentos--imagens--ricar-omo1.webp",
+  "version": 1
 }

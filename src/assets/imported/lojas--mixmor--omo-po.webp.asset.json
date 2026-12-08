@@ -1,11 +1,11 @@
 {
-  "version": 1,
   "asset_id": "4b1a4fe4-acfb-4253-a195-1f553dca0147",
-  "project_id": "61a3a188-f230-4664-ad82-8eb1aa865c93",
-  "url": "/__l5e/assets-v1/4b1a4fe4-acfb-4253-a195-1f553dca0147/lojas--mixmor--omo-po.webp",
-  "r2_key": "a/v1/61a3a188-f230-4664-ad82-8eb1aa865c93/4b1a4fe4-acfb-4253-a195-1f553dca0147/lojas--mixmor--omo-po.webp",
-  "original_filename": "lojas--mixmor--omo-po.webp",
-  "size": 50424,
   "content_type": "image/jpeg",
-  "created_at": "2026-12-08T09:11:20Z"
+  "created_at": "2026-12-08T09:11:20Z",
+  "original_filename": "lojas--mixmor--omo-po.webp",
+  "project_id": "cbe9fd81-c5c8-4f60-97c9-7adc3fbb3183",
+  "r2_key": "a/v1/cbe9fd81-c5c8-4f60-97c9-7adc3fbb3183/4b1a4fe4-acfb-4253-a195-1f553dca0147/lojas--mixmor--omo-po.webp",
+  "size": 50424,
+  "url": "/__l5e/assets-v1/4b1a4fe4-acfb-4253-a195-1f553dca0147/lojas--mixmor--omo-po.webp",
+  "version": 1
 }

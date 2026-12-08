@@ -1,11 +1,11 @@
 {
-  "version": 1,
   "asset_id": "c3c6a930-26cb-4e7f-8224-253ad00228fb",
-  "project_id": "61a3a188-f230-4664-ad82-8eb1aa865c93",
-  "url": "/__l5e/assets-v1/c3c6a930-26cb-4e7f-8224-253ad00228fb/lojas--mixmor--ola-coco.webp",
-  "r2_key": "a/v1/61a3a188-f230-4664-ad82-8eb1aa865c93/c3c6a930-26cb-4e7f-8224-253ad00228fb/lojas--mixmor--ola-coco.webp",
-  "original_filename": "lojas--mixmor--ola-coco.webp",
-  "size": 72532,
   "content_type": "image/jpeg",
-  "created_at": "2026-12-08T09:11:19Z"
+  "created_at": "2026-12-08T09:11:19Z",
+  "original_filename": "lojas--mixmor--ola-coco.webp",
+  "project_id": "cbe9fd81-c5c8-4f60-97c9-7adc3fbb3183",
+  "r2_key": "a/v1/cbe9fd81-c5c8-4f60-97c9-7adc3fbb3183/c3c6a930-26cb-4e7f-8224-253ad00228fb/lojas--mixmor--ola-coco.webp",
+  "size": 72532,
+  "url": "/__l5e/assets-v1/c3c6a930-26cb-4e7f-8224-253ad00228fb/lojas--mixmor--ola-coco.webp",
+  "version": 1
 }
