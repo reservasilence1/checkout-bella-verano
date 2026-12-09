@@ -14,6 +14,10 @@ import sedexShippingLogo from "@/assets/uploads/36436.png";
 import { cn } from "@/lib/utils";
 import { KITS, SHOP, SHIPPING, couponDiscount, money, validCpf, type Product } from "@/lib/storefront-data";
 
+// The storefront's home page lives on its own domain, so the checkout's first
+// "back" control leaves the app instead of closing the panel.
+const STORE_HOME_URL = "https://kitferramenta.store";
+
 export const Route = createFileRoute("/")({
  head:()=>({meta:[{title:"Kit Ferramenta | SOARFLY 4 em 1 48Vf"},{name:"description",content:"Kit de ferramentas SOARFLY 4 em 1 sem fio, com baterias de íon-lítio 48Vf, acessórios e maleta reforçada."},{property:"og:title",content:"Kit Ferramenta | SOARFLY 4 em 1 48Vf"},{property:"og:description",content:"Conheça o kit de ferramentas SOARFLY 4 em 1."},{property:"og:type",content:"website"},{name:"twitter:card",content:"summary_large_image"}],links:[{rel:"stylesheet",href:"https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"}]}),
  component:Storefront,
@@ -70,7 +74,7 @@ function useStore(){
   if('bumpToggle'in d){setBumpSelected(v=>!v);return;}
   if('goCheckout'in d||'shopBuy'in d){if(count===0){setPick("");open("kit");return;}setStep(1);open("checkout");return;}
   if('ckNext'in d){if(validateIdentity())setStep(2);return;}if('ckBack'in d){setStep(Number(d['ckBack']));return;}
-  if('closeCheckout'in d){if(step>1)setStep(step-1);else setPanel(null);return;}if('changeProduct'in d){open("cart");return;}
+  if('closeCheckout'in d){if(step>1){setStep(step-1);return;}window.location.assign(STORE_HOME_URL);return;}if('changeProduct'in d){open("cart");return;}
   if('ship'in d){setShipping(d['ship']??"free");return;}
   if('chatMenu'in d){setChatMenu(d['chatMenu']??"root");return;}if('chatReply'in d){reply(d['chatReply']??"");return;}
   if('star'in d){setReviewFilter(d['star']??"all");setReviewPage(0);return;}if('reviewPage'in d){setReviewPage(p=>Math.max(0,Math.min(5,p+Number(d['reviewPage']))));return;}if('helpful'in d){const id=d['helpful'];if(id)setHelpful(v=>({...v,[id]:!v[id]}));return;}
@@ -82,7 +86,7 @@ function useStore(){
 type StoreState=ReturnType<typeof useStore>;
 const StoreContext=createContext<StoreState|null>(null);
 function useStoreContext():StoreState{const ctx=useContext(StoreContext);if(!ctx)throw new Error("Storefront context missing");return ctx;}
-function Storefront(){const ctx=useStore();return <StoreContext.Provider value={ctx}><div className={cn("source-storefront","checkout-only",ctx.shopOpen&&"source-shop-open")} ref={ctx.shellRef} onClick={ctx.onClick}><SourceMarkup /></div></StoreContext.Provider>;}
+export function Storefront(){const ctx=useStore();return <StoreContext.Provider value={ctx}><div className={cn("source-storefront","checkout-only",ctx.shopOpen&&"source-shop-open")} ref={ctx.shellRef} onClick={ctx.onClick}><SourceMarkup /></div></StoreContext.Provider>;}
 function ProductCard({item}:{item:Product}){const ctx=useStoreContext();return <article className="mx-card" data-cat={item.cat}><div className="mx-photo">{item.off&&<i className="mx-off">{item.off}</i>}<img src={item.image} alt={item.name} loading="lazy"/><Button variant="source" size="source" className="mx-plus" data-shop-add={item.id} aria-label={`Adicionar ${item.name}`}><span>+</span>{(ctx.shopQty[item.id]??0)>0&&<b>{ctx.shopQty[item.id]}</b>}</Button></div>{item.flags&&<span className="mx-flags">{item.flags}</span>}<p>{item.name}</p><strong>{money(item.price)}{item.pix&&<small> no Pix</small>}</strong><em><u>★ {item.rating}</u>{item.sold&&` | ${item.sold}`}</em></article>;}
 function ProductGrid({group}:{group:string}){const ctx=useStoreContext();return <>{SHOP.filter(p=>(group==='all'||p.group===group)&&(group!=='all'||!ctx.category||p.cat===ctx.category)).map(item=><ProductCard key={item.id} item={item}/>)}</>;}
 function SearchResults(){const ctx=useStoreContext();const results=SHOP.filter(p=>p.name.toLowerCase().includes(ctx.search.toLowerCase()));return <div className="mx-grid source-search-results">{results.length?results.map(item=><ProductCard key={item.id} item={item}/>):<p>Nenhum produto encontrado.</p>}</div>;}
@@ -2395,7 +2399,7 @@ function SourceMarkup(){const ctx=useStoreContext();return (<><div id="photo-she
 <img src="/__l5e/assets-v1/dfbfb703-26ca-4a40-bb6f-c15ffdcf64c5/images--checkout--pix-logo.webp" alt="Pix" />
 </div>
 
-<p className={"copy"}>{"© 2026 Loja Black"}</p>
+<p className={"copy"}>{"© 2026 SOARFLY Tools BR"}</p>
 
 <div className={"ttc-pill"}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path>
 <path d="m9 12 2 2 4-4"></path>
@@ -2528,7 +2532,7 @@ function SourceMarkup(){const ctx=useStoreContext();return (<><div id="photo-she
 <img src="/__l5e/assets-v1/dfbfb703-26ca-4a40-bb6f-c15ffdcf64c5/images--checkout--pix-logo.webp" alt="Pix" />
 </div>
 
-<p className={"copy"}>{"© 2026 Loja Black"}</p>
+<p className={"copy"}>{"© 2026 SOARFLY Tools BR"}</p>
 
 <div className={"ttc-pill"}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path>
 <path d="m9 12 2 2 4-4"></path>
@@ -2656,7 +2660,7 @@ function SourceMarkup(){const ctx=useStoreContext();return (<><div id="photo-she
 <img src="/__l5e/assets-v1/dfbfb703-26ca-4a40-bb6f-c15ffdcf64c5/images--checkout--pix-logo.webp" alt="Pix" />
 </div>
 
-<p className={"copy"}>{"© 2026 Loja Black"}</p>
+<p className={"copy"}>{"© 2026 SOARFLY Tools BR"}</p>
 
 <div className={"ttc-pill"}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path>
 <path d="m9 12 2 2 4-4"></path>
