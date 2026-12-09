@@ -129,10 +129,10 @@ function ProductCard({item}:{item:Product}){const ctx=useStoreContext();return <
 function ProductGrid({group}:{group:string}){const ctx=useStoreContext();return <>{SHOP.filter(p=>(group==='all'||p.group===group)&&(group!=='all'||!ctx.category||p.cat===ctx.category)).map(item=><ProductCard key={item.id} item={item}/>)}</>;}
 function SearchResults(){const ctx=useStoreContext();const results=SHOP.filter(p=>p.name.toLowerCase().includes(ctx.search.toLowerCase()));return <div className="mx-grid source-search-results">{results.length?results.map(item=><ProductCard key={item.id} item={item}/>):<p>Nenhum produto encontrado.</p>}</div>;}
 function CartItems(){const ctx=useStoreContext();return <>{ctx.inCart&&<div className="sku-top"><img src={ctx.kit.image} alt={ctx.kit.title}/><div><p className="sku-return">4 ferramentas sem fio · inclui maleta</p><p className="sku-price">{ctx.kit.price>0?money(ctx.kit.price*ctx.qty):"Valor a confirmar"}</p>{ctx.kit.compare>ctx.kit.price&&<p className="sku-was"><s>{money(ctx.kit.compare*ctx.qty)}</s></p>}</div><div className="sku-qty"><Button variant="source" size="source" data-qty="-1" aria-label="Diminuir">−</Button><b>{ctx.qty}</b><Button variant="source" size="source" data-qty="1" aria-label="Aumentar">+</Button></div></div>}{ctx.extras.map(p=><div className="sku-top source-extra-item" key={p.id}><img src={p.image} alt={p.name}/><div><strong>{p.name}</strong><p className="sku-price">{money(p.price*(ctx.shopQty[p.id]??0))}</p></div><div className="sku-qty"><Button variant="source" size="source" data-shop-remove={p.id} aria-label={`Remover ${p.name}`}>−</Button><b>{ctx.shopQty[p.id]}</b><Button variant="source" size="source" data-shop-add={p.id} aria-label={`Adicionar ${p.name}`}>+</Button></div></div>)}</>;}
-function CartBody(){const ctx=useStoreContext();if(!ctx.count)return <div className="cart-empty"><h2 id="cart-title">Sua sacola está vazia</h2><p>Escolha um kit de 7 litros e aproveite a oferta com frete grátis.</p><Button variant="source" size="source" className="drawer-cta" data-open-kits="buy">Ver ofertas</Button></div>;return <><h2 className="sku-title" id="cart-title">{ctx.inCart?ctx.kit.headline:'Sua sacola'}</h2><CartItems/><div className="sku-ship"><span>Entrega em 10 a 12 dias</span><b>Grátis</b></div><p className="sku-pick">OMO · Escolha seu kit e economize mais (3)</p><div className="sku-thumbs">{KITS.map(k=><Button key={k.id} variant="source" size="source" className={cn(ctx.kitId===k.id&&'on')} data-kit={k.id}><img src={k.image} alt=""/><span>{k.unitsLabel}</span></Button>)}</div></>;}
+function CartBody(){const ctx=useStoreContext();if(!ctx.count)return <div className="cart-empty"><h2 id="cart-title">Sua sacola está vazia</h2><p>Escolha um kit de 7 litros e aproveite a oferta com frete grátis.</p><Button variant="source" size="source" className="drawer-cta" data-open-kits="buy">Ver ofertas</Button></div>;return <><h2 className="sku-title" id="cart-title">{ctx.inCart?ctx.kit.headline:'Sua sacola'}</h2><CartItems/><div className="sku-ship"><span>Entrega em 10 a 12 dias</span><b className="source-free-text">Grátis</b></div><p className="sku-pick">OMO · Escolha seu kit e economize mais (3)</p><div className="sku-thumbs">{KITS.map(k=><Button key={k.id} variant="source" size="source" className={cn(ctx.kitId===k.id&&'on')} data-kit={k.id}><img src={k.image} alt=""/><span>{k.unitsLabel}</span></Button>)}</div></>;}
 function CartFooter(){const ctx=useStoreContext();if(!ctx.count)return null;return <><div className="sku-total"><span>Total ({ctx.count} itens)</span><b>{money(ctx.total)}</b></div><Button variant="source" size="source" className="drawer-cta" data-go-checkout>Comprar agora</Button></>;}
 function CheckoutSummary(){const ctx=useStoreContext();const subtotal=(ctx.inCart?ctx.kit.price*ctx.qty:0)+ctx.extras.reduce((sum,p)=>sum+p.price*(ctx.shopQty[p.id]??0),0)+(ctx.bumpSelected?BUMP_PRICE:0);const shippingOption=SHIPPING.find(s=>s.id===ctx.shipping);return <div className="source-order-summary"><div className="source-summary-heading"><strong>Seu carrinho</strong><span>{ctx.count}</span><b aria-hidden="true">⌃</b></div>{ctx.inCart&&<div className="source-checkout-item"><img src={ctx.kit.image} alt={ctx.kit.title}/><div className="source-checkout-item-copy"><strong>{ctx.kit.title}</strong><small>{ctx.kit.subtitle}</small><small>{ctx.kit.unitsLabel} · {ctx.qty} unidade{ctx.qty===1?"":"s"}</small><b>{ctx.kit.price>0&&<del className="mr-1 text-xs font-normal text-muted-foreground">R$ 326,33</del>}{ctx.kit.price>0?money(ctx.kit.price*ctx.qty):"Valor a confirmar"}</b></div><div className="sku-qty"><Button variant="source" size="source" data-qty="-1" aria-label="Diminuir quantidade">−</Button><b>{ctx.qty}</b><Button variant="source" size="source" data-qty="1" aria-label="Aumentar quantidade">+</Button></div></div>}{ctx.extras.map(p=><div className="source-checkout-item" key={p.id}><img src={p.image} alt={p.name}/><div className="source-checkout-item-copy"><strong>{p.name}</strong><b>{money(p.price*(ctx.shopQty[p.id]??0))}</b></div></div>)}<Button type="button" variant="source" size="source" className={cn("source-order-bump",ctx.bumpSelected&&"on")} data-bump-toggle aria-pressed={ctx.bumpSelected}><span className="source-bump-label">OFERTA NO CARRINHO</span><span className="source-bump-content"><img className="source-bump-placeholder" src={safetyKitImage} alt="Óculos de segurança e luvas de proteção"/><span><strong>[SOARLFY] Kit de Proteção Óculos + Luvas de Segurança</strong><p>Proteção durante trabalhos com ferramentas, reparos e atividades manuais.</p><b>{money(BUMP_PRICE)}</b></span><span className="source-bump-circle" aria-hidden="true"></span></span></Button><div className="source-order-totals"><div><span>Subtotal</span><b>{money(subtotal)}</b></div><div><span>Frete ({shippingOption?.name??"Entrega"})</span><b className={!shippingOption?.price?"source-free-shipping":undefined}>{shippingOption?.price?money(shippingOption.price):"Grátis"}</b></div>{ctx.bumpSelected&&<div className="source-bump-summary"><span>Kit de Proteção Óculos + Luvas</span><b>+ {money(BUMP_PRICE)}</b></div>}<div className="source-order-total"><strong>Total</strong><strong>{subtotal>0?money(ctx.total):"Valor a confirmar"}</strong></div></div></div>;}
-function ShippingOptions(){const ctx=useStoreContext();return <>{SHIPPING.map(s=>{const logo=s.id==="free"?fullShippingLogo:s.id==="jadlog"?jadlogShippingLogo:sedexShippingLogo;const logoAlt=s.id==="free"?"Full":s.id==="jadlog"?"Jadlog":"Sedex";return <Button key={s.id} variant="source" size="source" className={cn('source-shipping-option',ctx.shipping===s.id&&'on')} data-ship={s.id} aria-pressed={ctx.shipping===s.id}><span className="source-shipping-radio" aria-hidden="true"><i /></span><img className="source-shipping-logo" src={logo} alt={logoAlt}/><span className="source-shipping-copy"><b>{s.name}</b><small>{s.days}</small></span><strong>{s.price?money(s.price):'Grátis'}</strong></Button>})}{ctx.cep.isPending&&<p role="status">Buscando endereço…</p>}</>;}
+function ShippingOptions(){const ctx=useStoreContext();return <>{SHIPPING.map(s=>{const logo=s.id==="free"?fullShippingLogo:s.id==="jadlog"?jadlogShippingLogo:sedexShippingLogo;const logoAlt=s.id==="free"?"Full":s.id==="jadlog"?"Jadlog":"Sedex";return <Button key={s.id} variant="source" size="source" className={cn('source-shipping-option',ctx.shipping===s.id&&'on')} data-ship={s.id} aria-pressed={ctx.shipping===s.id}><span className="source-shipping-radio" aria-hidden="true"><i /></span><img className="source-shipping-logo" src={logo} alt={logoAlt}/><span className="source-shipping-copy"><b>{s.name}</b><small>{s.days}</small></span><strong className={s.price?undefined:"source-free-text"}>{s.price?money(s.price):'Grátis'}</strong></Button>})}{ctx.cep.isPending&&<p role="status">Buscando endereço…</p>}</>;}
 function ChatLog(){const ctx=useStoreContext();const ref=useRef<HTMLDivElement>(null);useEffect(()=>{ref.current?.scrollIntoView({block:'nearest'});},[ctx.messages]);return <>{ctx.messages.map(m=><div key={m.id} className={cn('m',m.role==='user'?'u':'a')}>{m.text}</div>)}<div ref={ref}/></>;}
 function ChatChips(){const ctx=useStoreContext();const menus:Record<string,string[]>={root:['O galão e os kits','Entrega e frete','Pagamento','Rastreio do pedido','Segurança e garantia'],kit:['O que vem em cada kit?','Qual kit compensa mais?','Posso comprar só 1 galão?'],delivery:['Quanto tempo leva para chegar?','Quanto custa o frete?','Quais opções de entrega existem?'],payment:['Como recebo o QR Code?','Onde fica o código Copia e Cola?','O PIX expirou ou deu erro','Meu pagamento já foi confirmado?'],tracking:['Quando recebo o rastreio?','Como acompanho meu pedido?','Não recebi meu rastreio'],security:['É seguro comprar?','Qual é a garantia?','Como funciona troca ou devolução?']};const rootMenus:Record<string,string>={'O galão e os kits':'kit','Entrega e frete':'delivery','Pagamento':'payment','Rastreio do pedido':'tracking','Segurança e garantia':'security'};return <>{(menus[ctx.chatMenu]??menus['root']??[]).map(label=><Button variant="source" size="source" key={label} {...(ctx.chatMenu==='root'?{'data-chat-menu':rootMenus[label]}:{'data-chat-reply':label})}>{label}</Button>)}{ctx.chatMenu!=='root'&&<Button variant="source" size="source" data-chat-menu="root">← Voltar ao menu</Button>}</>;}
 
@@ -361,7 +361,7 @@ function SourceMarkup(){const ctx=useStoreContext();return (<><div id="photo-she
 
 <span aria-hidden="true" className={"anchor-dot"}></span>
 
-<span >{"Frete grátis"}</span>
+<span >{"Frete "}<span className="source-free-text">grátis</span></span>
 
 </div>
 
@@ -382,7 +382,7 @@ function SourceMarkup(){const ctx=useStoreContext();return (<><div id="photo-she
 
 <span aria-hidden="true" className={"shp-ship-go"}>{"›"}</span>
 
-<p className={"shp-freight"}><b >{"Frete grátis"}</b>
+<p className={"shp-freight"}><b >{"Frete "}<span className="source-free-text">grátis</span></b>
 
 <s >{"R$ 22,65"}</s>
 
@@ -600,7 +600,7 @@ function SourceMarkup(){const ctx=useStoreContext();return (<><div id="photo-she
 
 <span className={"product-shipping-module__0o8pQG__information"}>
 <span className={"product-shipping-module__0o8pQG__prices"}>
-<span className={"product-shipping-module__0o8pQG__badge"}>{"Frete grátis"}</span>
+<span className={"product-shipping-module__0o8pQG__badge"}>{"Frete "}<span className="source-free-text">grátis</span></span>
 
 <del >{"R$ 26,20"}</del>
 
@@ -615,7 +615,7 @@ function SourceMarkup(){const ctx=useStoreContext();return (<><div id="photo-she
 </summary>
 
 <div className={"product-shipping-module__0o8pQG__details"}>
-<p ><strong >{"Frete grátis em todos os produtos."}</strong>
+<p ><strong >{"Frete "}<span className="source-free-text">grátis</span>{" em todos os produtos."}</strong>
 {" A loja cobre o custo do envio, sem pedido mínimo."}</p>
 
 <p >{"Envio com rastreamento."}</p>
@@ -738,7 +738,7 @@ function SourceMarkup(){const ctx=useStoreContext();return (<><div id="photo-she
 <span className={"product-option-details"}>
 <span className={"product-option-label"}>{"OMO Lavanderia 7L"}</span>
 
-<span className={"product-option-description"}>{"7 litros no total · frete grátis"}</span>
+<span className={"product-option-description"}>{"7 litros no total · frete "}<span className="source-free-text">grátis</span></span>
 
 <span data-kit-save="kit1" className={"product-option-savings"}>{"Economize R$ 88,00"}</span>
 
@@ -761,7 +761,7 @@ function SourceMarkup(){const ctx=useStoreContext();return (<><div id="photo-she
 <span className={"product-option-details"}>
 <span className={"product-option-label"}>{"Pague 2, Leve 3"}</span>
 
-<span className={"product-option-description"}>{"21 litros no total · frete grátis"}</span>
+<span className={"product-option-description"}>{"21 litros no total · frete "}<span className="source-free-text">grátis</span></span>
 
 <span data-kit-save="kit3" className={"product-option-savings"}>{"Economize R$ 177,69"}</span>
 
@@ -785,7 +785,7 @@ function SourceMarkup(){const ctx=useStoreContext();return (<><div id="photo-she
 <span className={"product-option-details"}>
 <span className={"product-option-label"}>{"Kit 5 Galões de 7L"}</span>
 
-<span className={"product-option-description"}>{"35 litros no total · frete grátis"}</span>
+<span className={"product-option-description"}>{"35 litros no total · frete "}<span className="source-free-text">grátis</span></span>
 
 <span data-kit-save="kit5" className={"product-option-savings"}>{"Economize R$ 315,69"}</span>
 
@@ -2032,7 +2032,7 @@ function SourceMarkup(){const ctx=useStoreContext();return (<><div id="photo-she
 <Button type="button" data-buy-now="" className={"product-purchase-bar-module__IK5SXq__buyNow"} variant={"source"} size={"source"}>
 <strong >{"Compre agora"}</strong>
 
-<span data-buy-line="">{money(ctx.kit.price)} | Frete grátis</span>
+<span data-buy-line="">{money(ctx.kit.price)} | Frete <span className="source-free-text">grátis</span></span>
 
 </Button>
 

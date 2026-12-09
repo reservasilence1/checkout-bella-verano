@@ -234,3 +234,6 @@
 
 /* Order bump line in the cart summary; the added amount uses the store's green. */
 .source-order-totals .source-bump-summary b { color: var(--source-color-46); }
+
+/* Every "Grátis" label uses the store's green. */
+#topo .source-free-text, #checkout .source-free-text { color: var(--source-color-46); }
