@@ -228,3 +228,6 @@
   .payment-status { flex-wrap: wrap; }
   .payment-total { padding: 12px; }
 }
+
+/* Keep the sticky checkout header above the step dots while scrolling. */
+#checkout:not([hidden]) .ttc-head { z-index: 20; }
