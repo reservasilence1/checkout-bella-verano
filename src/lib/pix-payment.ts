@@ -30,6 +30,54 @@ export const pixPaymentInputSchema = z.object({
 });
 
 export type PixPaymentInput = z.infer<typeof pixPaymentInputSchema>;
+
+const submissionFields = {
+  customerName: "name",
+  customerDocument: "cpf",
+  customerEmail: "email",
+  customerPhone: "phone",
+  postalCode: "cep",
+  address: "street",
+  addressNumber: "number",
+  complement: "complement",
+  neighborhood: "neighborhood",
+  city: "city",
+  state: "state",
+} as const;
+
+const submissionMessages: Record<keyof typeof submissionFields, string> = {
+  customerName: "Informe seu nome completo.",
+  customerDocument: "CPF inválido. Verifique os números digitados.",
+  customerEmail: "Informe um e-mail válido.",
+  customerPhone: "Telefone inválido. Confira o DDD e o número.",
+  postalCode: "CEP deve ter 8 dígitos.",
+  address: "Informe o endereço.",
+  addressNumber: "Informe o número do endereço.",
+  complement: "O complemento deve ter no máximo 100 caracteres.",
+  neighborhood: "Informe o bairro.",
+  city: "Informe a cidade.",
+  state: "Informe o estado com 2 letras.",
+};
+
+export type PixSubmissionValidation =
+  | { success: true; data: PixPaymentInput }
+  | { success: false; errors: Record<string, string> };
+
+/** Applies the server rules before submit so shoppers see the actual field to fix. */
+export function validatePixSubmission(input: unknown): PixSubmissionValidation {
+  const parsed = pixPaymentInputSchema.safeParse(input);
+  if (parsed.success) return { success: true, data: parsed.data };
+  const errors: Record<string, string> = {};
+  for (const issue of parsed.error.issues) {
+    const key = issue.path[0];
+    if (typeof key !== "string") continue;
+    const field = submissionFields[key as keyof typeof submissionFields];
+    if (field && !errors[field]) errors[field] = submissionMessages[key as keyof typeof submissionFields];
+    else if (!field && !errors["form"]) errors["form"] = "Revise os produtos e a entrega antes de gerar o Pix.";
+  }
+  return { success: false, errors };
+}
+
 export type PixPaymentStatus = "pending" | "paid" | "expired" | "refunded";
 export const pixChargeSchema = z.object({
   transactionId,

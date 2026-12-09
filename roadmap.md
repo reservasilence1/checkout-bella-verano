@@ -5,6 +5,7 @@
 - [x] Recreate the supplied storefront, product gallery, store browsing, cart, coupons, help, and checkout interface.
 - [x] Verify desktop and phone visible sections and primary controls; source-hidden protection control remains unverified.
 - [x] Enable live Pagap PIX charges, real QR/copy, expiration, pending-status polling, duplicate-submit protection, and session restoration; verify on desktop and phone.
+- [x] Diagnosticar e corrigir a falha de geração de Pix mostrada na captura de 09/12/2026 — validações da tela e do servidor alinhadas; campo inválido destacado antes de qualquer chamada à Pagap; fluxo válido e testes automatizados verificados sem criar nova cobrança.
 - [ ] Verify confirmation after an actual completed PIX transfer — blocked: the real charges created remain pending; the paid-state presentation is covered by an automated test.
 - [ ] Restore order persistence, tracking, and the post-payment page — blocked: original order backend and post-payment page were not supplied.
 - [ ] Import existing orders — blocked: no data export supplied.

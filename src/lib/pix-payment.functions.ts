@@ -62,7 +62,12 @@ export const createPixPayment = createServerFn({ method: "POST" })
     const gatewayKey = process.env["LOVABLE_API_KEY"];
     const connectionKey = process.env["UDC_PAGAP_API_KEY"];
     if (!gatewayKey || !connectionKey) return { ok: false, error: "O serviço de pagamento não está configurado." };
-    const expectedAmount = calculatePixOrder(data).amount;
+    let expectedAmount: number;
+    try {
+      expectedAmount = calculatePixOrder(data).amount;
+    } catch (error) {
+      return { ok: false, error: error instanceof Error ? error.message : "Não foi possível calcular o pedido." };
+    }
     try {
       // No automatic retry: Pagap creates a new charge for every POST.
       const raw = await callPagap("/create-pix-payment", gatewayKey, connectionKey, {
