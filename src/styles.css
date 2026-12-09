@@ -231,3 +231,6 @@
 
 /* Keep the sticky checkout header above the step dots while scrolling. */
 #checkout:not([hidden]) .ttc-head { z-index: 20; }
+
+/* Order bump line in the cart summary; the added amount uses the store's green. */
+.source-order-totals .source-bump-summary b { color: var(--source-color-46); }
