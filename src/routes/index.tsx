@@ -43,7 +43,7 @@ export const Route = createFileRoute("/")({
 });
 type Panel = "kit"|"cart"|"checkout"|"chat"|"protect"|"search"|"coupon"|"photo"|null;
 interface ChatMessage {id:number; role:"user"|"assistant"; text:string}
-interface CepResult {logradouro?:string; bairro?:string; localidade?:string; uf?:string; erro?:boolean}
+import { formatCep, lookupCep } from "@/lib/cep";
 const digits=(value:string):string=>value.replace(/\D/g,"");
 const BUMP_PRICE=19.9;
 function useStore(){
@@ -59,9 +59,12 @@ function useStore(){
  const count=(inCart?kit.qty*qty:0)+extras.reduce((sum,p)=>sum+(shopQty[p.id]??0),0)+(bumpSelected?1:0);const total=Math.max(0,subtotal-couponDiscount(coupon,subtotal))+(SHIPPING.find(s=>s.id===shipping)?.price??0);
  const [seconds,setSeconds]=useState(540);useEffect(()=>{const timer=setInterval(()=>setSeconds(s=>Math.max(0,s-1)),1000);return()=>clearInterval(timer)},[]);
  const clock=`00:${String(Math.floor(seconds/60)).padStart(2,"0")}:${String(seconds%60).padStart(2,"0")}`;
- const cep=useMutation({mutationFn:async(value:string):Promise<CepResult>=>{const res=await fetch(`https://viacep.com.br/ws/${digits(value)}/json/`);if(!res.ok)throw new Error("Não foi possível consultar o CEP. Preencha o endereço manualmente.");const data:unknown=await res.json();if(!data||typeof data!=="object")throw new Error("Resposta de CEP inválida");return data as CepResult;},onSuccess:(data)=>{if(data.erro){setErrors(e=>({...e,cep:"CEP não encontrado. Confira ou preencha o endereço."}));return;}setFields(f=>({...f,street:data.logradouro??"",neighborhood:data.bairro??"",city:data.localidade??"",state:data.uf??""}));},onError:(error)=>setErrors(e=>({...e,cep:error.message}))});
- function onFieldChange(e:ChangeEvent<HTMLInputElement>){const {id,value}=e.target;setFields(f=>({...f,[id]:value}));setErrors(v=>({...v,[id]:""}));}
- function onFieldBlur(e:ChangeEvent<HTMLInputElement>){if(e.target.id==="cep"&&digits(e.target.value).length===8)cep.mutate(e.target.value);}
+ const lastCep=useRef("");
+ const cep=useMutation({mutationFn:lookupCep,onSuccess:(data,value)=>{if(digits(fieldsRef.current["cep"]??"")!==digits(value))return;if(!data){setErrors(e=>({...e,cep:"CEP não encontrado. Confira ou preencha o endereço."}));return;}setErrors(e=>({...e,cep:"",street:"",neighborhood:"",city:"",state:""}));setFields(f=>({...f,street:data.street||f['street']||"",neighborhood:data.neighborhood||f['neighborhood']||"",city:data.city||f['city']||"",state:data.state||f['state']||""}));},onError:(_e,value)=>{lastCep.current="";if(digits(fieldsRef.current["cep"]??"")===digits(value))setErrors(e=>({...e,cep:"Não foi possível consultar o CEP agora. Preencha o endereço manualmente."}));}});
+ const fieldsRef=useRef(fields);fieldsRef.current=fields;
+ function requestCep(value:string){const d=digits(value);if(d.length!==8||d===lastCep.current)return;lastCep.current=d;cep.mutate(d);}
+ function onFieldChange(e:ChangeEvent<HTMLInputElement>){const {id}=e.target;const value=id==="cep"?formatCep(e.target.value):e.target.value;setFields(f=>({...f,[id]:value}));setErrors(v=>({...v,[id]:""}));if(id==="cep"){if(digits(value).length<8)lastCep.current="";requestCep(value);}}
+ function onFieldBlur(e:ChangeEvent<HTMLInputElement>){if(e.target.id==="cep")requestCep(e.target.value);}
  function validateIdentity():boolean{const next:Record<string,string>={};if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fields['email']??""))next['email']="E-mail inválido.";if(digits(fields['phone']??"").length<10)next['phone']="Telefone incompleto.";if(!(fields['name']??"").trim())next['name']="Informe o nome.";if(!validCpf(fields['cpf']??""))next['cpf']="CPF inválido. Verifique os números digitados.";setErrors(next);return Object.keys(next).length===0;}
  const createCharge=useServerFn(createPixPayment);const paymentLock=useRef(false);
  const payment=useMutation({retry:false,mutationFn:(input:PixPaymentInput)=>createCharge({data:input}),onSuccess:(result)=>{if(result.ok){setCharge(result.charge);sessionStorage.setItem("soarfly.pix-charge",JSON.stringify(result.charge));setFormError("");setStep(3);}else setFormError(result.error);},onError:()=>setFormError("Não foi possível gerar o Pix. Revise os dados informados; se estiverem corretos, verifique sua conta Pagap antes de tentar novamente."),onSettled:()=>{paymentLock.current=false;}});
@@ -2486,11 +2489,11 @@ function SourceMarkup(){const ctx=useStoreContext();return (<><div id="photo-she
 
 <span className={"ttc-cep"}>
 <input id="cep" inputMode="numeric" maxLength={9} autoComplete="postal-code" placeholder="00000-000" className={"tt-input"} value={ctx.fields["cep"]??""} onChange={ctx.onFieldChange} onBlur={ctx.onFieldBlur} />
-<i id="cep-spin" hidden className={"ttc-cep-spin"}></i>
+<i id="cep-spin" hidden={!ctx.cep.isPending} className={"ttc-cep-spin"}></i>
 
 </span>
 
-<small id="cep-status" hidden className={"ttc-hint"}>{"Buscando endereço..."}</small>
+<small id="cep-status" hidden={!ctx.cep.isPending} className={"ttc-hint"} aria-live="polite">{"Buscando endereço..."}</small>
 
 <small data-error-for="cep" className={"ttc-err"} hidden={!ctx.errors["cep"]}>{ctx.errors["cep"]}</small>
 
