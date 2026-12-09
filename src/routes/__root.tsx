@@ -96,6 +96,18 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
     ],
+    // UTMify pixel and UTM capture, as provided by the store owner.
+    scripts: [
+      { children: 'window.pixelId = "6b0cac3f4f5205a539282919";' },
+      { src: "https://cdn.utmify.com.br/scripts/pixel/pixel.js", async: true, defer: true },
+      {
+        src: "https://cdn.utmify.com.br/scripts/utms/latest.js",
+        async: true,
+        defer: true,
+        "data-utmify-prevent-xcod-sck": "",
+        "data-utmify-prevent-subids": "",
+      },
+    ],
   }),
   shellComponent: RootShell,
   component: RootComponent,
