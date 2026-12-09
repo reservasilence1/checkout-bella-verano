@@ -12,6 +12,25 @@ import fullShippingLogo from "@/assets/uploads/36434.jpeg";
 import jadlogShippingLogo from "@/assets/uploads/36435.jpeg";
 import sedexShippingLogo from "@/assets/uploads/36436.png";
 import { cn } from "@/lib/utils";
+import { trackingFromSearch, type TrackingParameters } from "@/lib/utmify";
+
+const TRACKING_STORAGE_KEY = "soarfly.utms";
+/** Keeps the landing-page UTMs for this visit so the Pix charge carries them. */
+function captureTracking(): void {
+  try {
+    const found = trackingFromSearch(window.location.search);
+    if (Object.keys(found).length === 0) return;
+    const saved = JSON.parse(localStorage.getItem(TRACKING_STORAGE_KEY) ?? "{}") as Partial<TrackingParameters>;
+    localStorage.setItem(TRACKING_STORAGE_KEY, JSON.stringify({ ...saved, ...found }));
+  } catch { /* storage unavailable: UTMs from the current URL are still read at submit */ }
+}
+function readTracking(): Partial<TrackingParameters> {
+  const current = typeof window === "undefined" ? {} : trackingFromSearch(window.location.search);
+  try {
+    const saved = JSON.parse(localStorage.getItem(TRACKING_STORAGE_KEY) ?? "{}") as Partial<TrackingParameters>;
+    return { ...saved, ...current };
+  } catch { return current; }
+}
 import { KITS, SHOP, SHIPPING, couponDiscount, money, validCpf, type Product } from "@/lib/storefront-data";
 
 // The storefront's home page lives on its own domain, so the checkout's first
@@ -46,6 +65,7 @@ function useStore(){
  function validateIdentity():boolean{const next:Record<string,string>={};if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fields['email']??""))next['email']="E-mail inválido.";if(digits(fields['phone']??"").length<10)next['phone']="Telefone incompleto.";if(!(fields['name']??"").trim())next['name']="Informe o nome.";if(!validCpf(fields['cpf']??""))next['cpf']="CPF inválido. Verifique os números digitados.";setErrors(next);return Object.keys(next).length===0;}
  const createCharge=useServerFn(createPixPayment);const paymentLock=useRef(false);
  const payment=useMutation({retry:false,mutationFn:(input:PixPaymentInput)=>createCharge({data:input}),onSuccess:(result)=>{if(result.ok){setCharge(result.charge);sessionStorage.setItem("soarfly.pix-charge",JSON.stringify(result.charge));setFormError("");setStep(3);}else setFormError(result.error);},onError:()=>setFormError("Não foi possível gerar o Pix. Revise os dados informados; se estiverem corretos, verifique sua conta Pagap antes de tentar novamente."),onSettled:()=>{paymentLock.current=false;}});
+ useEffect(()=>{captureTracking();},[]);
  useEffect(()=>{try{const saved=sessionStorage.getItem("soarfly.pix-charge");if(!saved)return;const parsed=pixChargeSchema.safeParse(JSON.parse(saved));if(parsed.success){setCharge(parsed.data);setStep(3);}else sessionStorage.removeItem("soarfly.pix-charge");}catch{sessionStorage.removeItem("soarfly.pix-charge");}},[]);
  function backFromPayment(){sessionStorage.removeItem("soarfly.pix-charge");setCharge(null);setStep(2);}
  function onSubmit(e:FormEvent<HTMLFormElement>){
@@ -57,7 +77,7 @@ function useStore(){
   if(digits(fields['cep']??"").length!==8)next['cep']="CEP deve ter 8 dígitos.";
   setErrors(next);
   if(Object.keys(next).length>0||count===0||payment.isPending||paymentLock.current)return;
-  const input:PixPaymentInput={customerName:fields['name']??"",customerDocument:fields['cpf']??"",customerEmail:fields['email']??"",customerPhone:fields['phone']??"",postalCode:fields['cep']??"",address:fields['street']??"",addressNumber:fields['number']??"",complement:fields['complement']??"",neighborhood:fields['neighborhood']??"",city:fields['city']??"",state:fields['state']??"",includeKit:inCart,kitId,kitQuantity:qty,extras:extras.map(item=>({id:item.id,quantity:shopQty[item.id]??1})),bumpSelected,coupon,shippingId:shipping};
+  const input:PixPaymentInput={customerName:fields['name']??"",customerDocument:fields['cpf']??"",customerEmail:fields['email']??"",customerPhone:fields['phone']??"",postalCode:fields['cep']??"",address:fields['street']??"",addressNumber:fields['number']??"",complement:fields['complement']??"",neighborhood:fields['neighborhood']??"",city:fields['city']??"",state:fields['state']??"",includeKit:inCart,kitId,kitQuantity:qty,extras:extras.map(item=>({id:item.id,quantity:shopQty[item.id]??1})),bumpSelected,coupon,shippingId:shipping,tracking:readTracking()};
   const validation=validatePixSubmission(input);
   if(!validation.success){
    setErrors(validation.errors);

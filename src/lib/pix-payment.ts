@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { KITS, SHOP, SHIPPING, couponDiscount, validCpf } from "@/lib/storefront-data";
+import { trackingSchema } from "@/lib/utmify";
 
 const BUMP_PRICE = 19.9;
 const transactionId = z.string().regex(/^txn_[A-Za-z0-9-]+$/).min(5).max(50);
@@ -27,6 +28,7 @@ export const pixPaymentInputSchema = z.object({
   bumpSelected: z.boolean(),
   coupon: z.string().trim().max(20),
   shippingId: z.string(),
+  tracking: trackingSchema,
 });
 
 export type PixPaymentInput = z.infer<typeof pixPaymentInputSchema>;

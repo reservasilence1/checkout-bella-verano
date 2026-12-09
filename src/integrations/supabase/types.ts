@@ -14,7 +14,34 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      utmify_orders: {
+        Row: {
+          created_at: string
+          id: string
+          order_payload: NonNullable<Json>
+          paid_reported_at: string | null
+          transaction_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          order_payload: NonNullable<Json>
+          paid_reported_at?: string | null
+          transaction_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          order_payload?: NonNullable<Json>
+          paid_reported_at?: string | null
+          transaction_id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never

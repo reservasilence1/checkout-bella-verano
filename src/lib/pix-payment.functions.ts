@@ -11,6 +11,7 @@ import {
   type PixChargeResult,
   type PixStatusResult,
 } from "@/lib/pix-payment";
+import { buildUtmifyOrder, normalizeTracking, utmifyDate } from "@/lib/utmify";
 
 const GATEWAY_URL = "https://connector-gateway.lovable.dev/udc_pagap";
 const STORE_URL = "https://kitferramenta4.lovable.app";
@@ -55,6 +56,36 @@ function providerMessage(error: PagapResponseError): string {
   return "Não foi possível gerar o Pix agora. Tente novamente em instantes.";
 }
 
+/** Saves the order with its UTMs and tells UTMify it awaits payment; never blocks the charge. */
+async function recordUtmifyOrder(transactionId: string, order: Record<string, unknown>): Promise<void> {
+  try {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin.from("utmify_orders").insert({ transaction_id: transactionId, order_payload: order as never });
+    if (error) console.error("Could not save UTMify order:", error.message);
+    const { sendUtmifyOrder } = await import("@/lib/utmify.server");
+    await sendUtmifyOrder(order);
+  } catch (error) {
+    console.error("UTMify order recording failed:", error instanceof Error ? error.message : "unknown error");
+  }
+}
+
+/** Reports a Pagap-confirmed payment to UTMify once per charge. */
+async function reportUtmifyPaid(transactionId: string, paidAt: string | null): Promise<void> {
+  try {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: row } = await supabaseAdmin.from("utmify_orders").select("order_payload, paid_reported_at").eq("transaction_id", transactionId).maybeSingle();
+    if (!row || row.paid_reported_at) return;
+    const approved = paidAt && Number.isFinite(Date.parse(paidAt)) ? new Date(paidAt) : new Date();
+    const order = { ...(row.order_payload as Record<string, unknown>), status: "paid", approvedDate: utmifyDate(approved) };
+    const { sendUtmifyOrder } = await import("@/lib/utmify.server");
+    if (await sendUtmifyOrder(order)) {
+      await supabaseAdmin.from("utmify_orders").update({ paid_reported_at: new Date().toISOString(), updated_at: new Date().toISOString() }).eq("transaction_id", transactionId);
+    }
+  } catch (error) {
+    console.error("UTMify paid report failed:", error instanceof Error ? error.message : "unknown error");
+  }
+}
+
 export const createPixPayment = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => pixPaymentInputSchema.parse(input))
   .handler(async ({ data }): Promise<PixChargeResult> => {
@@ -63,8 +94,11 @@ export const createPixPayment = createServerFn({ method: "POST" })
     const connectionKey = process.env["UDC_PAGAP_API_KEY"];
     if (!gatewayKey || !connectionKey) return { ok: false, error: "O serviço de pagamento não está configurado." };
     let expectedAmount: number;
+    let orderItems: ReturnType<typeof calculatePixOrder>["items"];
     try {
-      expectedAmount = calculatePixOrder(data).amount;
+      const order = calculatePixOrder(data);
+      expectedAmount = order.amount;
+      orderItems = order.items;
     } catch (error) {
       return { ok: false, error: error instanceof Error ? error.message : "Não foi possível calcular o pedido." };
     }
@@ -83,6 +117,21 @@ export const createPixPayment = createServerFn({ method: "POST" })
         console.error(`Pagap amount mismatch for ${parsed.data.transaction_id}.`);
         return { ok: false, error: "O valor retornado pelo pagamento não confere com o carrinho." };
       }
+      await recordUtmifyOrder(parsed.data.transaction_id, buildUtmifyOrder({
+        orderId: parsed.data.transaction_id,
+        status: "waiting_payment",
+        createdAt: utmifyDate(new Date()),
+        approvedDate: null,
+        customer: {
+          name: data.customerName,
+          email: data.customerEmail,
+          phone: data.customerPhone.replace(/\D/g, ""),
+          document: data.customerDocument.replace(/\D/g, ""),
+        },
+        items: orderItems,
+        amount: parsed.data.amount,
+        tracking: normalizeTracking(data.tracking),
+      }));
       return { ok: true, charge: { transactionId: parsed.data.transaction_id, payload, expiresAt: parsed.data.expires_at, amount: parsed.data.amount } };
     } catch (error) {
       if (error instanceof PagapResponseError) return { ok: false, error: providerMessage(error) };
@@ -105,6 +154,7 @@ export const getPixPaymentStatus = createServerFn({ method: "POST" })
       });
       const parsed = pagapStatusSchema.safeParse(raw);
       if (!parsed.success || parsed.data.transaction_id !== data.transactionId) return { ok: false, error: "Não foi possível confirmar o status desta cobrança." };
+      if (parsed.data.status === "paid") await reportUtmifyPaid(data.transactionId, parsed.data.paid_at ?? null);
       return { ok: true, status: parsed.data.status, amount: parsed.data.amount, paidAt: parsed.data.paid_at ?? null };
     } catch (error) {
       if (error instanceof PagapResponseError) return { ok: false, error: providerMessage(error) };

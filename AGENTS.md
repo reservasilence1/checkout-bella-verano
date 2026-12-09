@@ -34,3 +34,5 @@ use the editor.
 - Keep imported media as asset pointers. Create Pagap charges and query their status only in server functions through the linked connector gateway; derive amounts from the server-side catalog and never retry charge creation automatically because Pagap has no idempotency.
 - Keep the real PIX presentation separate from checkout state, show only provider-returned EMV payloads, and display payment confirmation only after Pagap reports `paid`.
 - Pass the existing checkout summary into the payment presentation and scope payment styling to its wrapper, so cart totals stay shared and earlier checkout steps remain unchanged.
+
+- Report each Pix charge to UTMify server-side (waiting_payment on creation, paid once Pagap confirms) using stored order rows in utmify_orders; UTMify failures never block checkout.
