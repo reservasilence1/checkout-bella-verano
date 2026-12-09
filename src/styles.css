@@ -237,3 +237,15 @@
 
 /* Every "Grátis" label uses the store's green. */
 #topo .source-free-text, #checkout .source-free-text { color: var(--source-color-46); }
+
+/* Green "Grátis" must beat the checkout's orange emphasis rules. */
+:root { --free-green: oklch(59.597% .12742 163.225); }
+html body .source-free-text,
+html body .source-order-totals .source-free-shipping,
+html body .source-order-totals .source-bump-summary b,
+html body #checkout .source-free-text,
+html body #checkout .source-order-totals .source-free-shipping,
+html body #checkout .source-order-totals .source-bump-summary b { color: var(--free-green); }
+html body #cart-drawer .sku-ship b.source-free-text,
+html body #checkout [data-ck-step="2"] .source-shipping-option.on > strong.source-free-text,
+html body #checkout .source-shipping-option > strong.source-free-text { color: var(--free-green); }
