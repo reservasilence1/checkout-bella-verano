@@ -15,7 +15,7 @@ export const HELMET_PRICE = 68.23;
 const VARIATION_PHOTOS=import.meta.glob<{url:string}>("../assets/helmets/*.asset.json",{eager:true,import:"default"});
 const compact=(v:string):string=>v.normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
 const VARIATIONS=Object.entries(VARIATION_PHOTOS).map(([path,asset])=>{
-  const name=(path.split("/").pop()??"").replace(/\.webp\.asset\.json$/,"").replace(/^norisk-/,"").replace(/soul-ii/,"soulii");
+  const name=(path.split("/").pop()??"").replace(/\.webp\.asset\.json$/,"").replace(/^(capacete-|norisk-)/,"").replace(/soul-ii/,"soulii");
   return {tokens:name.split("-").filter(Boolean),url:asset.url};
 });
 
