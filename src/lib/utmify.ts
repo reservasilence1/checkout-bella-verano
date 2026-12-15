@@ -23,9 +23,12 @@ export function normalizeTracking(input: Partial<Record<TrackingKey, string | nu
 export function trackingFromSearch(search: string): Partial<TrackingParameters> {
   const params = new URLSearchParams(search);
   const found: Partial<TrackingParameters> = {};
-  for (const key of TRACKING_KEYS) {
-    const value = params.get(key);
-    if (value) found[key] = value.slice(0, 500);
+  for (const [name, rawValue] of params.entries()) {
+    const normalizedName = name.toLowerCase();
+    if (!TRACKING_KEYS.includes(normalizedName as TrackingKey)) continue;
+    const key = normalizedName as TrackingKey;
+    const value = rawValue.trim();
+    if (value && !found[key]) found[key] = value.slice(0, 500);
   }
   return found;
 }
