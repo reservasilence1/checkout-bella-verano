@@ -2325,7 +2325,7 @@ function SourceMarkup(){const ctx=useStoreContext();return (<><div id="photo-she
 <img src={storeAvatar} alt="Logo NR Capacetes" className="ttc-store-avatar" />
 
 <span className={"mx-storebrand on-orange"}><span ><b >{"NR Capacetes"}</b>
-<small >{"18.0K vendido(s)"}</small>
+<small >{"21.3K vendido(s)"}</small>
 </span>
 </span>
 
