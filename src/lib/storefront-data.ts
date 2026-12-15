@@ -11,7 +11,29 @@ export interface Product { id:string; group:string; cat:string; name:string; pri
 export interface HelmetOrderItem { produto_id:number; modelo:string; tamanho:string; quantidade:number; image:string }
 export const HELMET_PRICE = 68.23;
 
+/** Photos per helmet variation, keyed by the file name in src/assets/helmets. */
+const VARIATION_PHOTOS=import.meta.glob<{url:string}>("../assets/helmets/*.asset.json",{eager:true,import:"default"});
+const compact=(v:string):string=>v.normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
+const VARIATIONS=Object.entries(VARIATION_PHOTOS).map(([path,asset])=>{
+  const name=(path.split("/").pop()??"").replace(/\.webp\.asset\.json$/,"").replace(/^norisk-/,"").replace(/soul-ii/,"soulii");
+  return {tokens:name.split("-").filter(Boolean),url:asset.url};
+});
+
+/** Exact variation photo when every word of its name appears in the chosen model. */
+export function variationImageFor(modelo:string):string|undefined {
+  const model=compact(modelo);
+  let best:{score:number;url:string}|undefined;
+  for(const v of VARIATIONS){
+    if(!v.tokens.every(t=>model.includes(t))) continue;
+    const score=v.tokens.join("").length;
+    if(!best||score>best.score) best={score,url:v.url};
+  }
+  return best?.url;
+}
+
 export function helmetImageFor(modelo:string):string {
+  const exact=variationImageFor(modelo);
+  if(exact) return exact;
   const model=modelo.toLocaleLowerCase("pt-BR");
   if(model.includes("norisk")&&(/soul|vermelh|branc/.test(model))) return helmetImage4;
   if(model.includes("norisk")||model.includes("ff-302")||model.includes("ff302")) return helmetImage2;

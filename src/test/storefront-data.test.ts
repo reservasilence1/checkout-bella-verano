@@ -22,3 +22,12 @@ describe("Imported storefront pricing", () => {
     expect(validCpf("111.111.111-11")).toBe(false);
   });
 });
+import { variationImageFor } from "@/lib/storefront-data";
+describe("Variation photos in checkout", () => {
+  it("picks the photo of the selected variation", () => {
+    expect(variationImageFor("Norisk FF-302 Soul Grand Prix Itália")).toContain("italia");
+    expect(variationImageFor("NORISK Soul II Manty Cinza")).toContain("manty-cinza");
+    expect(variationImageFor("Norisk Flow Monocolor Preto Fosco")).toContain("flow-monocolor");
+    expect(variationImageFor("Norisk FF302 Soul Monocolor Preto Fosco")).toContain("ff302-soul-monocolor");
+  });
+});
