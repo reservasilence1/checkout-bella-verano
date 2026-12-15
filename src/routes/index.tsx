@@ -21,9 +21,17 @@ const TRACKING_STORAGE_KEY = "soarfly.utms";
 function captureTracking(): void {
   try {
     const found = trackingFromSearch(window.location.search);
-    if (Object.keys(found).length === 0) return;
     const saved = JSON.parse(localStorage.getItem(TRACKING_STORAGE_KEY) ?? "{}") as Partial<TrackingParameters>;
-    localStorage.setItem(TRACKING_STORAGE_KEY, JSON.stringify({ ...saved, ...found }));
+    const merged = { ...saved, ...found };
+    if (Object.keys(merged).length === 0) return;
+
+    localStorage.setItem(TRACKING_STORAGE_KEY, JSON.stringify(merged));
+
+    const url = new URL(window.location.href);
+    for (const [key, value] of Object.entries(merged)) {
+      if (typeof value === "string" && value.trim()) url.searchParams.set(key, value);
+    }
+    window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`);
   } catch { /* storage unavailable: UTMs from the current URL are still read at submit */ }
 }
 function readTracking(): Partial<TrackingParameters> {
