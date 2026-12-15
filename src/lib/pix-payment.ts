@@ -2,7 +2,7 @@ import { z } from "zod";
 import { KITS, SHOP, SHIPPING, HELMET_PRICE, couponDiscount, validCpf } from "@/lib/storefront-data";
 import { trackingSchema } from "@/lib/utmify";
 
-const BUMP_PRICE = 19.9;
+const BUMP_PRICE = 19.69;
 const transactionId = z.string().regex(/^txn_[A-Za-z0-9-]+$/).min(5).max(50);
 const phoneIsValid = (value: string): boolean => {
   const valueDigits = value.replace(/\D/g, "");

@@ -47,7 +47,7 @@ type Panel = "kit"|"cart"|"checkout"|"chat"|"protect"|"search"|"coupon"|"photo"|
 interface ChatMessage {id:number; role:"user"|"assistant"; text:string}
 import { formatCep, lookupCep } from "@/lib/cep";
 const digits=(value:string):string=>value.replace(/\D/g,"");
-const BUMP_PRICE=19.9;
+const BUMP_PRICE=19.69;
 const bumpImages=[bumpImageOne,bumpImageTwo,bumpImageThree];
 function useStore(){
  const [panel,setPanel]=useState<Panel>("checkout");const [kitId,setKitId]=useState("kit1");const [pick,setPick]=useState("");
