@@ -79,7 +79,7 @@ function useStore(){
  function onFieldBlur(e:ChangeEvent<HTMLInputElement>){if(e.target.id==="cep")requestCep(e.target.value);}
  function validateIdentity():boolean{const next:Record<string,string>={};if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fields['email']??""))next['email']="E-mail inválido.";if(digits(fields['phone']??"").length<10)next['phone']="Telefone incompleto.";if(!(fields['name']??"").trim())next['name']="Informe o nome.";if(!validCpf(fields['cpf']??""))next['cpf']="CPF inválido. Verifique os números digitados.";setErrors(next);return Object.keys(next).length===0;}
  const createCharge=useServerFn(createPixPayment);const paymentLock=useRef(false);
- const payment=useMutation({retry:false,mutationFn:(input:PixPaymentInput)=>createCharge({data:input}),onSuccess:(result)=>{if(result.ok){setCharge(result.charge);sessionStorage.setItem("soarfly.pix-charge",JSON.stringify(result.charge));setFormError("");setStep(3);}else setFormError(result.error);},onError:()=>setFormError("Não foi possível gerar o Pix. Revise os dados informados; se estiverem corretos, verifique sua conta Pagap antes de tentar novamente."),onSettled:()=>{paymentLock.current=false;}});
+ const payment=useMutation({retry:false,mutationFn:(input:PixPaymentInput)=>createCharge({data:input}),onSuccess:(result)=>{if(result.ok){captureTracking();setCharge(result.charge);sessionStorage.setItem("soarfly.pix-charge",JSON.stringify(result.charge));setFormError("");setStep(3);}else setFormError(result.error);},onError:()=>setFormError("Não foi possível gerar o Pix. Revise os dados informados; se estiverem corretos, verifique sua conta Pagap antes de tentar novamente."),onSettled:()=>{paymentLock.current=false;}});
  useEffect(()=>{captureTracking();},[]);
  useEffect(()=>{try{if(selectedItems.length){sessionStorage.removeItem("soarfly.pix-charge");return;}const saved=sessionStorage.getItem("soarfly.pix-charge");if(!saved)return;const parsed=pixChargeSchema.safeParse(JSON.parse(saved));if(parsed.success){setCharge(parsed.data);setStep(3);}else sessionStorage.removeItem("soarfly.pix-charge");}catch{sessionStorage.removeItem("soarfly.pix-charge");}},[selectedItems.length]);
  function backFromPayment(){sessionStorage.removeItem("soarfly.pix-charge");setCharge(null);setStep(2);}
@@ -87,6 +87,7 @@ function useStore(){
   e.preventDefault();
   if(e.currentTarget.id==="omo-chat-form"){if(chatInput.trim())reply(chatInput);setChatInput("");return;}
 
+  captureTracking();
   if(!validateIdentity()){setStep(1);return;}
   const next:Record<string,string>={};
   for(const id of ['cep','street','number','neighborhood','city','state'])if(!(fields[id]??"").trim())next[id]="Preencha este campo.";
