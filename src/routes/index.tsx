@@ -21,11 +21,11 @@ const TRACKING_STORAGE_KEY = "soarfly.utms";
 function captureTracking(): void {
   try {
     const found = trackingFromSearch(window.location.search);
-    const saved = JSON.parse(localStorage.getItem(TRACKING_STORAGE_KEY) ?? "{}") as Partial<TrackingParameters>;
+    const saved = JSON.parse(sessionStorage.getItem(TRACKING_STORAGE_KEY) ?? "{}") as Partial<TrackingParameters>;
     const merged = { ...saved, ...found };
     if (Object.keys(merged).length === 0) return;
 
-    localStorage.setItem(TRACKING_STORAGE_KEY, JSON.stringify(merged));
+    sessionStorage.setItem(TRACKING_STORAGE_KEY, JSON.stringify(merged));
 
     const url = new URL(window.location.href);
     for (const [key, value] of Object.entries(merged)) {
@@ -37,7 +37,7 @@ function captureTracking(): void {
 function readTracking(): Partial<TrackingParameters> {
   const current = typeof window === "undefined" ? {} : trackingFromSearch(window.location.search);
   try {
-    const saved = JSON.parse(localStorage.getItem(TRACKING_STORAGE_KEY) ?? "{}") as Partial<TrackingParameters>;
+    const saved = JSON.parse(sessionStorage.getItem(TRACKING_STORAGE_KEY) ?? "{}") as Partial<TrackingParameters>;
     return { ...saved, ...current };
   } catch { return current; }
 }
