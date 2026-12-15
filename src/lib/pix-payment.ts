@@ -132,7 +132,7 @@ export function calculatePixOrder(input: PixPaymentInput): PixOrderCalculation {
     subtotal += product.price * requested.quantity;
   }
   if (input.bumpSelected) {
-    items.push({ name: "Kit de Proteção Óculos + Luvas de Segurança", quantity: 1, price: BUMP_PRICE });
+    items.push({ name: "Capa Térmica Impermeável NR | Banco de Moto", quantity: 1, price: BUMP_PRICE });
     subtotal += BUMP_PRICE;
   }
   if (subtotal <= 0) throw new Error("O carrinho está vazio.");
