@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { KITS, SHOP, SHIPPING, couponDiscount, validCpf } from "@/lib/storefront-data";
+import { KITS, SHOP, SHIPPING, HELMET_PRICE, couponDiscount, validCpf } from "@/lib/storefront-data";
 import { trackingSchema } from "@/lib/utmify";
 
 const BUMP_PRICE = 19.9;
@@ -25,6 +25,12 @@ export const pixPaymentInputSchema = z.object({
   kitId: z.string(),
   kitQuantity: z.number().int().min(1).max(100),
   extras: z.array(z.object({ id: z.string(), quantity: z.number().int().min(1).max(100) })).max(30),
+  helmetItems: z.array(z.object({
+    produto_id: z.number().int().positive(),
+    modelo: z.string().trim().min(1).max(120),
+    tamanho: z.string().trim().min(1).max(20),
+    quantidade: z.number().int().min(1).max(100),
+  })).max(30).default([]),
   bumpSelected: z.boolean(),
   coupon: z.string().trim().max(20),
   shippingId: z.string(),
@@ -103,8 +109,20 @@ export function calculatePixOrder(input: PixPaymentInput): PixOrderCalculation {
   if (!kit) throw new Error("Kit indisponível.");
   if (!shipping) throw new Error("Entrega indisponível.");
   const seen = new Set<string>();
-  const items: PixOrderItem[] = input.includeKit ? [{ name: kit.title, quantity: input.kitQuantity, price: kit.price }] : [];
-  let subtotal = input.includeKit ? kit.price * input.kitQuantity : 0;
+  const items: PixOrderItem[] = [];
+  let subtotal = 0;
+  if (input.includeKit) {
+    items.push({ name: kit.title, quantity: input.kitQuantity, price: kit.price });
+    subtotal += kit.price * input.kitQuantity;
+  }
+  for (const helmet of input.helmetItems) {
+    items.push({
+      name: `${helmet.modelo} — Tamanho ${helmet.tamanho} (Produto #${helmet.produto_id})`,
+      quantity: helmet.quantidade,
+      price: HELMET_PRICE,
+    });
+    subtotal += HELMET_PRICE * helmet.quantidade;
+  }
   for (const requested of input.extras) {
     if (seen.has(requested.id)) throw new Error("Produto adicional repetido.");
     seen.add(requested.id);

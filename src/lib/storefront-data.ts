@@ -9,6 +9,7 @@ import helmetImage6 from "@/assets/uploads/40201.webp";
 export interface Kit { id:string; qty:number; title:string; headline:string; unitsLabel:string; pickerLabel:string; subtitle:string; badge:string; badgeTone:string; price:number; compare:number; image:string; note:string; dosers:number; spec:string; volume:string; featured?:boolean }
 export interface Product { id:string; group:string; cat:string; name:string; price:number; image:string; rating:string; sold:string; flags?:string; pix?:boolean; off?:string }
 export interface HelmetOrderItem { produto_id:number; modelo:string; tamanho:string; quantidade:number; image:string }
+export const HELMET_PRICE = 68.23;
 
 export function helmetImageFor(modelo:string):string {
   const model=modelo.toLocaleLowerCase("pt-BR");
