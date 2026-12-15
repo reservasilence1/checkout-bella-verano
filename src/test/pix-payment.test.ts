@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { calculatePixOrder, isPayablePixPayload, providerChargeBody, type PixPaymentInput } from "@/lib/pix-payment";
 
 const input: PixPaymentInput = {
+  helmetItems: [],
   customerName: "Cliente Exemplo",
   customerDocument: "41836295782",
   customerEmail: "cliente@example.com",
