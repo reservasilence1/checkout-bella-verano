@@ -69,7 +69,7 @@ export function PixPayment({ charge, onBack, summary }: PixPaymentProps) {
       <PaymentSteps />
       <section aria-labelledby="pix-payment-title" className="ttc-card payment-panel">
         <header className="payment-method"><img src={pixLogo} alt="Pix" width="56" height="28" /><div><h2 id="pix-payment-title">Pagamento via Pix</h2><p>Aprovação após confirmação do banco · <b>{money(charge.amount)}</b></p></div></header>
-        <div className="payment-brand"><strong>SOARFLY</strong><span>Tools BR</span><ShieldCheck size={18} aria-hidden="true" /></div>
+        <div className="payment-brand"><strong>NR Capacetes</strong><ShieldCheck size={18} aria-hidden="true" /></div>
         {status === "paid" ? (
           <div className="payment-success" role="status"><CheckCircle2 size={42} aria-hidden="true" /><h3>Pagamento confirmado</h3><p>Recebemos a confirmação do banco. Guarde o código da transação: <b>{charge.transactionId}</b></p></div>
         ) : expired || status === "expired" ? (
@@ -92,7 +92,7 @@ export function PixPayment({ charge, onBack, summary }: PixPaymentProps) {
         <p className="payment-security"><LockKeyhole size={13} aria-hidden="true" />Pagamento processado com segurança pela Pagap</p>
         {status !== "paid" && !expired && status !== "expired" && <Button type="button" variant="source" size="source" className="payment-back" onClick={onBack}><ArrowLeft size={14} aria-hidden="true" />Voltar</Button>}
       </section>
-      <footer className="ttc-foot payment-footer"><div><p>Formas de pagamento</p><img src={pixLogo} alt="Pix" width="32" height="32" /></div><p className="copy">© 2026 SOARFLY Tools BR</p><div className="ttc-pill"><ShieldCheck size={14} aria-hidden="true" />Ambiente seguro</div></footer>
+      <footer className="ttc-foot payment-footer"><div><p>Formas de pagamento</p><img src={pixLogo} alt="Pix" width="32" height="32" /></div><p className="copy">© 2026 NR Capacetes</p><div className="ttc-pill"><ShieldCheck size={14} aria-hidden="true" />Ambiente seguro</div></footer>
     </div>
   );
 }
