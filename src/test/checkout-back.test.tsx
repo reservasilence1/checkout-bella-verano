@@ -13,7 +13,7 @@ vi.mock("@/lib/pix-payment.functions", () => ({
 }));
 vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
 
-const STORE_HOME_URL = "https://kitferramenta.store";
+const STORE_HOME_URL = "https://lojanr.shop";
 
 function renderStorefront() {
   return render(
