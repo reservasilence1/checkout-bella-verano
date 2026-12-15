@@ -105,7 +105,7 @@ function useStore(){
   if('openSheet'in d){open(d['openSheet']==='chat-sheet'?"chat":d['openSheet']==='protect-sheet'?"protect":"coupon");return;}
   if('photo'in d){setPhoto(d['photo']??"");open("photo");return;}
   if('openSearch'in d){open("search");return;}
-  if('openShop'in d){setShopOpen(true);return;}if('closeShop'in d||el.matches('.shp-back')){setShopOpen(false);return;}
+  if('openShop'in d){setShopOpen(true);return;}if('closeShop'in d){setShopOpen(false);return;}if(el.matches('.shp-back')){window.location.assign("https://lojanr.shop");return;}
   if('shopTab'in d){setShopTab(d['shopTab']??"comprar");return;}if('shopCat'in d){setCategory(d['shopCat']??"");setShopTab("produtos");return;}
   if('shopAdd'in d){const id=d['shopAdd'];if(id)setShopQty(q=>({...q,[id]:(q[id]??0)+1}));return;}
   if('shopRemove'in d){const id=d['shopRemove'];if(id)setShopQty(q=>({...q,[id]:Math.max(0,(q[id]??0)-1)}));return;}
