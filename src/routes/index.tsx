@@ -121,7 +121,7 @@ function useStore(){
   if('openShop'in d){setShopOpen(true);return;}if('closeShop'in d){setShopOpen(false);return;}if(el.matches('.shp-back')){window.location.assign("https://lojanr.shop");return;}
   if('shopTab'in d){setShopTab(d['shopTab']??"comprar");return;}if('shopCat'in d){setCategory(d['shopCat']??"");setShopTab("produtos");return;}
   if('orderBumpSize'in d){const size=d['orderBumpSize'];if(size==="P"||size==="M"||size==="G"||size==="GG"){setJacketSize(size);setShopQty(q=>({...q,"jaqueta-norisk-tornado":1}));}return;}
-  if('orderBumpToggle'in d){const id=d['orderBumpToggle'];if(id==="jaqueta-norisk-tornado"){if((shopQty[id]??0)>0){setShopQty(q=>({...q,[id]:0}));setJacketSize(null);setJacketSizeOpen(false);}else setJacketSizeOpen(true);}else if(id)setShopQty(q=>({...q,[id]:(q[id]??0)>0?0:1}));return;}
+  if('orderBumpToggle'in d){const id=d['orderBumpToggle'];if(id==="jaqueta-norisk-tornado"){if((shopQty[id]??0)>0){setShopQty(q=>({...q,[id]:0}));setJacketSize(null);setJacketSizeOpen(false);}else{setJacketSize("G");setShopQty(q=>({...q,[id]:1}));setJacketSizeOpen(false);}}else if(id)setShopQty(q=>({...q,[id]:(q[id]??0)>0?0:1}));return;}
   if('shopAdd'in d){const id=d['shopAdd'];if(id)setShopQty(q=>({...q,[id]:(q[id]??0)+1}));return;}
   if('shopRemove'in d){const id=d['shopRemove'];if(id)setShopQty(q=>({...q,[id]:Math.max(0,(q[id]??0)-1)}));return;}
   if('removeHelmet'in d){removeHelmet(Number(d['removeHelmet']));return;}
