@@ -2,7 +2,7 @@ import { z } from "zod";
 import type { PixOrderItem } from "@/lib/pix-payment";
 
 /** UTM keys UTMify reads; values come from the visitor's landing URL. */
-export const TRACKING_KEYS = ["src", "sck", "utm_source", "utm_campaign", "utm_medium", "utm_content", "utm_term"] as const;
+export const TRACKING_KEYS = ["src", "sck", "utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "utm_id", "fbclid", "gclid", "ttclid"] as const;
 export type TrackingKey = (typeof TRACKING_KEYS)[number];
 export type TrackingParameters = Record<TrackingKey, string | null>;
 

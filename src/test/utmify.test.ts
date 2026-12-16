@@ -2,8 +2,20 @@ import { describe, expect, it } from "vitest";
 import { buildUtmifyOrder, normalizeTracking, trackingFromSearch } from "@/lib/utmify";
 
 describe("UTMify tracking", () => {
-  it("reads UTMs from the landing URL", () => {
-    expect(trackingFromSearch("?utm_source=FB&utm_campaign=bf&x=1")).toEqual({ utm_source: "FB", utm_campaign: "bf" });
+  it("captures campaign UTMs and click IDs from the landing URL", () => {
+    expect(trackingFromSearch("?utm_source=facebook&utm_medium=paid&utm_campaign=teste_123&utm_content=criativo_01&utm_term=publico_01&utm_id=id_01&fbclid=teste123&gclid=g-1&ttclid=t-1&src=ad&sck=click&x=1")).toEqual({
+      src: "ad",
+      sck: "click",
+      utm_source: "facebook",
+      utm_medium: "paid",
+      utm_campaign: "teste_123",
+      utm_content: "criativo_01",
+      utm_term: "publico_01",
+      utm_id: "id_01",
+      fbclid: "teste123",
+      gclid: "g-1",
+      ttclid: "t-1",
+    });
   });
   it("sends the charge amount in cents with the visit UTMs", () => {
     const order = buildUtmifyOrder({
