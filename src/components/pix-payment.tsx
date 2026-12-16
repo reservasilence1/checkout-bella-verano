@@ -70,7 +70,7 @@ export function PixPayment({ charge, onBack, summary }: PixPaymentProps) {
       <PaymentSteps />
       <section aria-labelledby="pix-payment-title" className="ttc-card payment-panel">
         <header className="payment-method"><img src={pixLogo} alt="Pix" width="56" height="28" /><div><h2 id="pix-payment-title">Pagamento via Pix</h2><p>Aprovação após confirmação do banco · <b>{money(charge.amount)}</b></p></div></header>
-        <div className="payment-brand"><img src={brandLogo} alt="Logo NR Capacetes" /><div className="payment-brand-name"><strong>NR Capacetes</strong><ShieldCheck size={18} aria-hidden="true" /></div></div>
+        <div className="payment-brand"><img src={brandLogo} alt="Logo NR Capacetes" /><ShieldCheck size={18} role="img" aria-label="Loja verificada" /></div>
         {status === "paid" ? (
           <div className="payment-success" role="status"><CheckCircle2 size={42} aria-hidden="true" /><h3>Pagamento confirmado</h3><p>Recebemos a confirmação do banco. Guarde o código da transação: <b>{charge.transactionId}</b></p></div>
         ) : expired || status === "expired" ? (
