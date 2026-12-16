@@ -15957,15 +15957,22 @@ body:has(#lightbox:not([hidden])) #buybar {
   border: 0;
   color: var(--source-color-177);
   cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 30px;
   font: inherit;
-  font-size: 11px;
-  height: auto;
-  line-height: 1.2;
-  min-height: 0;
-  padding: 3px 0;
-  text-align: left;
-  text-decoration: underline;
-  text-underline-offset: 2px;
+  height: 30px;
+  min-height: 30px;
+  padding: 0;
+  text-decoration: none;
+}
+
+.source-checkout-item .sku-qty .source-remove-item {
+  flex: 0 0 30px;
+  height: 30px;
+  min-height: 30px;
+  padding: 0;
 }
 
 .source-checkout-item .sku-qty {
