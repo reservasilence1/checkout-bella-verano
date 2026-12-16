@@ -15952,6 +15952,22 @@ body:has(#lightbox:not([hidden])) #buybar {
   display: block;
 }
 
+.source-remove-item {
+  background: transparent;
+  border: 0;
+  color: var(--source-color-177);
+  cursor: pointer;
+  font: inherit;
+  font-size: 11px;
+  height: auto;
+  line-height: 1.2;
+  min-height: 0;
+  padding: 3px 0;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 .source-checkout-item .sku-qty {
   border: 1px solid var(--source-color-78);
   border-radius: 999px;

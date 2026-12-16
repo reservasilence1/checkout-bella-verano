@@ -12,7 +12,9 @@ export interface HelmetOrderItem { produto_id:number; modelo:string; tamanho:str
 export const HELMET_PRICE = 68.23;
 
 /** Photos per helmet variation, keyed by the file name in src/assets/helmets. */
-const VARIATION_PHOTOS=import.meta.glob<{url:string}>("../assets/helmets/*.asset.json",{eager:true,import:"default"});
+const VARIATION_PHOTOS=typeof import.meta.glob==="function"
+  ? import.meta.glob<{url:string}>("../assets/helmets/*.asset.json",{eager:true,import:"default"})
+  : {};
 const compact=(v:string):string=>v.normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
 const VARIATIONS=Object.entries(VARIATION_PHOTOS).map(([path,asset])=>{
   const name=(path.split("/").pop()??"").replace(/\.webp\.asset\.json$/,"").replace(/^(capacete-|norisk-)/,"").replace(/soul-ii/,"soulii");
