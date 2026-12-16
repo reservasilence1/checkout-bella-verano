@@ -1,3 +1,5 @@
+import { Buffer } from "node:buffer";
+import { timingSafeEqual } from "node:crypto";
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import { transactionIdSchema } from "@/lib/pix-payment";
@@ -13,6 +15,27 @@ export const Route = createFileRoute("/api/pagap-webhook")({
   server: {
     handlers: {
       POST: async ({ request }) => {
+        const webhookSecret = process.env["PAGAP_WEBHOOK_SECRET"];
+        if (!webhookSecret) {
+          console.error("[PAGAP WEBHOOK] Secret is not configured.");
+          return Response.json({ error: "Webhook authentication is not configured." }, { status: 503 });
+        }
+
+        const authorization = request.headers.get("authorization");
+        const providedSecret =
+          request.headers.get("x-webhook-secret") ??
+          (authorization?.startsWith("Bearer ") ? authorization.slice("Bearer ".length) : null);
+        const expectedBytes = Buffer.from(webhookSecret);
+        const providedBytes = Buffer.from(providedSecret ?? "");
+
+        if (
+          !providedSecret ||
+          expectedBytes.length !== providedBytes.length ||
+          !timingSafeEqual(expectedBytes, providedBytes)
+        ) {
+          return Response.json({ error: "Unauthorized." }, { status: 401 });
+        }
+
         let body: unknown;
         try {
           body = await request.json();
