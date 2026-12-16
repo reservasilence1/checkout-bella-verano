@@ -183,8 +183,41 @@
 #checkout .payment-layout { gap: 14px; padding: 14px 12px 24px; color: var(--payment-text); }
 #checkout .payment-layout .ttc-card { background: var(--payment-surface); border-radius: 14px; }
 #checkout .payment-summary { padding: 0; overflow: hidden; }
-#checkout .payment-summary .source-order-bump,
-#checkout .payment-summary .sku-qty { display: none; }
+#checkout .payment-summary .source-order-bump { display: none; }
+#checkout .payment-summary .source-order-receipt .source-order-recommendations { display: none; }
+#checkout .payment-summary .source-order-receipt .sku-qty { display: flex; border: 0; height: auto; gap: 0; }
+#checkout .payment-summary .source-order-receipt .sku-qty button { display: none; }
+#checkout .payment-summary .source-order-receipt { padding: 16px; }
+#checkout .payment-summary .source-order-receipt .source-summary-heading {
+  margin-bottom: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--source-color-391);
+}
+#checkout .payment-summary .source-order-receipt .source-summary-heading strong {
+  color: var(--source-color-126);
+  font-size: 17px;
+}
+#checkout .payment-summary .source-order-receipt .source-checkout-item {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--source-color-39);
+}
+#checkout .payment-summary .source-order-receipt .source-checkout-item > img {
+  border: 1px solid var(--source-color-39);
+  border-radius: 8px;
+}
+#checkout .payment-summary .source-order-receipt .source-order-totals {
+  margin-top: 4px;
+  padding-top: 12px;
+}
+#checkout .payment-summary .source-order-receipt .source-order-total {
+  margin-top: 8px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--source-color-391);
+}
+#checkout .payment-summary .source-order-receipt .source-order-total strong:last-child {
+  color: var(--source-color-356);
+  font-size: 18px;
+}
 #checkout .payment-panel { padding: 16px; }
 .payment-method { display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--payment-border); padding-bottom: 14px; }
 .payment-method img { width: 56px; height: 28px; object-fit: contain; flex: none; }
