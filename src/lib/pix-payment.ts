@@ -24,7 +24,7 @@ export const pixPaymentInputSchema = z.object({
   includeKit: z.boolean(),
   kitId: z.string(),
   kitQuantity: z.number().int().min(1).max(100),
-  extras: z.array(z.object({ id: z.string(), quantity: z.number().int().min(1).max(100) })).max(30),
+  extras: z.array(z.object({ id: z.string(), quantity: z.number().int().min(1).max(100), size: z.enum(["P", "M", "G", "GG"]).optional() })).max(30),
   helmetItems: z.array(z.object({
     produto_id: z.number().int().positive(),
     modelo: z.string().trim().min(1).max(120),
@@ -128,7 +128,7 @@ export function calculatePixOrder(input: PixPaymentInput): PixOrderCalculation {
     seen.add(requested.id);
     const product = SHOP.find((item) => item.id === requested.id);
     if (!product) throw new Error("Produto adicional indisponível.");
-    items.push({ name: product.name, quantity: requested.quantity, price: product.price });
+    items.push({ name: `${product.name}${requested.size ? ` — Tamanho ${requested.size}` : ""}`, quantity: requested.quantity, price: product.price });
     subtotal += product.price * requested.quantity;
   }
   if (input.bumpSelected) {

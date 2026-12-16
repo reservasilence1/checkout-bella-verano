@@ -16101,6 +16101,29 @@ body:has(#lightbox:not([hidden])) #buybar {
   color: #fff;
 }
 
+.source-order-sizes {
+  display: flex;
+  gap: 5px;
+  margin-top: 7px;
+}
+
+.source-order-product .source-order-size {
+  min-width: 30px;
+  min-height: 28px;
+  padding: 3px 7px;
+  border: 1px solid var(--source-order-orange);
+  border-radius: 6px;
+  background: var(--source-color-11);
+  color: var(--source-order-orange);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.source-order-product .source-order-size.is-selected {
+  background: var(--source-order-orange);
+  color: #fff;
+}
+
 .source-order-totals {
   border-top: 1px solid var(--source-color-39);
   padding-top: 9px;
