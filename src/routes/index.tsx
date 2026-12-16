@@ -17,13 +17,20 @@ import { cn } from "@/lib/utils";
 import { trackingFromSearch, type TrackingParameters } from "@/lib/utmify";
 
 const TRACKING_STORAGE_KEY = "soarfly.utms";
-/** Keeps the landing-page UTMs for this visit so the Pix charge carries them. */
-function captureTracking(): void {
+/** Captures campaign parameters early and keeps the exact snapshot for the Pix order. */
+function captureTracking(): Partial<TrackingParameters> {
+  if (typeof window === "undefined") return {};
+
+  const current = trackingFromSearch(window.location.search);
   try {
-    const found = trackingFromSearch(window.location.search);
-    const saved = JSON.parse(sessionStorage.getItem(TRACKING_STORAGE_KEY) ?? "{}") as Partial<TrackingParameters>;
-    const merged = { ...saved, ...found };
-    if (Object.keys(merged).length === 0) return;
+    let saved: Partial<TrackingParameters> = {};
+    try {
+      saved = JSON.parse(sessionStorage.getItem(TRACKING_STORAGE_KEY) ?? "{}") as Partial<TrackingParameters>;
+    } catch {
+      // Ignore invalid stored data and keep the parameters from the current URL.
+    }
+    const merged = { ...saved, ...current };
+    if (Object.keys(merged).length === 0) return merged;
 
     sessionStorage.setItem(TRACKING_STORAGE_KEY, JSON.stringify(merged));
 
@@ -32,15 +39,14 @@ function captureTracking(): void {
       if (typeof value === "string" && value.trim()) url.searchParams.set(key, value);
     }
     window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`);
-  } catch { /* storage unavailable: UTMs from the current URL are still read at submit */ }
+    return merged;
+  } catch {
+    return current;
+  }
 }
-function readTracking(): Partial<TrackingParameters> {
-  const current = typeof window === "undefined" ? {} : trackingFromSearch(window.location.search);
-  try {
-    const saved = JSON.parse(sessionStorage.getItem(TRACKING_STORAGE_KEY) ?? "{}") as Partial<TrackingParameters>;
-    return { ...saved, ...current };
-  } catch { return current; }
-}
+
+// Capture before the page and asynchronous tracking scripts can change the URL.
+if (typeof window !== "undefined") captureTracking();
 import { KITS, SHOP, SHIPPING, HELMET_PRICE, couponDiscount, money, parseHelmetOrderItems, validCpf, type HelmetOrderItem, type Product } from "@/lib/storefront-data";
 
 // The storefront's home page lives on its own domain, so the checkout's first
@@ -87,14 +93,14 @@ function useStore(){
   e.preventDefault();
   if(e.currentTarget.id==="omo-chat-form"){if(chatInput.trim())reply(chatInput);setChatInput("");return;}
 
-  captureTracking();
+  const tracking = captureTracking();
   if(!validateIdentity()){setStep(1);return;}
   const next:Record<string,string>={};
   for(const id of ['cep','street','number','neighborhood','city','state'])if(!(fields[id]??"").trim())next[id]="Preencha este campo.";
   if(digits(fields['cep']??"").length!==8)next['cep']="CEP deve ter 8 dígitos.";
   setErrors(next);
   if(Object.keys(next).length>0||count===0||payment.isPending||paymentLock.current)return;
-  const input:PixPaymentInput={customerName:fields['name']??"",customerDocument:fields['cpf']??"",customerEmail:fields['email']??"",customerPhone:fields['phone']??"",postalCode:fields['cep']??"",address:fields['street']??"",addressNumber:fields['number']??"",complement:fields['complement']??"",neighborhood:fields['neighborhood']??"",city:fields['city']??"",state:fields['state']??"",includeKit:selectedItems.length===0&&inCart,kitId,kitQuantity:qty,extras:extras.map(item=>({id:item.id,quantity:shopQty[item.id]??1})),bumpSelected,coupon,shippingId:shipping,helmetItems:selectedItems.map(({produto_id,modelo,tamanho,quantidade})=>({produto_id,modelo,tamanho,quantidade})),tracking:readTracking()};
+  const input:PixPaymentInput={customerName:fields['name']??"",customerDocument:fields['cpf']??"",customerEmail:fields['email']??"",customerPhone:fields['phone']??"",postalCode:fields['cep']??"",address:fields['street']??"",addressNumber:fields['number']??"",complement:fields['complement']??"",neighborhood:fields['neighborhood']??"",city:fields['city']??"",state:fields['state']??"",includeKit:selectedItems.length===0&&inCart,kitId,kitQuantity:qty,extras:extras.map(item=>({id:item.id,quantity:shopQty[item.id]??1})),bumpSelected,coupon,shippingId:shipping,helmetItems:selectedItems.map(({produto_id,modelo,tamanho,quantidade})=>({produto_id,modelo,tamanho,quantidade})),tracking};
   const validation=validatePixSubmission(input);
   if(!validation.success){
    setErrors(validation.errors);
