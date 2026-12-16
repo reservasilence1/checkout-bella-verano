@@ -223,7 +223,9 @@
 .payment-method img { width: 56px; height: 28px; object-fit: contain; flex: none; }
 .payment-method h2 { margin: 0; font-size: 17px; line-height: 1.25; font-weight: 800; }
 .payment-method p { margin: 3px 0 0; font-size: 12px; color: var(--payment-muted); }
-.payment-brand { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 16px 0; font-size: 12px; }
+.payment-brand { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 16px 0; font-size: 12px; }
+.payment-brand > img { width: 112px; height: 32px; object-fit: contain; }
+.payment-brand-name { display: flex; align-items: center; gap: 8px; }
 .payment-brand strong { font-weight: 800; font-size: 14px; }
 .payment-brand span { color: var(--payment-muted); }
 .payment-brand svg { color: var(--payment-success); }
