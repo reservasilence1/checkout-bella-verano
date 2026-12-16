@@ -13,35 +13,108 @@ import fullShippingLogo from "@/assets/uploads/36434.jpeg";
 import jadlogShippingLogo from "@/assets/uploads/36435.jpeg";
 import sedexShippingLogo from "@/assets/uploads/36436.png";
 import { cn } from "@/lib/utils";
-import { trackingFromSearch, type TrackingParameters } from "@/lib/utmify";
+import { TRACKING_KEYS, trackingFromSearch, type TrackingParameters } from "@/lib/utmify";
 
 const TRACKING_STORAGE_KEY = "soarfly.utms";
-/** Captures campaign parameters early and keeps the exact snapshot for the Pix order. */
+const TRACKING_COOKIE_MAX_AGE = 60 * 60 * 24 * 30;
+
+function cleanTracking(value: unknown): Partial<TrackingParameters> {
+  if (!value || typeof value !== "object") return {};
+  const source = value as Record<string, unknown>;
+  const cleaned: Partial<TrackingParameters> = {};
+  for (const key of TRACKING_KEYS) {
+    const item = source[key];
+    if (typeof item === "string" && item.trim()) cleaned[key] = item.trim().slice(0, 500);
+  }
+  return cleaned;
+}
+
+/** Reads both the checkout snapshot and attribution cookies set by tracking scripts. */
+function trackingFromCookies(): Partial<TrackingParameters> {
+  if (typeof document === "undefined") return {};
+  const cookies = new Map<string, string>();
+  for (const part of document.cookie.split(";")) {
+    const separator = part.indexOf("=");
+    if (separator < 0) continue;
+    cookies.set(part.slice(0, separator).trim(), part.slice(separator + 1).trim());
+  }
+
+  const decode = (value: string) => {
+    try {
+      return decodeURIComponent(value);
+    } catch {
+      return value;
+    }
+  };
+
+  let saved: Partial<TrackingParameters> = {};
+  const snapshot = cookies.get(TRACKING_STORAGE_KEY);
+  if (snapshot) {
+    try {
+      saved = cleanTracking(JSON.parse(decode(snapshot)));
+    } catch {
+      // Ignore a malformed cookie and continue with individual attribution cookies.
+    }
+  }
+
+  const fromScripts: Partial<TrackingParameters> = {};
+  for (const key of TRACKING_KEYS) {
+    const value = cookies.get(key);
+    if (value) fromScripts[key] = decode(value).trim().slice(0, 500);
+  }
+  return { ...saved, ...fromScripts };
+}
+
+/** Captures URL, referrer, and tracking-cookie values and keeps them with the Pix order. */
 function captureTracking(): Partial<TrackingParameters> {
   if (typeof window === "undefined") return {};
 
-  const current = trackingFromSearch(window.location.search);
+  let saved: Partial<TrackingParameters> = {};
   try {
-    let saved: Partial<TrackingParameters> = {};
-    try {
-      saved = JSON.parse(sessionStorage.getItem(TRACKING_STORAGE_KEY) ?? "{}") as Partial<TrackingParameters>;
-    } catch {
-      // Ignore invalid stored data and keep the parameters from the current URL.
-    }
-    const merged = { ...saved, ...current };
-    if (Object.keys(merged).length === 0) return merged;
+    saved = cleanTracking(JSON.parse(sessionStorage.getItem(TRACKING_STORAGE_KEY) ?? "{}"));
+  } catch {
+    // Storage may be unavailable; URL and cookie capture can still proceed.
+  }
 
-    sessionStorage.setItem(TRACKING_STORAGE_KEY, JSON.stringify(merged));
+  let referrer: Partial<TrackingParameters> = {};
+  try {
+    if (document.referrer) referrer = trackingFromSearch(new URL(document.referrer).search);
+  } catch {
+    // Ignore an invalid referrer.
+  }
 
+  const merged = {
+    ...trackingFromCookies(),
+    ...saved,
+    ...referrer,
+    ...trackingFromSearch(window.location.search),
+  };
+  if (Object.keys(merged).length === 0) return merged;
+
+  const serialized = JSON.stringify(merged);
+  try {
+    sessionStorage.setItem(TRACKING_STORAGE_KEY, serialized);
+  } catch {
+    // The cookie and the current URL remain available if session storage is blocked.
+  }
+  try {
+    const secure = window.location.protocol === "https:" ? "; Secure" : "";
+    document.cookie = `${TRACKING_STORAGE_KEY}=${encodeURIComponent(serialized)}; Max-Age=${TRACKING_COOKIE_MAX_AGE}; Path=/; SameSite=Lax${secure}`;
+  } catch {
+    // Tracking persistence must never interrupt checkout.
+  }
+
+  try {
     const url = new URL(window.location.href);
-    for (const [key, value] of Object.entries(merged)) {
+    for (const key of TRACKING_KEYS) {
+      const value = merged[key];
       if (typeof value === "string" && value.trim()) url.searchParams.set(key, value);
     }
     window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`);
-    return merged;
   } catch {
-    return current;
+    // Keep the captured snapshot even if the address bar cannot be updated.
   }
+  return merged;
 }
 
 // Capture before the page and asynchronous tracking scripts can change the URL.
