@@ -70,20 +70,9 @@ async function recordUtmifyOrder(transactionId: string, order: Record<string, un
 }
 
 /** Reports a Pagap-confirmed payment to UTMify once per charge. */
-async function reportUtmifyPaid(transactionId: string, paidAt: string | null): Promise<void> {
-  try {
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: row } = await supabaseAdmin.from("utmify_orders").select("order_payload, paid_reported_at").eq("transaction_id", transactionId).maybeSingle();
-    if (!row || row.paid_reported_at) return;
-    const approved = paidAt && Number.isFinite(Date.parse(paidAt)) ? new Date(paidAt) : new Date();
-    const order = { ...(row.order_payload as Record<string, unknown>), status: "paid", approvedDate: utmifyDate(approved) };
-    const { sendUtmifyOrder } = await import("@/lib/utmify.server");
-    if (await sendUtmifyOrder(order)) {
-      await supabaseAdmin.from("utmify_orders").update({ paid_reported_at: new Date().toISOString(), updated_at: new Date().toISOString() }).eq("transaction_id", transactionId);
-    }
-  } catch (error) {
-    console.error("UTMify paid report failed:", error instanceof Error ? error.message : "unknown error");
-  }
+async function reportUtmifyPaid(transactionId: string, paidAt: string | null, amount: number): Promise<void> {
+  const { reportUtmifyPaidOrder } = await import("@/lib/utmify.server");
+  await reportUtmifyPaidOrder(transactionId, paidAt, amount);
 }
 
 export const createPixPayment = createServerFn({ method: "POST" })
@@ -154,7 +143,7 @@ export const getPixPaymentStatus = createServerFn({ method: "POST" })
       });
       const parsed = pagapStatusSchema.safeParse(raw);
       if (!parsed.success || parsed.data.transaction_id !== data.transactionId) return { ok: false, error: "Não foi possível confirmar o status desta cobrança." };
-      if (parsed.data.status === "paid") await reportUtmifyPaid(data.transactionId, parsed.data.paid_at ?? null);
+      if (parsed.data.status === "paid") await reportUtmifyPaid(data.transactionId, parsed.data.paid_at ?? null, parsed.data.amount);
       return { ok: true, status: parsed.data.status, amount: parsed.data.amount, paidAt: parsed.data.paid_at ?? null };
     } catch (error) {
       if (error instanceof PagapResponseError) return { ok: false, error: providerMessage(error) };
