@@ -16078,8 +16078,30 @@ body:has(#lightbox:not([hidden])) #buybar {
   display: none;
 }
 
-.source-order-product > b {
+.source-order-discount {
+  align-self: flex-start;
+  margin-top: 5px;
+  padding: 3px 6px;
+  border-radius: 4px;
+  background: var(--source-order-orange);
+  color: var(--source-color-11);
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.source-order-price {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
   margin: 6px 0 8px;
+}
+
+.source-order-price > del {
+  color: var(--source-color-177);
+  font-size: 11px;
+}
+
+.source-order-price > b {
   color: var(--source-order-orange);
   font-size: 14px;
   font-weight: 800;
