@@ -15952,6 +15952,14 @@ body:has(#lightbox:not([hidden])) #buybar {
   display: block;
 }
 
+.source-checkout-item-copy > .source-order-original-price {
+  color: var(--source-color-177);
+  margin-top: 3px;
+  font-size: 11px;
+  line-height: 1.2;
+  display: block;
+}
+
 .source-remove-item {
   background: transparent;
   border: 0;
@@ -16161,6 +16169,11 @@ body:has(#lightbox:not([hidden])) #buybar {
 
 .source-order-totals > div > span {
   color: var(--source-color-177);
+}
+
+.source-order-totals .source-order-discount-total > b {
+  color: var(--source-color-46);
+  font-weight: 700;
 }
 
 .source-order-totals .source-free-shipping {
