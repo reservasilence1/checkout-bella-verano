@@ -16001,7 +16001,9 @@ body:has(#lightbox:not([hidden])) #buybar {
 
 .source-order-recommendations {
   --source-order-orange: #ee4d2d;
-  margin: 0 0 16px;
+  margin: 14px 0 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--source-color-39);
   overflow: hidden;
 }
 
@@ -16015,8 +16017,10 @@ body:has(#lightbox:not([hidden])) #buybar {
 
 .source-order-recommendations-head h3 {
   margin: 0;
-  font-size: 16px;
-  font-weight: 800;
+  color: var(--source-color-84);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.35;
 }
 
 .source-order-recommendations-head > span {
