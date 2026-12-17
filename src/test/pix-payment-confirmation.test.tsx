@@ -1,6 +1,7 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { PixPayment } from "@/components/pix-payment";
+import { orderPageUrl } from "@/lib/order-redirect";
 import type { PixCharge } from "@/lib/pix-payment";
 
 const mocks = vi.hoisted(() => ({ getStatus: vi.fn() }));
@@ -26,5 +27,24 @@ describe("PIX payment confirmation", () => {
     expect(await screen.findByText("Pagamento confirmado")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "COPIAR CÓDIGO PIX" })).not.toBeInTheDocument();
     expect(mocks.getStatus).toHaveBeenCalledWith({ data: { transactionId: charge.transactionId } });
+  });
+
+  it("sends the customer to the order page only after the provider reports paid", async () => {
+    const onPaid = vi.fn();
+    mocks.getStatus.mockResolvedValue({ ok: true, status: "pending", amount: 67.9, paidAt: null });
+    const view = render(<PixPayment charge={charge} summary={<div>Resumo</div>} onBack={vi.fn()} onPaid={onPaid} />);
+    await screen.findByRole("button", { name: "COPIAR CÓDIGO PIX" });
+    await waitFor(() => expect(mocks.getStatus).toHaveBeenCalled());
+    expect(onPaid).not.toHaveBeenCalled();
+    view.unmount();
+
+    mocks.getStatus.mockResolvedValue({ ok: true, status: "paid", amount: 67.9, paidAt: "2026-12-08T14:30:00Z" });
+    render(<PixPayment charge={charge} summary={<div>Resumo</div>} onBack={vi.fn()} onPaid={onPaid} />);
+    await waitFor(() => expect(onPaid).toHaveBeenCalledTimes(1), { timeout: 4000 });
+  });
+
+  it("passes the delivery CEP to the order page through the URL", () => {
+    expect(orderPageUrl("69301-000")).toBe("/pedido?cep=69301000");
+    expect(orderPageUrl("6930")).toBe("/pedido");
   });
 });

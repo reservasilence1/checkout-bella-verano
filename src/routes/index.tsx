@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Trash2 } from "lucide-react";
 import { PixPayment } from "@/components/pix-payment";
 import { createPixPayment } from "@/lib/pix-payment.functions";
+import { orderPageUrl, PAID_CEP_STORAGE_KEY } from "@/lib/order-redirect";
 import { pixChargeSchema, validatePixSubmission, type PixCharge, type PixPaymentInput } from "@/lib/pix-payment";
 import storeAvatar from "@/assets/uploads/40235.png";
 
@@ -156,9 +157,11 @@ function useStore(){
  function onFieldBlur(e:ChangeEvent<HTMLInputElement>){if(e.target.id==="cep")requestCep(e.target.value);}
  function validateIdentity():boolean{const next:Record<string,string>={};if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fields['email']??""))next['email']="E-mail inválido.";if(digits(fields['phone']??"").length<10)next['phone']="Telefone incompleto.";if(!(fields['name']??"").trim())next['name']="Informe o nome.";if(!validCpf(fields['cpf']??""))next['cpf']="CPF inválido. Verifique os números digitados.";setErrors(next);return Object.keys(next).length===0;}
  const createCharge=useServerFn(createPixPayment);const paymentLock=useRef(false);
- const payment=useMutation({retry:false,mutationFn:(input:PixPaymentInput)=>createCharge({data:input}),onSuccess:(result)=>{if(result.ok){captureTracking();setCharge(result.charge);sessionStorage.setItem("soarfly.pix-charge",JSON.stringify(result.charge));setFormError("");setStep(3);}else setFormError(result.error);},onError:()=>setFormError("Não foi possível gerar o Pix. Revise os dados informados; se estiverem corretos, verifique sua conta Pagap antes de tentar novamente."),onSettled:()=>{paymentLock.current=false;}});
+ const payment=useMutation({retry:false,mutationFn:(input:PixPaymentInput)=>createCharge({data:input}),onSuccess:(result)=>{if(result.ok){captureTracking();setCharge(result.charge);sessionStorage.setItem("soarfly.pix-charge",JSON.stringify(result.charge));sessionStorage.setItem(PAID_CEP_STORAGE_KEY,digits(fieldsRef.current["cep"]??""));setFormError("");setStep(3);}else setFormError(result.error);},onError:()=>setFormError("Não foi possível gerar o Pix. Revise os dados informados; se estiverem corretos, verifique sua conta Pagap antes de tentar novamente."),onSettled:()=>{paymentLock.current=false;}});
  useEffect(()=>{captureTracking();},[]);
  useEffect(()=>{try{if(selectedItems.length){sessionStorage.removeItem("soarfly.pix-charge");return;}const saved=sessionStorage.getItem("soarfly.pix-charge");if(!saved)return;const parsed=pixChargeSchema.safeParse(JSON.parse(saved));if(parsed.success){setCharge(parsed.data);setStep(3);}else sessionStorage.removeItem("soarfly.pix-charge");}catch{sessionStorage.removeItem("soarfly.pix-charge");}},[selectedItems.length]);
+ // After Pagap confirms the payment, hand the delivery CEP to /pedido through the URL.
+ function goToOrderPage(){let paidCep=digits(fieldsRef.current["cep"]??"");try{if(paidCep.length!==8)paidCep=digits(sessionStorage.getItem(PAID_CEP_STORAGE_KEY)??"");sessionStorage.removeItem("soarfly.pix-charge");sessionStorage.removeItem(PAID_CEP_STORAGE_KEY);}catch{/* storage unavailable: keep the CEP read from the form */}window.location.assign(orderPageUrl(paidCep));}
  function backFromPayment(){sessionStorage.removeItem("soarfly.pix-charge");setCharge(null);setStep(2);}
  function onSubmit(e:FormEvent<HTMLFormElement>){
   e.preventDefault();
@@ -237,7 +240,7 @@ function useStore(){
   if(!selectedItems.length&&!inCart&&extras.every(item=>item.id===id))window.location.assign(STORE_HOME_URL);
  }
 
- return {changeItemQty,panel,setPanel,kitId,kit,pick,qty,inCart,coupon,shopQty,jacketSize,jacketSizeOpen,shopOpen,shopTab,category,search,setSearch,saved,following,live,step,setStep,shipping,fields,errors,formError,charge,payment,backFromPayment,photo,gallery,galleryRef,shellRef,chatInput,setChatInput,chatMenu,messages,extras,count,total,clock,cep,onFieldChange,onFieldBlur,onSubmit,onGalleryScroll,onClick,reviewFilter,reviewPage,helpful,selectedItems};
+ return {changeItemQty,panel,setPanel,kitId,kit,pick,qty,inCart,coupon,shopQty,jacketSize,jacketSizeOpen,shopOpen,shopTab,category,search,setSearch,saved,following,live,step,setStep,shipping,fields,errors,formError,charge,payment,backFromPayment,goToOrderPage,photo,gallery,galleryRef,shellRef,chatInput,setChatInput,chatMenu,messages,extras,count,total,clock,cep,onFieldChange,onFieldBlur,onSubmit,onGalleryScroll,onClick,reviewFilter,reviewPage,helpful,selectedItems};
 }
 type StoreState=ReturnType<typeof useStore>;
 const StoreContext=createContext<StoreState|null>(null);
@@ -2704,7 +2707,7 @@ function SourceMarkup(){const ctx=useStoreContext();return (<><div id="photo-she
 
 </div>
 
-{ctx.step===3&&ctx.charge&&<PixPayment charge={ctx.charge} summary={<CheckoutSummary receiptOnly />} onBack={ctx.backFromPayment} />}
+{ctx.step===3&&ctx.charge&&<PixPayment charge={ctx.charge} summary={<CheckoutSummary receiptOnly />} onBack={ctx.backFromPayment} onPaid={ctx.goToOrderPage} />}
 <div id="pix-view" className={"ttc-scroll"} hidden={true}>
 <section data-ck-cart="pay" className={"ttc-card"}><CheckoutSummary /></section>
 

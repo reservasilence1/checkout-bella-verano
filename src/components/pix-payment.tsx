@@ -12,9 +12,12 @@ import brandLogo from "@/assets/uploads/40891.webp";
 const pixLogo = "/__l5e/assets-v1/dfbfb703-26ca-4a40-bb6f-c15ffdcf64c5/images--checkout--pix-logo.webp";
 const remainingTime = (expiresAt: string): number => Math.max(0, Math.floor((Date.parse(expiresAt) - Date.now()) / 1000));
 
-export interface PixPaymentProps { charge: PixCharge; onBack: () => void; summary: ReactNode }
+/** Time the confirmation stays visible before the customer is sent to the order page. */
+const PAID_REDIRECT_DELAY_MS = 1500;
 
-export function PixPayment({ charge, onBack, summary }: PixPaymentProps) {
+export interface PixPaymentProps { charge: PixCharge; onBack: () => void; summary: ReactNode; onPaid?: () => void }
+
+export function PixPayment({ charge, onBack, summary, onPaid }: PixPaymentProps) {
   const [copyStatus, setCopyStatus] = useState("");
   const [status, setStatus] = useState<PixPaymentStatus>("pending");
   const [statusError, setStatusError] = useState("");
@@ -54,6 +57,13 @@ export function PixPayment({ charge, onBack, summary }: PixPaymentProps) {
     return () => window.clearInterval(timer);
   }, [checkPayment, expired, status]);
 
+  // Leave the checkout only after the provider itself reported the charge as paid.
+  useEffect(() => {
+    if (status !== "paid" || !onPaid) return;
+    const timer = window.setTimeout(onPaid, PAID_REDIRECT_DELAY_MS);
+    return () => window.clearTimeout(timer);
+  }, [onPaid, status]);
+
   async function copyCode() {
     try {
       await navigator.clipboard.writeText(charge.payload);
@@ -72,7 +82,7 @@ export function PixPayment({ charge, onBack, summary }: PixPaymentProps) {
         <header className="payment-method"><img src={pixLogo} alt="Pix" width="56" height="28" /><div><h2 id="pix-payment-title">Pagamento via Pix</h2><p>Aprovação após confirmação do banco · <b>{money(charge.amount)}</b></p></div></header>
         <div className="payment-brand"><img src={brandLogo} alt="Logo NR Capacetes" /><ShieldCheck size={18} role="img" aria-label="Loja verificada" /></div>
         {status === "paid" ? (
-          <div className="payment-success" role="status"><CheckCircle2 size={42} aria-hidden="true" /><h3>Pagamento confirmado</h3><p>Recebemos a confirmação do banco. Guarde o código da transação: <b>{charge.transactionId}</b></p></div>
+          <div className="payment-success" role="status"><CheckCircle2 size={42} aria-hidden="true" /><h3>Pagamento confirmado</h3><p>Recebemos a confirmação do banco. Guarde o código da transação: <b>{charge.transactionId}</b></p>{onPaid && <p>Abrindo os dados do seu pedido…</p>}</div>
         ) : expired || status === "expired" ? (
           <div className="payment-expired" role="alert"><Info size={32} aria-hidden="true" /><h3>Este código Pix expirou</h3><p>Volte para a entrega e gere uma nova cobrança. Nenhum pagamento foi confirmado.</p><Button type="button" variant="source" size="source" className="payment-copy" onClick={onBack}>Gerar novo Pix</Button></div>
         ) : status === "refunded" ? (
