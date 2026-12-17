@@ -12,8 +12,8 @@ import brandLogo from "@/assets/uploads/40891.webp";
 const pixLogo = "/__l5e/assets-v1/dfbfb703-26ca-4a40-bb6f-c15ffdcf64c5/images--checkout--pix-logo.webp";
 const remainingTime = (expiresAt: string): number => Math.max(0, Math.floor((Date.parse(expiresAt) - Date.now()) / 1000));
 
-/** Time the confirmation stays visible before the customer is sent to the order page. */
-const PAID_REDIRECT_DELAY_MS = 1500;
+/** Brief confirmation before the customer is sent to the order page. */
+const PAID_REDIRECT_DELAY_MS = 500;
 
 export interface PixPaymentProps { charge: PixCharge; onBack: () => void; summary: ReactNode; onPaid?: () => void }
 
@@ -58,7 +58,7 @@ export function PixPayment({ charge, onBack, summary, onPaid }: PixPaymentProps)
   useEffect(() => {
     if (status !== "pending" || expired) return;
     void checkPayment();
-    const timer = window.setInterval(() => void checkPayment(), 5000);
+    const timer = window.setInterval(() => void checkPayment(), 2000);
     return () => window.clearInterval(timer);
   }, [checkPayment, expired, status]);
 
