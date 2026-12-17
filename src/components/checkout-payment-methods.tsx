@@ -1,4 +1,5 @@
 import { CreditCard, ShieldCheck } from "lucide-react";
+import pixIcon from "@/assets/uploads/41463.jpg";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 
@@ -10,13 +11,8 @@ export function CheckoutPaymentMethods() {
     <section className="checkout-payment-methods" aria-labelledby="checkout-payment-methods-title">
       <h3 id="checkout-payment-methods-title">Forma de pagamento</h3>
       <Button type="button" variant="source" size="source" className="checkout-method-row" aria-label="Pix — Aprovação imediata" aria-pressed={true}>
-        <span className="checkout-method-icon">
-          <svg className="checkout-pix-mark" viewBox="0 0 32 32" aria-hidden="true">
-            <rect x="11" y="2" width="10" height="10" rx="3" transform="rotate(45 16 7)" />
-            <rect x="20" y="11" width="10" height="10" rx="3" transform="rotate(45 25 16)" />
-            <rect x="11" y="20" width="10" height="10" rx="3" transform="rotate(45 16 25)" />
-            <rect x="2" y="11" width="10" height="10" rx="3" transform="rotate(45 7 16)" />
-          </svg>
+        <span className="checkout-method-icon checkout-pix-icon">
+          <img src={pixIcon} alt="" aria-hidden="true" />
         </span>
         <span className="checkout-method-copy"><strong>Pix</strong><span className="checkout-method-badge">Aprovação imediata</span></span>
         <span className="checkout-method-radio is-selected" aria-hidden="true" />
