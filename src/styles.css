@@ -672,7 +672,8 @@ html body #checkout .source-shipping-option > strong.source-free-text { color: v
 
 .pedido-freight-headline { font-size: 18px !important; }
 #checkout .checkout-payment-methods { margin-bottom: 18px; }
-#checkout .checkout-payment-methods h3 { margin: 0 0 12px; color: var(--source-color-126); font-family: inherit; font-size: 16px; font-weight: 700; }
+#checkout .checkout-payment-methods h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; color: var(--source-color-126); font-family: inherit; font-size: 16px; font-weight: 700; }
+#checkout .checkout-payment-methods h3 svg { flex: none; color: var(--source-color-356); }
 #checkout .checkout-method-row { display: grid; grid-template-columns: 46px minmax(0, 1fr) 22px; align-items: center; gap: 12px; width: 100%; padding: 14px 0; border: 0; border-radius: 0; background: transparent; color: var(--source-color-126); font-family: inherit; text-align: left; white-space: normal; cursor: pointer; }
 #checkout .checkout-method-row + button { border-top: 1px solid var(--border); }
 #checkout .checkout-method-icon { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 14px; background: var(--muted); color: var(--muted-foreground); }

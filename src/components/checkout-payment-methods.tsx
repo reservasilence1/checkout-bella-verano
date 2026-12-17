@@ -9,7 +9,7 @@ const PIX_LOGO_URL = "/__l5e/assets-v1/dfbfb703-26ca-4a40-bb6f-c15ffdcf64c5/imag
 export function CheckoutPaymentMethods() {
   return (
     <section className="checkout-payment-methods" aria-labelledby="checkout-payment-methods-title">
-      <h3 id="checkout-payment-methods-title">Forma de pagamento</h3>
+      <h3 id="checkout-payment-methods-title"><ShieldCheck size={17} aria-hidden="true" />Forma de pagamento</h3>
       <Button type="button" variant="source" size="source" className="checkout-method-row" aria-label="Pix — Aprovação imediata" aria-pressed={true}>
         <span className="checkout-method-icon checkout-pix-icon">
           <img src={pixIcon} alt="" aria-hidden="true" />
