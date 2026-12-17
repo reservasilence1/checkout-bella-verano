@@ -672,14 +672,14 @@ html body #checkout .source-shipping-option > strong.source-free-text { color: v
 
 .pedido-freight-headline { font-size: 18px !important; }
 #checkout .checkout-payment-methods { margin-bottom: 18px; }
-#checkout .checkout-payment-methods h3 { margin: 0 0 12px; color: var(--source-color-126); font-size: 17px; font-weight: 750; }
-#checkout .checkout-method-row { display: grid; grid-template-columns: 46px minmax(0, 1fr) 22px; align-items: center; gap: 12px; width: 100%; padding: 14px 0; border: 0; border-radius: 0; background: transparent; text-align: left; white-space: normal; cursor: pointer; }
+#checkout .checkout-payment-methods h3 { margin: 0 0 12px; color: var(--source-color-126); font-family: inherit; font-size: 16px; font-weight: 700; }
+#checkout .checkout-method-row { display: grid; grid-template-columns: 46px minmax(0, 1fr) 22px; align-items: center; gap: 12px; width: 100%; padding: 14px 0; border: 0; border-radius: 0; background: transparent; color: var(--source-color-126); font-family: inherit; text-align: left; white-space: normal; cursor: pointer; }
 #checkout .checkout-method-row + button { border-top: 1px solid var(--border); }
 #checkout .checkout-method-icon { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 14px; background: var(--muted); color: var(--muted-foreground); }
 #checkout .checkout-method-icon img { object-fit: contain; }
 #checkout .checkout-method-copy { display: grid; justify-items: start; gap: 7px; min-width: 0; }
 #checkout .checkout-method-copy strong { color: var(--source-color-126); font-size: 16px; font-weight: 650; line-height: 1.25; }
-#checkout .checkout-method-badge { display: inline-block; padding: 4px 7px; border-radius: 2px; background: var(--source-color-356); color: var(--source-color-11); font-size: 11px; font-weight: 650; line-height: 1.4; }
+#checkout .checkout-method-badge { display: inline-block; padding: 4px 7px; border-radius: 3px; background: var(--source-color-380); color: var(--source-color-356); font-family: inherit; font-size: 11px; font-weight: 650; line-height: 1.4; }
 #checkout .checkout-method-radio { display: grid; place-items: center; width: 22px; height: 22px; border: 2px solid var(--border); border-radius: 50%; }
 #checkout .checkout-method-radio.is-selected { border-color: var(--source-color-356); }
 #checkout .checkout-method-radio.is-selected::after { content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--source-color-356); }
