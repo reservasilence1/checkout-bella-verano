@@ -471,7 +471,18 @@ html body #checkout .source-shipping-option > strong.source-free-text { color: v
 
 .pedido-steps li.is-error .pedido-step-icon {
   border-color: var(--destructive);
+  background: color-mix(in oklab, var(--destructive) 10%, var(--source-color-11));
   color: var(--destructive);
+  animation: pedido-error-shake .5s ease-in-out;
+}
+
+.pedido-steps li.is-error .pedido-step-icon svg {
+  animation: pedido-error-pop .35s ease-out;
+}
+
+.pedido-steps li.is-error .pedido-step-status {
+  color: var(--destructive);
+  font-weight: 700;
 }
 
 .pedido-step-status {
@@ -632,8 +643,21 @@ html body #checkout .source-shipping-option > strong.source-free-text { color: v
   to { transform: rotate(360deg); }
 }
 
+@keyframes pedido-error-shake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-4px); }
+  40%, 80% { transform: translateX(4px); }
+}
+
+@keyframes pedido-error-pop {
+  from { transform: scale(0); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .pedido-progress > span,
+  .pedido-steps li.is-error .pedido-step-icon,
+  .pedido-steps li.is-error .pedido-step-icon svg,
   .pedido-steps li.is-current .pedido-step-icon svg {
     transition: none;
     animation: none;

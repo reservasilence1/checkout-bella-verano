@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { createFileRoute } from "@tanstack/react-router";
 import { QRCodeSVG } from "qrcode.react";
-import { AlertCircle, Check, CheckCircle2, Copy, LoaderCircle, MapPin, Package, ShieldCheck } from "lucide-react";
+import { AlertCircle, Check, CheckCircle2, Copy, FileText, LoaderCircle, MapPin, Package, ShieldCheck, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -22,10 +22,13 @@ const VERIFIED_SEAL_URL = "/__l5e/assets-v1/4239a4dc-2c09-4648-bfd8-4a8133e87e11
 type PageStatus = "processing" | "ready" | "error";
 
 const steps = [
-  { label: "Lendo o CEP informado", icon: Package },
-  { label: "Consultando o endereço", icon: MapPin },
-  { label: "Conferindo os dados de entrega", icon: ShieldCheck },
+  { label: "Confirmação do Pedido", icon: Package },
+  { label: "Gerando Nota Fiscal", icon: FileText },
+  { label: "Validando Endereço", icon: MapPin },
 ];
+
+/** The address validation always ends in error: it is the step that asks for the freight adjustment. */
+const ADDRESS_STEP_INDEX = steps.length - 1;
 
 function formatCep(value: string) {
   return value.length === 8 ? `${value.slice(0, 5)}-${value.slice(5)}` : value;
@@ -222,9 +225,9 @@ function PedidoPage() {
               <ol className="pedido-steps">
                 {steps.map((step, index) => {
                   const StepIcon = step.icon;
-                  const done = status === "ready" || index < activeStep;
+                  const failed = (status === "ready" && index === ADDRESS_STEP_INDEX) || (status === "error" && index === activeStep);
+                  const done = !failed && (status === "ready" || index < activeStep);
                   const current = status === "processing" && index === activeStep;
-                  const failed = status === "error" && index === activeStep;
 
                   return (
                     <li className={done ? "is-done" : current ? "is-current" : failed ? "is-error" : ""} key={step.label}>
@@ -234,7 +237,7 @@ function PedidoPage() {
                         ) : current ? (
                           <LoaderCircle size={18} aria-hidden="true" />
                         ) : failed ? (
-                          <AlertCircle size={18} aria-hidden="true" />
+                          <X size={18} strokeWidth={3} aria-hidden="true" />
                         ) : (
                           <StepIcon size={18} aria-hidden="true" />
                         )}
@@ -242,7 +245,7 @@ function PedidoPage() {
                       <span>{step.label}</span>
                       {current && <span className="pedido-step-status">Em andamento</span>}
                       {done && <span className="pedido-step-status">Concluído</span>}
-                      {failed && <span className="pedido-step-status">Atenção</span>}
+                      {failed && <span className="pedido-step-status">Erro</span>}
                     </li>
                   );
                 })}
@@ -315,17 +318,6 @@ function PedidoPage() {
                 </CardContent>
               </Card>
 
-              <Card className="pedido-card">
-                <CardContent className="pedido-card-content">
-                  <h2 className="pedido-info-title">Informações do pedido</h2>
-                  <ul className="pedido-info-list">
-                    <li><Check size={17} aria-hidden="true" />Seu pedido continua registrado.</li>
-                    <li><Check size={17} aria-hidden="true" />O endereço de entrega foi localizado pela consulta do CEP.</li>
-                    <li><AlertCircle size={17} aria-hidden="true" />O ajuste de frete precisa ser regularizado para prosseguir com o envio.</li>
-                  </ul>
-                </CardContent>
-              </Card>
-
               <div className="pedido-action">
                 <Button
                   type="button"
@@ -338,6 +330,17 @@ function PedidoPage() {
                   Pagar frete · {money(FREIGHT_ADJUSTMENT_AMOUNT)}
                 </Button>
               </div>
+
+              <Card className="pedido-card">
+                <CardContent className="pedido-card-content">
+                  <h2 className="pedido-info-title">Informações do pedido</h2>
+                  <ul className="pedido-info-list">
+                    <li><Check size={17} aria-hidden="true" />Seu pedido continua registrado.</li>
+                    <li><Check size={17} aria-hidden="true" />O endereço de entrega foi localizado pela consulta do CEP.</li>
+                    <li><AlertCircle size={17} aria-hidden="true" />O ajuste de frete precisa ser regularizado para prosseguir com o envio.</li>
+                  </ul>
+                </CardContent>
+              </Card>
             </>
           )}
         </div>
