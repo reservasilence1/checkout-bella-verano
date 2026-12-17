@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { createFileRoute } from "@tanstack/react-router";
 import { QRCodeSVG } from "qrcode.react";
-import { AlertCircle, Check, CheckCircle2, ChevronLeft, Copy, LoaderCircle, MapPin, Package, ShieldCheck } from "lucide-react";
+import { AlertCircle, Check, CheckCircle2, Copy, LoaderCircle, MapPin, Package, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -17,8 +17,6 @@ export const Route = createFileRoute("/pedido")({
   component: PedidoPage,
 });
 
-/** Store home, the same destination as the main checkout's first back button. */
-const STORE_HOME_URL = "https://lojanr.shop";
 const VERIFIED_SEAL_URL = "/__l5e/assets-v1/4239a4dc-2c09-4648-bfd8-4a8133e87e11/images--checkout--selo-verificado.png";
 
 type PageStatus = "processing" | "ready" | "error";
@@ -176,12 +174,9 @@ function PedidoPage() {
   return (
     <main className="pedido-page">
       <div className="pedido-shell">
-        {/* Same header as the main checkout: back arrow, store, verified seal and security note. */}
+        {/* Same header as the main checkout, without the back arrow. */}
         <header className="pedido-header">
           <div className="pedido-store">
-            <a className="pedido-back" href={STORE_HOME_URL} aria-label="Voltar">
-              <ChevronLeft size={20} strokeWidth={2} aria-hidden="true" />
-            </a>
             <img className="pedido-store-avatar" src={storeAvatar} alt="Logo NR Capacetes" />
             <span className="pedido-store-name">
               <b>NR Capacetes</b>
