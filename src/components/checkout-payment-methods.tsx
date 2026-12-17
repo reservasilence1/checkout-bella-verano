@@ -1,4 +1,4 @@
-import { CreditCard, ShieldCheck } from "lucide-react";
+import { CreditCard, ShieldCheck, ShoppingBag } from "lucide-react";
 import pixIcon from "@/assets/uploads/41463.jpg";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
