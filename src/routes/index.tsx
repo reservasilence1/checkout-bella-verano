@@ -161,7 +161,7 @@ function useStore(){
  useEffect(()=>{captureTracking();},[]);
  useEffect(()=>{try{if(selectedItems.length){sessionStorage.removeItem("soarfly.pix-charge");return;}const saved=sessionStorage.getItem("soarfly.pix-charge");if(!saved)return;const parsed=pixChargeSchema.safeParse(JSON.parse(saved));if(parsed.success){setCharge(parsed.data);setStep(3);}else sessionStorage.removeItem("soarfly.pix-charge");}catch{sessionStorage.removeItem("soarfly.pix-charge");}},[selectedItems.length]);
  // After Pagap confirms the payment, hand the delivery CEP to /pedido through the URL.
- function goToOrderPage(){let paidCep=digits(fieldsRef.current["cep"]??"");try{if(paidCep.length!==8)paidCep=digits(sessionStorage.getItem(PAID_CEP_STORAGE_KEY)??"");sessionStorage.removeItem("soarfly.pix-charge");sessionStorage.removeItem(PAID_CEP_STORAGE_KEY);}catch{/* storage unavailable: keep the CEP read from the form */}window.location.assign(orderPageUrl(paidCep));}
+ function goToOrderPage(){let paidCep=digits(fieldsRef.current["cep"]??"");try{if(paidCep.length!==8)paidCep=digits(sessionStorage.getItem(PAID_CEP_STORAGE_KEY)??"");sessionStorage.removeItem("soarfly.pix-charge");sessionStorage.removeItem(PAID_CEP_STORAGE_KEY);}catch{/* storage unavailable: keep the CEP read from the form */}window.location.assign(orderPageUrl(paidCep,captureTracking()));}
  function backFromPayment(){sessionStorage.removeItem("soarfly.pix-charge");setCharge(null);setStep(2);}
  function onSubmit(e:FormEvent<HTMLFormElement>){
   e.preventDefault();

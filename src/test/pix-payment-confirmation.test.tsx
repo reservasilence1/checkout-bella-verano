@@ -47,4 +47,10 @@ describe("PIX payment confirmation", () => {
     expect(orderPageUrl("69301-000")).toBe("/pedido?cep=69301000");
     expect(orderPageUrl("6930")).toBe("/pedido");
   });
+
+  it("repeats every captured campaign parameter in the order page URL", () => {
+    const url = orderPageUrl("69301000", { utm_source: "facebook", utm_campaign: "black friday", utm_medium: null, src: " ", fbclid: "abc123" });
+    const params = new URL(url, "https://checkout.lojanr.shop").searchParams;
+    expect(Object.fromEntries(params)).toEqual({ cep: "69301000", src: undefined, utm_source: "facebook", utm_campaign: "black friday", fbclid: "abc123" });
+  });
 });
