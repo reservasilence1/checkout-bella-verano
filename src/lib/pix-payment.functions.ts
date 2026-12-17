@@ -1,6 +1,9 @@
 import { createServerFn } from "@tanstack/react-start";
 import { setResponseHeader } from "@tanstack/react-start/server";
+import { z } from "zod";
+import { validCpf } from "@/lib/storefront-data";
 import {
+  FREIGHT_ADJUSTMENT_AMOUNT,
   calculatePixOrder,
   isPayablePixPayload,
   pagapChargeSchema,
@@ -75,6 +78,79 @@ async function reportUtmifyPaid(transactionId: string, paidAt: string | null, am
   await reportUtmifyPaidOrder(transactionId, paidAt, amount);
 }
 
+const freightPixPaymentInputSchema = z.object({
+  customerName: z.string().trim().min(3).max(100),
+  customerDocument: z.string().refine(validCpf, "CPF inválido"),
+  customerEmail: z.string().trim().email().max(254),
+  customerPhone: z.string().refine((value) => {
+    const phone = value.replace(/\\D/g, "");
+    return /^\\d{10,11}$/.test(phone) || /^55\\d{10,11}$/.test(phone);
+  }, "Telefone inválido"),
+  postalCode: z.string().refine((value) => /^\\d{8}$/.test(value.replace(/\\D/g, "")), "CEP inválido"),
+  address: z.string().trim().min(1).max(200),
+  addressNumber: z.string().trim().min(1).max(20),
+  complement: z.string().trim().max(100),
+  neighborhood: z.string().trim().min(1).max(100),
+  city: z.string().trim().min(1).max(100),
+  state: z.string().trim().regex(/^[A-Za-z]{2}$/).transform((value) => value.toUpperCase()),
+});
+
+export const createFreightPixPayment = createServerFn({ method: "POST" })
+  .inputValidator((input: unknown) => freightPixPaymentInputSchema.parse(input))
+  .handler(async ({ data }): Promise<PixChargeResult> => {
+    setResponseHeader("Cache-Control", "no-store");
+    const gatewayKey = process.env["LOVABLE_API_KEY"];
+    const connectionKey = process.env["UDC_PAGAP_API_KEY"];
+    if (!gatewayKey || !connectionKey) return { ok: false, error: "O serviço de pagamento não está configurado." };
+
+    const phoneDigits = data.customerPhone.replace(/\\D/g, "");
+    const body = {
+      amount: FREIGHT_ADJUSTMENT_AMOUNT,
+      customer_name: data.customerName,
+      customer_document: data.customerDocument.replace(/\\D/g, ""),
+      customer_email: data.customerEmail,
+      customer_phone: phoneDigits.startsWith("55") && phoneDigits.length > 11 ? `+${phoneDigits}` : phoneDigits,
+      customer_postal_code: data.postalCode.replace(/\\D/g, ""),
+      customer_address: data.address,
+      customer_address_number: data.addressNumber,
+      customer_complement: data.complement,
+      customer_neighborhood: data.neighborhood,
+      customer_city: data.city,
+      customer_state: data.state,
+      items: [{ name: "Ajuste de frete do pedido NR Capacetes", quantity: 1, price: FREIGHT_ADJUSTMENT_AMOUNT }],
+      site_url: STORE_URL,
+    };
+
+    try {
+      const raw = await callPagap("/create-pix-payment", gatewayKey, connectionKey, {
+        method: "POST",
+        body: JSON.stringify(body),
+        signal: AbortSignal.timeout(65_000),
+      });
+      const parsed = pagapChargeSchema.safeParse(raw);
+      if (!parsed.success) return { ok: false, error: "A resposta do pagamento está incompleta. Verifique sua conta Pagap antes de tentar novamente." };
+      const payload = parsed.data.pix_copy_paste ?? parsed.data.pix_qrcode ?? "";
+      if (!isPayablePixPayload(payload)) return { ok: false, error: "A Pagap não retornou um código Pix válido." };
+      if (Math.abs(parsed.data.amount - FREIGHT_ADJUSTMENT_AMOUNT) > 0.001) {
+        console.error(`Pagap freight amount mismatch for ${parsed.data.transaction_id}.`);
+        return { ok: false, error: "O valor retornado pelo pagamento não confere com o ajuste informado." };
+      }
+      return {
+        ok: true,
+        charge: {
+          transactionId: parsed.data.transaction_id,
+          payload,
+          expiresAt: parsed.data.expires_at,
+          amount: parsed.data.amount,
+        },
+      };
+    } catch (error) {
+      if (error instanceof PagapResponseError) return { ok: false, error: providerMessage(error) };
+      console.error("Pagap freight charge creation did not complete:", error instanceof Error ? error.message : "unknown error");
+      return { ok: false, error: "A Pagap não respondeu. Verifique sua conta antes de tentar gerar outra cobrança." };
+    }
+  });
+
 export const createPixPayment = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => pixPaymentInputSchema.parse(input))
   .handler(async ({ data }): Promise<PixChargeResult> => {
@@ -126,6 +202,29 @@ export const createPixPayment = createServerFn({ method: "POST" })
       if (error instanceof PagapResponseError) return { ok: false, error: providerMessage(error) };
       console.error("Pagap charge creation did not complete:", error instanceof Error ? error.message : "unknown error");
       return { ok: false, error: "A Pagap não respondeu. Como cada tentativa pode criar uma cobrança, verifique sua conta Pagap antes de tentar novamente." };
+    }
+  });
+
+export const getFreightPixPaymentStatus = createServerFn({ method: "POST" })
+  .inputValidator((input: unknown) => transactionIdSchema.parse(input))
+  .handler(async ({ data }): Promise<PixStatusResult> => {
+    setResponseHeader("Cache-Control", "no-store");
+    const gatewayKey = process.env["LOVABLE_API_KEY"];
+    const connectionKey = process.env["UDC_PAGAP_API_KEY"];
+    if (!gatewayKey || !connectionKey) return { ok: false, error: "O serviço de pagamento não está configurado." };
+    try {
+      const raw = await callPagap(`/get-transaction-status?transaction_id=${encodeURIComponent(data.transactionId)}`, gatewayKey, connectionKey, {
+        method: "GET",
+        signal: AbortSignal.timeout(15_000),
+      });
+      const parsed = pagapStatusSchema.safeParse(raw);
+      if (!parsed.success || parsed.data.transaction_id !== data.transactionId) {
+        return { ok: false, error: "Não foi possível confirmar o status desta cobrança." };
+      }
+      return { ok: true, status: parsed.data.status, amount: parsed.data.amount, paidAt: parsed.data.paid_at ?? null };
+    } catch (error) {
+      if (error instanceof PagapResponseError) return { ok: false, error: providerMessage(error) };
+      return { ok: false, error: "Falha temporária ao consultar o pagamento." };
     }
   });
 

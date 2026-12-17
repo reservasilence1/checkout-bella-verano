@@ -1,10 +1,17 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
+import { useServerFn } from "@tanstack/react-start";
 import { createFileRoute } from "@tanstack/react-router";
-import { AlertCircle, Check, LoaderCircle, LockKeyhole, MapPin, Package, ShieldCheck } from "lucide-react";
+import { QRCodeSVG } from "qrcode.react";
+import { AlertCircle, Check, CheckCircle2, Copy, LoaderCircle, LockKeyhole, MapPin, Package, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { FREIGHT_ADJUSTMENT_AMOUNT, type PixCharge, type PixPaymentStatus } from "@/lib/pix-payment";
+import { createFreightPixPayment, getFreightPixPaymentStatus } from "@/lib/pix-payment.functions";
 import storeAvatar from "@/assets/uploads/40235.png";
 import { lookupCep, type CepAddress } from "@/lib/cep";
+import { money } from "@/lib/storefront-data";
 
 export const Route = createFileRoute("/pedido")({
   component: PedidoPage,
@@ -28,7 +35,22 @@ function PedidoPage() {
   const [status, setStatus] = useState<PageStatus>("processing");
   const [activeStep, setActiveStep] = useState(0);
   const [error, setError] = useState("");
-  const [confirmed, setConfirmed] = useState(false);
+  const [freightDialogOpen, setFreightDialogOpen] = useState(false);
+  const [freightCharge, setFreightCharge] = useState<PixCharge | null>(null);
+  const [paymentStatus, setPaymentStatus] = useState<PixPaymentStatus>("pending");
+  const [paymentError, setPaymentError] = useState("");
+  const [copyStatus, setCopyStatus] = useState("");
+  const [paymentLoading, setPaymentLoading] = useState(false);
+  const [payer, setPayer] = useState({
+    customerName: "",
+    customerDocument: "",
+    customerEmail: "",
+    customerPhone: "",
+    addressNumber: "",
+    complement: "",
+  });
+  const createFreightCharge = useServerFn(createFreightPixPayment);
+  const fetchFreightStatus = useServerFn(getFreightPixPaymentStatus);
 
   useEffect(() => {
     let mounted = true;
@@ -74,6 +96,76 @@ function PedidoPage() {
       window.clearTimeout(timer);
     };
   }, []);
+
+  useEffect(() => {
+    if (!freightCharge || !freightDialogOpen || paymentStatus !== "pending") return;
+    let active = true;
+    const transactionId = freightCharge.transactionId;
+    const checkStatus = async () => {
+      try {
+        const result = await fetchFreightStatus({ data: { transactionId } });
+        if (active && result.ok) setPaymentStatus(result.status);
+      } catch {
+        // A falha temporária não confirma nem altera o pagamento.
+      }
+    };
+    void checkStatus();
+    const interval = window.setInterval(() => void checkStatus(), 5000);
+    return () => {
+      active = false;
+      window.clearInterval(interval);
+    };
+  }, [fetchFreightStatus, freightCharge, freightDialogOpen, paymentStatus]);
+
+  async function submitFreightPayment(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!address) return;
+    if (!address.street || !address.neighborhood || !address.city || !address.state) {
+      setPaymentError("A consulta do CEP não retornou todos os dados necessários para gerar a cobrança. Confira o endereço antes de prosseguir.");
+      return;
+    }
+
+    setPaymentLoading(true);
+    setPaymentError("");
+    try {
+      const result = await createFreightCharge({
+        data: {
+          customerName: payer.customerName,
+          customerDocument: payer.customerDocument,
+          customerEmail: payer.customerEmail,
+          customerPhone: payer.customerPhone,
+          postalCode: cep,
+          address: address.street,
+          addressNumber: payer.addressNumber,
+          complement: payer.complement,
+          neighborhood: address.neighborhood,
+          city: address.city,
+          state: address.state,
+        },
+      });
+      if (result.ok) {
+        setFreightCharge(result.charge);
+        setPaymentStatus("pending");
+        setCopyStatus("");
+      } else {
+        setPaymentError(result.error);
+      }
+    } catch {
+      setPaymentError("Não foi possível gerar o Pix agora. Verifique os dados e tente novamente.");
+    } finally {
+      setPaymentLoading(false);
+    }
+  }
+
+  async function copyFreightPix() {
+    if (!freightCharge) return;
+    try {
+      await navigator.clipboard.writeText(freightCharge.payload);
+      setCopyStatus("Código Pix copiado.");
+    } catch {
+      setCopyStatus("Não foi possível copiar. Selecione o código Pix acima.");
+    }
+  }
 
   const progress = status === "ready" ? 100 : status === "error" ? 12 : 22 + activeStep * 27;
 
@@ -201,14 +293,17 @@ function PedidoPage() {
               <Card className="pedido-card pedido-freight-card">
                 <CardContent className="pedido-card-content">
                   <span className="pedido-freight-label">Ajuste de frete</span>
-                  <h2>Não foi possível calcular uma diferença</h2>
+                  <h2 className="pedido-freight-headline">Identificamos uma diferença no valor do frete!</h2>
                   <p>
-                    O endereço foi localizado, mas esta página ainda não está conectada ao cálculo de frete do pedido.
-                    Por isso, não podemos confirmar um valor adicional nem gerar uma cobrança.
+                    Durante a conferência das informações de entrega, identificamos um ajuste de frete para sua região. Confira os detalhes antes de prosseguir.
                   </p>
+                  <div className="pedido-freight-amount">
+                    <span>Valor adicional do frete</span>
+                    <strong>{money(FREIGHT_ADJUSTMENT_AMOUNT)}</strong>
+                  </div>
                   <div className="pedido-notice">
                     <ShieldCheck size={18} aria-hidden="true" />
-                    <span>Nenhum valor adicional foi cobrado nesta conferência.</span>
+                    <span>A cobrança só será criada pela Pagap após você solicitar o Pix.</span>
                   </div>
                 </CardContent>
               </Card>
@@ -217,33 +312,133 @@ function PedidoPage() {
                 <CardContent className="pedido-card-content">
                   <h2 className="pedido-info-title">Informações do pedido</h2>
                   <ul className="pedido-info-list">
-                    <li><Check size={17} aria-hidden="true" />O endereço foi localizado pela consulta do CEP.</li>
-                    <li><Check size={17} aria-hidden="true" />Confira os dados antes de prosseguir com a entrega.</li>
-                    <li><AlertCircle size={17} aria-hidden="true" />O cálculo do frete ainda precisa ser conectado ao pedido.</li>
+                    <li><Check size={17} aria-hidden="true" />Seu pedido continua registrado.</li>
+                    <li><Check size={17} aria-hidden="true" />O endereço de entrega foi localizado pela consulta do CEP.</li>
+                    <li><AlertCircle size={17} aria-hidden="true" />O ajuste de frete precisa ser regularizado para prosseguir com o envio.</li>
                   </ul>
                 </CardContent>
               </Card>
 
               <div className="pedido-action">
-                {confirmed ? (
-                  <p className="pedido-confirmed" role="status">
-                    <Check size={18} aria-hidden="true" />
-                    Endereço confirmado nesta tela.
-                  </p>
-                ) : (
-                  <Button
-                    type="button"
-                    className="pedido-confirm-button"
-                    onClick={() => setConfirmed(true)}
-                  >
-                    Confirmar endereço
-                  </Button>
-                )}
+                <Button
+                  type="button"
+                  className="pedido-confirm-button"
+                  onClick={() => {
+                    setPaymentError("");
+                    setFreightDialogOpen(true);
+                  }}
+                >
+                  Pagar frete · {money(FREIGHT_ADJUSTMENT_AMOUNT)}
+                </Button>
               </div>
             </>
           )}
         </div>
       </div>
+
+      <Dialog
+        open={freightDialogOpen}
+        onOpenChange={(open) => {
+          setFreightDialogOpen(open);
+          if (!open) {
+            setFreightCharge(null);
+            setPaymentError("");
+            setCopyStatus("");
+          }
+        }}
+      >
+        <DialogContent className="pedido-payment-dialog">
+          <DialogHeader>
+            <DialogTitle>{freightCharge ? "Pagamento do frete" : "Pagar frete adicional"}</DialogTitle>
+            <DialogDescription>
+              Ajuste de frete de {money(FREIGHT_ADJUSTMENT_AMOUNT)}. Confira os dados para gerar uma cobrança Pix pela Pagap.
+            </DialogDescription>
+          </DialogHeader>
+
+          {freightCharge ? (
+            <div className="pedido-pix-result">
+              <div className="pedido-pix-total">
+                <span>Valor do frete</span>
+                <strong>{money(freightCharge.amount)}</strong>
+              </div>
+
+              {paymentStatus === "paid" ? (
+                <div className="pedido-pix-confirmed" role="status">
+                  <CheckCircle2 size={34} aria-hidden="true" />
+                  <strong>Pagamento confirmado</strong>
+                  <span>A Pagap confirmou o pagamento desta cobrança.</span>
+                </div>
+              ) : paymentStatus === "expired" || paymentStatus === "refunded" ? (
+                <div className="pedido-pix-message" role="status">
+                  <AlertCircle size={22} aria-hidden="true" />
+                  <span>
+                    {paymentStatus === "expired"
+                      ? "Este Pix expirou. Feche esta janela e gere uma nova cobrança."
+                      : "Esta cobrança foi devolvida. Em caso de dúvida, fale com a loja."}
+                  </span>
+                </div>
+              ) : (
+                <>
+                  <div className="pedido-pix-qr">
+                    <QRCodeSVG value={freightCharge.payload} size={216} level="M" title="QR Code Pix para pagar o frete" />
+                  </div>
+                  <p className="pedido-pix-instructions">Escaneie o QR Code no aplicativo do seu banco ou copie o código Pix abaixo.</p>
+                  <div className="pedido-pix-code" aria-label="Código Pix copia e cola">{freightCharge.payload}</div>
+                  <Button type="button" className="pedido-pix-copy" onClick={() => void copyFreightPix()}>
+                    <Copy size={17} aria-hidden="true" />
+                    Copiar código Pix
+                  </Button>
+                  <p className="pedido-pix-copy-status" role="status" aria-live="polite">
+                    {copyStatus || "Aguardando confirmação da Pagap…"}
+                  </p>
+                </>
+              )}
+            </div>
+          ) : (
+            <form className="pedido-payment-form" onSubmit={(event) => void submitFreightPayment(event)}>
+              {address && (
+                <div className="pedido-payment-address">
+                  <MapPin size={18} aria-hidden="true" />
+                  <span>
+                    {formatCep(cep)} · {address.street}, {address.neighborhood}, {address.city} - {address.state}
+                  </span>
+                </div>
+              )}
+
+              <label className="pedido-payment-field" htmlFor="freight-customer-name">
+                Nome completo
+                <Input id="freight-customer-name" autoComplete="name" required minLength={3} maxLength={100} value={payer.customerName} onChange={(event) => setPayer((current) => ({ ...current, customerName: event.target.value }))} />
+              </label>
+              <label className="pedido-payment-field" htmlFor="freight-customer-document">
+                CPF
+                <Input id="freight-customer-document" inputMode="numeric" autoComplete="off" required maxLength={14} value={payer.customerDocument} onChange={(event) => setPayer((current) => ({ ...current, customerDocument: event.target.value }))} />
+              </label>
+              <label className="pedido-payment-field" htmlFor="freight-customer-email">
+                E-mail
+                <Input id="freight-customer-email" type="email" autoComplete="email" required maxLength={254} value={payer.customerEmail} onChange={(event) => setPayer((current) => ({ ...current, customerEmail: event.target.value }))} />
+              </label>
+              <label className="pedido-payment-field" htmlFor="freight-customer-phone">
+                Telefone com DDD
+                <Input id="freight-customer-phone" type="tel" inputMode="tel" autoComplete="tel" required value={payer.customerPhone} onChange={(event) => setPayer((current) => ({ ...current, customerPhone: event.target.value }))} />
+              </label>
+              <label className="pedido-payment-field" htmlFor="freight-address-number">
+                Número do endereço
+                <Input id="freight-address-number" autoComplete="address-line2" required maxLength={20} value={payer.addressNumber} onChange={(event) => setPayer((current) => ({ ...current, addressNumber: event.target.value }))} />
+              </label>
+              <label className="pedido-payment-field" htmlFor="freight-address-complement">
+                Complemento <span>(opcional)</span>
+                <Input id="freight-address-complement" autoComplete="address-line2" maxLength={100} value={payer.complement} onChange={(event) => setPayer((current) => ({ ...current, complement: event.target.value }))} />
+              </label>
+
+              {paymentError && <p className="pedido-payment-error" role="alert">{paymentError}</p>}
+
+              <Button type="submit" className="pedido-payment-submit" disabled={paymentLoading}>
+                {paymentLoading ? "Gerando Pix…" : `Gerar Pix de ${money(FREIGHT_ADJUSTMENT_AMOUNT)}`}
+              </Button>
+            </form>
+          )}
+        </DialogContent>
+      </Dialog>
     </main>
   );
 }

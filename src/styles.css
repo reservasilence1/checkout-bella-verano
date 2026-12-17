@@ -622,3 +622,67 @@ html body #checkout .source-shipping-option > strong.source-free-text { color: v
   .pedido-card-content { padding: 15px; }
   .pedido-address > div { grid-template-columns: 86px minmax(0, 1fr); }
 }
+
+.pedido-freight-headline { font-size: 18px !important; }
+.pedido-freight-amount {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 15px;
+  padding: 13px 14px;
+  border: 1px solid var(--source-color-386);
+  border-radius: 10px;
+  background: var(--source-color-39);
+}
+.pedido-freight-amount span { color: var(--source-color-177); font-size: 12px; }
+.pedido-freight-amount strong { color: var(--source-color-356); font-size: 22px; }
+
+.pedido-payment-dialog {
+  width: min(calc(100vw - 24px), 480px);
+  max-height: min(90vh, 760px);
+  overflow-y: auto;
+  border-radius: 16px;
+}
+.pedido-payment-form { display: grid; gap: 12px; }
+.pedido-payment-address {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 11px;
+  border: 1px solid var(--source-color-291);
+  border-radius: 10px;
+  background: var(--source-color-39);
+  color: var(--source-color-177);
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.pedido-payment-address svg { flex: none; color: var(--source-color-356); }
+.pedido-payment-field { display: grid; gap: 6px; color: var(--source-color-126); font-size: 12px; font-weight: 650; }
+.pedido-payment-field span { display: inline; color: var(--source-color-177); font-weight: 400; }
+.pedido-payment-field input { min-height: 42px; border-radius: 9px; }
+.pedido-payment-error { margin: 0; color: var(--destructive); font-size: 12px; line-height: 1.45; }
+.pedido-payment-submit,
+.pedido-pix-copy { width: 100%; min-height: 46px; border-radius: 10px; background: var(--source-color-356); color: var(--source-color-11); font-weight: 750; }
+.pedido-payment-submit:hover,
+.pedido-pix-copy:hover { background: var(--source-color-374); }
+.pedido-pix-result { display: grid; gap: 12px; }
+.pedido-pix-total { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px; border-radius: 10px; background: var(--source-color-39); }
+.pedido-pix-total span { color: var(--source-color-177); font-size: 12px; }
+.pedido-pix-total strong { color: var(--source-color-126); font-size: 21px; }
+.pedido-pix-qr { display: grid; place-items: center; padding: 12px; border: 1px solid var(--source-color-291); border-radius: 10px; background: white; }
+.pedido-pix-qr svg { width: min(216px, 100%); height: auto; }
+.pedido-pix-instructions { margin: 0; color: var(--source-color-177); font-size: 12px; line-height: 1.5; text-align: center; }
+.pedido-pix-code { max-height: 110px; overflow: auto; padding: 11px; border: 1px solid var(--source-color-291); border-radius: 9px; font-family: ui-monospace, monospace; font-size: 11px; line-height: 1.5; overflow-wrap: anywhere; user-select: all; }
+.pedido-pix-copy { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.pedido-pix-copy-status { min-height: 18px; margin: 0; color: var(--source-color-177); font-size: 11px; text-align: center; }
+.pedido-pix-confirmed { display: grid; justify-items: center; gap: 8px; padding: 22px 12px; color: var(--source-color-46); text-align: center; }
+.pedido-pix-confirmed strong { color: var(--source-color-126); font-size: 18px; }
+.pedido-pix-confirmed span { color: var(--source-color-177); font-size: 12px; }
+.pedido-pix-message { display: flex; align-items: flex-start; gap: 9px; padding: 12px; border-radius: 10px; background: var(--source-color-39); color: var(--source-color-177); font-size: 12px; line-height: 1.5; }
+.pedido-pix-message svg { flex: none; color: var(--source-color-356); }
+
+@media (max-width: 480px) {
+  .pedido-payment-dialog { padding: 18px; }
+}
