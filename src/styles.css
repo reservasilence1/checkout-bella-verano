@@ -284,3 +284,341 @@ html body #checkout .source-order-totals .source-bump-summary b { color: var(--f
 html body #cart-drawer .sku-ship b.source-free-text,
 html body #checkout [data-ck-step="2"] .source-shipping-option.on > strong.source-free-text,
 html body #checkout .source-shipping-option > strong.source-free-text { color: var(--free-green); }
+
+.pedido-page {
+  min-height: 100vh;
+  background: var(--source-color-39);
+  color: var(--source-color-126);
+  font-family: Inter, Arial, sans-serif;
+}
+
+.pedido-shell {
+  width: min(100%, 520px);
+  min-height: 100vh;
+  margin: 0 auto;
+  background: var(--source-color-39);
+}
+
+.pedido-header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  color: var(--source-color-11);
+  background: var(--source-color-356);
+  box-shadow: 0 2px 8px var(--source-color-423);
+}
+
+.pedido-store {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.pedido-store > img {
+  width: 38px;
+  height: 38px;
+  flex: none;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.pedido-store > span {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.pedido-store strong { font-size: 14px; line-height: 1.2; }
+.pedido-store small { font-size: 11px; opacity: .88; }
+
+.pedido-secure {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.pedido-content {
+  display: grid;
+  gap: 12px;
+  padding: 18px 14px 30px;
+}
+
+.pedido-card {
+  border-color: var(--source-color-291);
+  border-radius: 14px;
+  background: var(--source-color-11);
+  box-shadow: 0 4px 14px var(--source-color-333);
+}
+
+.pedido-card-content { padding: 18px; }
+.pedido-heading { margin-bottom: 18px; }
+
+.pedido-kicker {
+  color: var(--source-color-356);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .06em;
+}
+
+.pedido-heading h1 {
+  margin: 6px 0 5px;
+  font-size: 21px;
+  line-height: 1.25;
+  font-weight: 750;
+}
+
+.pedido-heading p,
+.pedido-freight-card p {
+  margin: 0;
+  color: var(--source-color-177);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.pedido-progress {
+  height: 7px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--source-color-39);
+}
+
+.pedido-progress > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--source-color-356);
+  transition: width .5s ease;
+}
+
+.pedido-steps {
+  display: grid;
+  gap: 16px;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pedido-steps li {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 34px;
+  color: var(--source-color-177);
+  font-size: 13px;
+}
+
+.pedido-step-icon {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: 1px solid var(--source-color-406);
+  border-radius: 50%;
+  background: var(--source-color-39);
+}
+
+.pedido-steps li.is-done { color: var(--source-color-126); }
+
+.pedido-steps li.is-done .pedido-step-icon {
+  border-color: var(--source-color-46);
+  background: var(--source-color-47);
+  color: var(--source-color-46);
+}
+
+.pedido-steps li.is-current .pedido-step-icon {
+  border-color: var(--source-color-356);
+  color: var(--source-color-356);
+}
+
+.pedido-steps li.is-current .pedido-step-icon svg {
+  animation: pedido-spin 1.2s linear infinite;
+}
+
+.pedido-steps li.is-error .pedido-step-icon {
+  border-color: var(--destructive);
+  color: var(--destructive);
+}
+
+.pedido-step-status {
+  color: var(--source-color-177);
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.pedido-steps li.is-done .pedido-step-status { color: var(--source-color-46); }
+
+.pedido-live {
+  margin: 16px 0 0;
+  color: var(--source-color-177);
+  font-size: 12px;
+}
+
+.pedido-error,
+.pedido-notice,
+.pedido-confirmed {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  border-radius: 10px;
+  padding: 12px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.pedido-error {
+  margin-top: 16px;
+  background: var(--source-color-310);
+  color: var(--destructive);
+}
+
+.pedido-error svg,
+.pedido-notice svg,
+.pedido-confirmed svg { flex: none; }
+
+.pedido-address-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+  color: var(--source-color-356);
+}
+
+.pedido-address-title h2,
+.pedido-info-title {
+  margin: 0;
+  color: var(--source-color-126);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.pedido-address {
+  display: grid;
+  gap: 0;
+  margin: 0;
+}
+
+.pedido-address > div {
+  display: grid;
+  grid-template-columns: 105px minmax(0, 1fr);
+  gap: 10px;
+  padding: 10px 0;
+  border-top: 1px solid var(--source-color-39);
+}
+
+.pedido-address dt {
+  color: var(--source-color-177);
+  font-size: 12px;
+}
+
+.pedido-address dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: var(--source-color-126);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.pedido-freight-card { border-color: var(--source-color-386); }
+
+.pedido-freight-label {
+  display: inline-flex;
+  margin-bottom: 7px;
+  color: var(--source-color-356);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.pedido-freight-card h2 {
+  margin: 0 0 7px;
+  font-size: 16px;
+  line-height: 1.35;
+}
+
+.pedido-notice {
+  margin-top: 14px;
+  background: var(--source-color-47);
+  color: var(--source-color-192);
+}
+
+.pedido-info-title { margin-bottom: 12px; }
+
+.pedido-info-list {
+  display: grid;
+  gap: 11px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pedido-info-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  color: var(--source-color-177);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.pedido-info-list li svg {
+  flex: none;
+  color: var(--source-color-46);
+}
+
+.pedido-info-list li:last-child svg { color: var(--source-color-356); }
+
+.pedido-action {
+  position: sticky;
+  bottom: 0;
+  padding: 10px 0 max(10px, env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, transparent, var(--source-color-39) 24%);
+}
+
+.pedido-confirm-button {
+  width: 100%;
+  min-height: 50px;
+  border-radius: 10px;
+  background: var(--source-color-356);
+  color: var(--source-color-11);
+  font-weight: 750;
+}
+
+.pedido-confirm-button:hover { background: var(--source-color-374); }
+
+.pedido-confirmed {
+  justify-content: center;
+  align-items: center;
+  margin: 0;
+  background: var(--source-color-47);
+  color: var(--source-color-46);
+  font-weight: 700;
+}
+
+@keyframes pedido-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pedido-progress > span,
+  .pedido-steps li.is-current .pedido-step-icon svg {
+    transition: none;
+    animation: none;
+  }
+}
+
+@media (max-width: 360px) {
+  .pedido-header { gap: 7px; padding-inline: 10px; }
+  .pedido-secure { font-size: 8px; }
+  .pedido-content { padding-inline: 10px; }
+  .pedido-card-content { padding: 15px; }
+  .pedido-address > div { grid-template-columns: 86px minmax(0, 1fr); }
+}
