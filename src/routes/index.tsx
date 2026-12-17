@@ -5,6 +5,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { Button } from "@/components/ui/button";
 import { Trash2 } from "lucide-react";
 import { PixPayment } from "@/components/pix-payment";
+import { CheckoutPaymentMethods } from "@/components/checkout-payment-methods";
 import { createPixPayment } from "@/lib/pix-payment.functions";
 import { orderPageUrl, PAID_CEP_STORAGE_KEY } from "@/lib/order-redirect";
 import { pixChargeSchema, validatePixSubmission, type PixCharge, type PixPaymentInput } from "@/lib/pix-payment";
@@ -2602,6 +2603,8 @@ function SourceMarkup(){const ctx=useStoreContext();return (<><div id="photo-she
 <div id="ck-ships"><ShippingOptions /></div>
 
 </div>
+
+<CheckoutPaymentMethods />
 
 <label ><span >{"CEP"}</span>
 
