@@ -10,33 +10,53 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as PedidoRouteImport } from './routes/pedido'
+import { Route as ApiPagapWebhookRouteImport } from './routes/api/pagap-webhook'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PedidoRoute = PedidoRouteImport.update({
+  id: '/pedido',
+  path: '/pedido',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPagapWebhookRoute = ApiPagapWebhookRouteImport.update({
+  id: '/api/pagap-webhook',
+  path: '/api/pagap-webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/pedido': typeof PedidoRoute
+  '/api/pagap-webhook': typeof ApiPagapWebhookRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/pedido': typeof PedidoRoute
+  '/api/pagap-webhook': typeof ApiPagapWebhookRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/pedido': typeof PedidoRoute
+  '/api/pagap-webhook': typeof ApiPagapWebhookRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths: '/' | '/pedido' | '/api/pagap-webhook'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to: '/' | '/pedido' | '/api/pagap-webhook'
+  id: '__root__' | '/' | '/pedido' | '/api/pagap-webhook'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  PedidoRoute: typeof PedidoRoute
+  ApiPagapWebhookRoute: typeof ApiPagapWebhookRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +68,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/pedido': {
+      id: '/pedido'
+      path: '/pedido'
+      fullPath: '/pedido'
+      preLoaderRoute: typeof PedidoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/pagap-webhook': {
+      id: '/api/pagap-webhook'
+      path: '/api/pagap-webhook'
+      fullPath: '/api/pagap-webhook'
+      preLoaderRoute: typeof ApiPagapWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  PedidoRoute: PedidoRoute,
+  ApiPagapWebhookRoute: ApiPagapWebhookRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
