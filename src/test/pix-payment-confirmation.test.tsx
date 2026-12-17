@@ -43,6 +43,21 @@ describe("PIX payment confirmation", () => {
     await waitFor(() => expect(onPaid).toHaveBeenCalledTimes(1), { timeout: 4000 });
   });
 
+  it("still redirects while the checkout keeps re-rendering with a new callback", async () => {
+    const onPaid = vi.fn();
+    const view = render(<PixPayment charge={charge} summary={<div>Resumo</div>} onBack={vi.fn()} onPaid={() => onPaid()} />);
+    await screen.findByText("Pagamento confirmado");
+    // The real checkout re-renders once per second; re-render faster than the redirect delay.
+    const rerender = window.setInterval(() => {
+      view.rerender(<PixPayment charge={charge} summary={<div>Resumo</div>} onBack={vi.fn()} onPaid={() => onPaid()} />);
+    }, 300);
+    try {
+      await waitFor(() => expect(onPaid).toHaveBeenCalledTimes(1), { timeout: 4000 });
+    } finally {
+      window.clearInterval(rerender);
+    }
+  });
+
   it("passes the delivery CEP to the order page through the URL", () => {
     expect(orderPageUrl("69301-000")).toBe("/pedido?cep=69301000");
     expect(orderPageUrl("6930")).toBe("/pedido");

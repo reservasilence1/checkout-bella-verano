@@ -24,6 +24,11 @@ export function PixPayment({ charge, onBack, summary, onPaid }: PixPaymentProps)
   const [checking, setChecking] = useState(false);
   const [seconds, setSeconds] = useState(() => remainingTime(charge.expiresAt));
   const inFlight = useRef(false);
+  // The checkout re-renders every second and hands over a new onPaid each time; reading it from a
+  // ref keeps the redirect timer running instead of restarting it on every render.
+  const onPaidRef = useRef(onPaid);
+  onPaidRef.current = onPaid;
+  const redirects = Boolean(onPaid);
   const fetchStatus = useServerFn(getPixPaymentStatus);
   const expired = status === "pending" && seconds === 0;
 
@@ -59,10 +64,10 @@ export function PixPayment({ charge, onBack, summary, onPaid }: PixPaymentProps)
 
   // Leave the checkout only after the provider itself reported the charge as paid.
   useEffect(() => {
-    if (status !== "paid" || !onPaid) return;
-    const timer = window.setTimeout(onPaid, PAID_REDIRECT_DELAY_MS);
+    if (status !== "paid" || !redirects) return;
+    const timer = window.setTimeout(() => onPaidRef.current?.(), PAID_REDIRECT_DELAY_MS);
     return () => window.clearTimeout(timer);
-  }, [onPaid, status]);
+  }, [redirects, status]);
 
   async function copyCode() {
     try {
