@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { createFileRoute } from "@tanstack/react-router";
 import { QRCodeSVG } from "qrcode.react";
-import { AlertCircle, Check, CheckCircle2, Copy, LoaderCircle, LockKeyhole, MapPin, Package, ShieldCheck } from "lucide-react";
+import { AlertCircle, Check, CheckCircle2, ChevronLeft, Copy, LoaderCircle, MapPin, Package, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -16,6 +16,10 @@ import { money } from "@/lib/storefront-data";
 export const Route = createFileRoute("/pedido")({
   component: PedidoPage,
 });
+
+/** Store home, the same destination as the main checkout's first back button. */
+const STORE_HOME_URL = "https://lojanr.shop";
+const VERIFIED_SEAL_URL = "/__l5e/assets-v1/4239a4dc-2c09-4648-bfd8-4a8133e87e11/images--checkout--selo-verificado.png";
 
 type PageStatus = "processing" | "ready" | "error";
 
@@ -172,17 +176,25 @@ function PedidoPage() {
   return (
     <main className="pedido-page">
       <div className="pedido-shell">
+        {/* Same header as the main checkout: back arrow, store, verified seal and security note. */}
         <header className="pedido-header">
           <div className="pedido-store">
-            <img src={storeAvatar} alt="Logo NR Capacetes" />
-            <span>
-              <strong>NR Capacetes</strong>
+            <a className="pedido-back" href={STORE_HOME_URL} aria-label="Voltar">
+              <ChevronLeft size={20} strokeWidth={2} aria-hidden="true" />
+            </a>
+            <img className="pedido-store-avatar" src={storeAvatar} alt="Logo NR Capacetes" />
+            <span className="pedido-store-name">
+              <b>NR Capacetes</b>
               <small>21.3K vendido(s)</small>
             </span>
+            <img className="pedido-seal" src={VERIFIED_SEAL_URL} alt="Verificado" width="15" height="15" />
           </div>
           <div className="pedido-secure">
-            <LockKeyhole size={16} aria-hidden="true" />
-            <span>PAGAMENTO 100% SEGURO</span>
+            <ShieldCheck size={16} strokeWidth={2} aria-hidden="true" />
+            <div>
+              <div>PAGAMENTO</div>
+              <div>100% SEGURO</div>
+            </div>
           </div>
         </header>
 

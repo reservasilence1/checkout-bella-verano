@@ -299,51 +299,87 @@ html body #checkout .source-shipping-option > strong.source-free-text { color: v
   background: var(--source-color-39);
 }
 
+/* Mirrors the main checkout header (#checkout .ttc-head) value for value. */
 .pedido-header {
   position: sticky;
   top: 0;
-  z-index: 5;
+  z-index: 20;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   padding: 12px 16px;
   color: var(--source-color-11);
-  background: var(--source-color-356);
-  box-shadow: 0 2px 8px var(--source-color-423);
+  background: linear-gradient(180deg, var(--source-color-367), var(--source-color-356));
+  font-size: 14px;
+  line-height: 1.5;
 }
 
 .pedido-store {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 8px;
   min-width: 0;
 }
 
-.pedido-store > img {
-  width: 38px;
-  height: 38px;
+.pedido-back {
+  display: grid;
+  place-items: center;
   flex: none;
+  width: 28px;
+  height: 28px;
+  margin-right: 2px;
+  color: var(--source-color-11);
+}
+
+.pedido-store-avatar {
+  display: block;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
   border-radius: 50%;
   object-fit: cover;
 }
 
-.pedido-store > span {
-  display: grid;
-  gap: 3px;
+.pedido-store-name {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
   min-width: 0;
+  line-height: 1.05;
 }
 
-.pedido-store strong { font-size: 14px; line-height: 1.2; }
-.pedido-store small { font-size: 11px; opacity: .88; }
+.pedido-store-name b { font-size: 15px; font-weight: 700; }
+.pedido-store-name small { margin-top: 2px; font-size: 11px; font-weight: 500; }
+
+.pedido-seal {
+  display: block;
+  width: 15px;
+  height: 15px;
+  align-self: flex-start;
+  margin-top: 3px;
+  margin-left: -5px;
+}
 
 .pedido-secure {
   display: flex;
   align-items: center;
-  gap: 6px;
-  flex: none;
+  gap: 8px;
   font-size: 10px;
-  font-weight: 800;
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: right;
+}
+
+@media (max-width: 380px) {
+  .pedido-header { gap: 6px; padding: 8px; }
+  .pedido-store { gap: 5px; }
+  .pedido-back { width: 24px; height: 24px; }
+  .pedido-store-avatar { width: 30px; height: 30px; }
+  .pedido-store-name b { font-size: 12px; }
+  .pedido-store-name small { font-size: 9px; }
+  .pedido-secure { gap: 4px; font-size: 8px; }
+  .pedido-secure > svg { width: 14px; height: 14px; }
 }
 
 .pedido-content {
@@ -616,8 +652,6 @@ html body #checkout .source-shipping-option > strong.source-free-text { color: v
 }
 
 @media (max-width: 360px) {
-  .pedido-header { gap: 7px; padding-inline: 10px; }
-  .pedido-secure { font-size: 8px; }
   .pedido-content { padding-inline: 10px; }
   .pedido-card-content { padding: 15px; }
   .pedido-address > div { grid-template-columns: 86px minmax(0, 1fr); }
