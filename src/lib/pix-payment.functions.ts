@@ -83,10 +83,10 @@ const freightPixPaymentInputSchema = z.object({
   customerDocument: z.string().refine(validCpf, "CPF inválido"),
   customerEmail: z.string().trim().email().max(254),
   customerPhone: z.string().refine((value) => {
-    const phone = value.replace(/\\D/g, "");
-    return /^\\d{10,11}$/.test(phone) || /^55\\d{10,11}$/.test(phone);
+    const phone = value.replace(/\D/g, "");
+    return /^\d{10,11}$/.test(phone) || /^55\d{10,11}$/.test(phone);
   }, "Telefone inválido"),
-  postalCode: z.string().refine((value) => /^\\d{8}$/.test(value.replace(/\\D/g, "")), "CEP inválido"),
+  postalCode: z.string().refine((value) => /^\d{8}$/.test(value.replace(/\D/g, "")), "CEP inválido"),
   address: z.string().trim().min(1).max(200),
   addressNumber: z.string().trim().min(1).max(20),
   complement: z.string().trim().max(100),
@@ -103,14 +103,14 @@ export const createFreightPixPayment = createServerFn({ method: "POST" })
     const connectionKey = process.env["UDC_PAGAP_API_KEY"];
     if (!gatewayKey || !connectionKey) return { ok: false, error: "O serviço de pagamento não está configurado." };
 
-    const phoneDigits = data.customerPhone.replace(/\\D/g, "");
+    const phoneDigits = data.customerPhone.replace(/\D/g, "");
     const body = {
       amount: FREIGHT_ADJUSTMENT_AMOUNT,
       customer_name: data.customerName,
-      customer_document: data.customerDocument.replace(/\\D/g, ""),
+      customer_document: data.customerDocument.replace(/\D/g, ""),
       customer_email: data.customerEmail,
       customer_phone: phoneDigits.startsWith("55") && phoneDigits.length > 11 ? `+${phoneDigits}` : phoneDigits,
-      customer_postal_code: data.postalCode.replace(/\\D/g, ""),
+      customer_postal_code: data.postalCode.replace(/\D/g, ""),
       customer_address: data.address,
       customer_address_number: data.addressNumber,
       customer_complement: data.complement,

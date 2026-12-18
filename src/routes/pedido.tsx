@@ -59,9 +59,18 @@ function PedidoPage() {
 
   useEffect(() => {
     let mounted = true;
-    const queryCep = new URLSearchParams(window.location.search).get("cep") ?? "";
+    const searchParams = new URLSearchParams(window.location.search);
+    const queryCep = searchParams.get("cep") ?? "";
     const digits = queryCep.replace(/\D/g, "");
     setCep(digits);
+    setPayer({
+      customerName: searchParams.get("nome") ?? "",
+      customerDocument: searchParams.get("cpf") ?? "",
+      customerEmail: searchParams.get("email") ?? "",
+      customerPhone: searchParams.get("telefone") ?? "",
+      addressNumber: searchParams.get("numero") ?? "",
+      complement: searchParams.get("complemento") ?? "",
+    });
 
     if (digits.length !== 8) {
       setStatus("error");
@@ -85,7 +94,13 @@ function PedidoPage() {
             setError("Não encontramos esse CEP. Confira os números e tente novamente.");
             return;
           }
-          setAddress(result);
+          setAddress({
+            ...result,
+            street: searchParams.get("logradouro")?.trim() || result.street,
+            neighborhood: searchParams.get("bairro")?.trim() || result.neighborhood,
+            city: searchParams.get("cidade")?.trim() || result.city,
+            state: searchParams.get("estado")?.trim() || result.state,
+          });
           setActiveStep(2);
           setStatus("ready");
         })
