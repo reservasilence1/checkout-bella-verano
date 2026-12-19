@@ -10,12 +10,18 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AsxRouteImport } from './routes/asx'
 import { Route as PedidoRouteImport } from './routes/pedido'
 import { Route as ApiPagapWebhookRouteImport } from './routes/api/pagap-webhook'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AsxRoute = AsxRouteImport.update({
+  id: '/asx',
+  path: '/asx',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PedidoRoute = PedidoRouteImport.update({
@@ -31,30 +37,34 @@ const ApiPagapWebhookRoute = ApiPagapWebhookRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/asx': typeof AsxRoute
   '/pedido': typeof PedidoRoute
   '/api/pagap-webhook': typeof ApiPagapWebhookRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/asx': typeof AsxRoute
   '/pedido': typeof PedidoRoute
   '/api/pagap-webhook': typeof ApiPagapWebhookRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/asx': typeof AsxRoute
   '/pedido': typeof PedidoRoute
   '/api/pagap-webhook': typeof ApiPagapWebhookRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/pedido' | '/api/pagap-webhook'
+  fullPaths: '/' | '/asx' | '/pedido' | '/api/pagap-webhook'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/pedido' | '/api/pagap-webhook'
-  id: '__root__' | '/' | '/pedido' | '/api/pagap-webhook'
+  to: '/' | '/asx' | '/pedido' | '/api/pagap-webhook'
+  id: '__root__' | '/' | '/asx' | '/pedido' | '/api/pagap-webhook'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AsxRoute: typeof AsxRoute
   PedidoRoute: typeof PedidoRoute
   ApiPagapWebhookRoute: typeof ApiPagapWebhookRoute
 }
@@ -66,6 +76,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/asx': {
+      id: '/asx'
+      path: '/asx'
+      fullPath: '/asx'
+      preLoaderRoute: typeof AsxRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/pedido': {
@@ -87,6 +104,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AsxRoute: AsxRoute,
   PedidoRoute: PedidoRoute,
   ApiPagapWebhookRoute: ApiPagapWebhookRoute,
 }
