@@ -9,11 +9,19 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Input } from "@/components/ui/input";
 import { FREIGHT_ADJUSTMENT_AMOUNT, type PixCharge, type PixPaymentStatus } from "@/lib/pix-payment";
 import { createFreightPixPayment, getFreightPixPaymentStatus } from "@/lib/pix-payment.functions";
-import storeAvatar from "@/assets/uploads/40235.png";
+import storeAvatar from "@/assets/branding/asx-logo.png.asset.json";
 import { lookupCep, type CepAddress } from "@/lib/cep";
 import { money } from "@/lib/storefront-data";
 
 export const Route = createFileRoute("/pedido")({
+  head: () => ({ meta: [
+    { title: "Seu pedido | ASX Capacetes" },
+    { name: "description", content: "Confira os dados do seu pedido na ASX Capacetes." },
+    { property: "og:title", content: "Seu pedido | ASX Capacetes" },
+    { property: "og:description", content: "Confira os dados do seu pedido na ASX Capacetes." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary_large_image" },
+  ] }),
   component: PedidoPage,
 });
 
@@ -195,9 +203,9 @@ function PedidoPage() {
         {/* Same header as the main checkout, without the back arrow. */}
         <header className="pedido-header">
           <div className="pedido-store">
-            <img className="pedido-store-avatar" src={storeAvatar} alt="Logo NR Capacetes" />
+            <img className="pedido-store-avatar" src={storeAvatar.url} alt="Logo ASX Capacetes" />
             <span className="pedido-store-name">
-              <b>NR Capacetes</b>
+              <b>ASX Capacetes</b>
               <small>21.3K vendido(s)</small>
             </span>
             <img className="pedido-seal" src={VERIFIED_SEAL_URL} alt="Verificado" width="15" height="15" />

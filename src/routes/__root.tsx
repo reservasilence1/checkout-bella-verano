@@ -81,11 +81,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "NR Capacetes | Norisk" },
-      { name: "description", content: "Confira os capacetes Norisk da NR Capacetes." },
-      { name: "author", content: "NR Capacetes" },
-      { property: "og:title", content: "NR Capacetes | Norisk" },
-      { property: "og:description", content: "Confira os capacetes Norisk da NR Capacetes." },
+      { title: "ASX Capacetes | Checkout" },
+      { name: "description", content: "Confira os capacetes ASX da ASX Capacetes." },
+      { name: "author", content: "ASX Capacetes" },
+      { property: "og:title", content: "ASX Capacetes | Checkout" },
+      { property: "og:description", content: "Confira os capacetes ASX da ASX Capacetes." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -94,7 +94,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      { rel: "icon", href: "/favicon.png", type: "image/png" },
     ],
     // Guarda os parâmetros da campanha antes que scripts externos possam alterar a URL.
     scripts: [
