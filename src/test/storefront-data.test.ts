@@ -22,12 +22,40 @@ describe("Imported storefront pricing", () => {
     expect(validCpf("111.111.111-11")).toBe(false);
   });
 });
-import { variationImageFor } from "@/lib/storefront-data";
+import { helmetImageFor, parseHelmetOrderItems, variationImageFor } from "@/lib/storefront-data";
 describe("Variation photos in checkout", () => {
-  it("picks the photo of the selected variation", () => {
-    expect(variationImageFor("Norisk FF-302 Soul Grand Prix Itália")).toContain("italia");
-    expect(variationImageFor("NORISK Soul II Manty Cinza")).toContain("manty-cinza");
-    expect(variationImageFor("Norisk Flow Monocolor Preto Fosco")).toContain("flow-monocolor");
-    expect(variationImageFor("Norisk FF302 Soul Monocolor Preto Fosco")).toContain("ff302-soul-monocolor");
+  const variations = [
+    ["ASX Eagle SV Lines Grafite", "asx-eagle-sv-lines-grafite.jpg"],
+    ["ASX Eagle Explorer Azul Ciano", "asx-eagle-explorer-azul-ciano.webp"],
+    ["ASX Eagle Fast Fosco Amarelo", "asx-eagle-fast-fosco-amarelo.webp"],
+    ["ASX Eagle SV Fast Lilás Rosa", "asx-eagle-sv-fast-lilas-rosa.webp"],
+    ["ASX Eagle Street Vermelho", "asx-eagle-street-vermelho.webp"],
+    ["ASX Eagle Street Preto Tiffany Rosa", "asx-eagle-street-preto-tiffany-rosa.webp"],
+    ["ASX Draken Inglaterra", "asx-draken-inglaterra.webp"],
+    ["ASX Draken Pilot Azul Escuro", "asx-draken-pilot-azul-escuro.webp"],
+    ["ASX Draken Solid Fosco Preto", "asx-draken-solid-fosco-preto.webp"],
+    ["ASX City Arrow Vermelho", "asx-city-arrow-vermelho.webp"],
+  ];
+  it.each(variations)("resolves the supplied photo for %s", (model, filename) => {
+    expect(variationImageFor(model??"")).toContain(filename);
+  });
+  it("accepts accents, separators, casing and the Capacete prefix", () => {
+    expect(variationImageFor("CAPACETE asx_eagle_sv_fast_lilas_rosa")).toContain("asx-eagle-sv-fast-lilas-rosa.webp");
+  });
+  it("preserves the IDs, sizes, quantities and order received from the URL", () => {
+    const items = [
+      {produto_id: 321, modelo: "ASX Eagle Street Vermelho", tamanho: "58", quantidade: 2},
+      {produto_id: 456, modelo: "ASX Draken Inglaterra", tamanho: "60", quantidade: 1},
+    ];
+    const parsed = parseHelmetOrderItems(JSON.stringify(items));
+    expect(parsed.map(({image: _image, ...item}) => item)).toEqual(items);
+    expect(parsed.map(item => item.image)).toEqual([
+      expect.stringContaining("asx-eagle-street-vermelho.webp"),
+      expect.stringContaining("asx-draken-inglaterra.webp"),
+    ]);
+  });
+  it("never uses an old or a different variation photo for unsupported models", () => {
+    expect(variationImageFor("Norisk FF302 Soul Azul")).toBeUndefined();
+    expect(helmetImageFor("ASX Eagle Street Azul")).toBe("");
   });
 });

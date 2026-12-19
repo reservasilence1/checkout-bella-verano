@@ -1,10 +1,4 @@
 import productImage from "@/assets/uploads/36413.webp";
-import helmetImage1 from "@/assets/uploads/40196.webp";
-import helmetImage2 from "@/assets/uploads/40197.webp";
-import helmetImage3 from "@/assets/uploads/40198.webp";
-import helmetImage4 from "@/assets/uploads/40199.webp";
-import helmetImage5 from "@/assets/uploads/40200.webp";
-import helmetImage6 from "@/assets/uploads/40201.webp";
 import jacketImage from "@/assets/uploads/40883.webp";
 import noseGuardImage from "@/assets/uploads/40884.jpeg";
 import glovesImage from "@/assets/uploads/40885.webp";
@@ -26,38 +20,23 @@ const ORDER_BUMP_PRODUCTS: Product[] = [
   { id: "capa-lona-moto", group: "order-bump", cat: "moto", name: "Capa / Lona para Cobrir Moto Impermeável", price: 42.59, image: motorcycleCoverImage, rating: "5.0", sold: "" },
 ];
 
-/** Photos per helmet variation, keyed by the file name in src/assets/helmets. */
-const VARIATION_PHOTOS=typeof import.meta.glob==="function"
-  ? import.meta.glob<{url:string}>("../assets/helmets/*.asset.json",{eager:true,import:"default"})
-  : {};
+/** Only the current ASX catalog participates in checkout photo matching. */
+const VARIATION_PHOTOS=import.meta.glob<{url:string}>("../assets/helmets/asx-*.asset.json",{eager:true,import:"default"});
 const compact=(v:string):string=>v.normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
 const VARIATIONS=Object.entries(VARIATION_PHOTOS).map(([path,asset])=>{
-  const name=(path.split("/").pop()??"").replace(/\.webp\.asset\.json$/,"").replace(/^(capacete-|norisk-)/,"").replace(/soul-ii/,"soulii");
-  return {tokens:name.split("-").filter(Boolean),url:asset.url};
+  const name=(path.split("/").pop()??"").replace(/\.(?:webp|jpe?g)\.asset\.json$/,"");
+  return {model:compact(name),url:asset.url};
 });
 
-/** Exact variation photo when every word of its name appears in the chosen model. */
+/** Ignore casing, accents and separators, but never substitute a different variation. */
 export function variationImageFor(modelo:string):string|undefined {
-  const model=compact(modelo);
-  let best:{score:number;url:string}|undefined;
-  for(const v of VARIATIONS){
-    if(!v.tokens.every(t=>model.includes(t))) continue;
-    const score=v.tokens.join("").length;
-    if(!best||score>best.score) best={score,url:v.url};
-  }
-  return best?.url;
+  const model=compact(modelo).replace(/^capacete/,"");
+  return VARIATIONS.find(variation=>variation.model===model)?.url;
 }
 
 export function helmetImageFor(modelo:string):string {
-  const exact=variationImageFor(modelo);
-  if(exact) return exact;
-  const model=modelo.toLocaleLowerCase("pt-BR");
-  if(model.includes("norisk")&&(/soul|vermelh|branc/.test(model))) return helmetImage4;
-  if(model.includes("norisk")||model.includes("ff-302")||model.includes("ff302")) return helmetImage2;
-  if(/ff[- ]?358/.test(model)) return /roxo|purple|rosa|pink/.test(model)?helmetImage6:helmetImage5;
-  if(/vermelh|red/.test(model)) return helmetImage3;
-  if(/roxo|purple|rosa|pink/.test(model)) return helmetImage6;
-  return helmetImage1;
+  // Unknown or not-yet-supplied models retain their order data without a misleading photo.
+  return variationImageFor(modelo)??"";
 }
 
 export function parseHelmetOrderItems(value:string|null):HelmetOrderItem[] {
