@@ -7,7 +7,7 @@ import { PaymentSteps } from "@/components/payment-steps";
 import { getPixPaymentStatus } from "@/lib/pix-payment.functions";
 import type { PixCharge, PixPaymentStatus } from "@/lib/pix-payment";
 import { money } from "@/lib/storefront-data";
-import brandLogo from "@/assets/branding/asx-logo.png.asset.json";
+import brandLogo from "@/assets/branding/asx-helmets-transparent.png.asset.json";
 
 const pixLogo = "/__l5e/assets-v1/dfbfb703-26ca-4a40-bb6f-c15ffdcf64c5/images--checkout--pix-logo.webp";
 const remainingTime = (expiresAt: string): number => Math.max(0, Math.floor((Date.parse(expiresAt) - Date.now()) / 1000));
@@ -85,7 +85,7 @@ export function PixPayment({ charge, onBack, summary, onPaid }: PixPaymentProps)
       <PaymentSteps />
       <section aria-labelledby="pix-payment-title" className="ttc-card payment-panel">
         <header className="payment-method"><img src={pixLogo} alt="Pix" width="56" height="28" /><div><h2 id="pix-payment-title">Pagamento via Pix</h2><p>Aprovação após confirmação do banco · <b>{money(charge.amount)}</b></p></div></header>
-        <div className="payment-brand"><img src={brandLogo.url} alt="Logo ASX Capacetes" /><ShieldCheck size={18} role="img" aria-label="Loja verificada" /></div>
+        <div className="payment-brand"><img src={brandLogo.url} alt="Logo ASX Capacetes" width="112" height="32" /><ShieldCheck size={18} role="img" aria-label="Loja verificada" /></div>
         {status === "paid" ? (
           <div className="payment-success" role="status"><CheckCircle2 size={42} aria-hidden="true" /><h3>Pagamento confirmado</h3><p>Recebemos a confirmação do banco. Guarde o código da transação: <b>{charge.transactionId}</b></p>{onPaid && <p>Abrindo os dados do seu pedido…</p>}</div>
         ) : expired || status === "expired" ? (
