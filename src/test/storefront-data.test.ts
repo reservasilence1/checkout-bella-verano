@@ -35,6 +35,12 @@ describe("Variation photos in checkout", () => {
     ["ASX Draken Pilot Azul Escuro", "asx-draken-pilot-azul-escuro.webp"],
     ["ASX Draken Solid Fosco Preto", "asx-draken-solid-fosco-preto.webp"],
     ["ASX City Arrow Vermelho", "asx-city-arrow-vermelho.webp"],
+    ["ASX City SV Diagon Vermelho Grafite", "asx-city-sv-diagon-vermelho-grafite.webp"],
+    ["ASX City Start Preto Turquesa", "asx-city-start-preto-turquesa.webp"],
+    ["ASX City SV Solid Brilho Branco", "asx-city-sv-solid-brilho-branco.webp"],
+    ["ASX City SV Fosco Preto", "asx-city-sv-fosco-preto.webp"],
+    ["ASX City Solid Preto Grafite", "asx-city-solid-preto-grafite.webp"],
+    ["ASX City SV Diagon Fosco Rosa", "asx-city-sv-diagon-fosco-rosa.webp"],
   ];
   it.each(variations)("resolves the supplied photo for %s", (model, filename) => {
     expect(variationImageFor(model??"")).toContain(filename);
