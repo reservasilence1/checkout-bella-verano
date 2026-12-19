@@ -1,5 +1,5 @@
 import productImage from "@/assets/uploads/36413.webp";
-import jacketImage from "@/assets/uploads/40883.webp";
+import jacketImage from "@/assets/products/jaqueta-asx-storm-pro.png.asset.json";
 import noseGuardImage from "@/assets/uploads/40884.jpeg";
 import glovesImage from "@/assets/uploads/40885.webp";
 import headsetImage from "@/assets/uploads/40886.webp";
@@ -12,7 +12,7 @@ export interface HelmetOrderItem { produto_id:number; modelo:string; tamanho:str
 export const HELMET_PRICE = 68.23;
 
 const ORDER_BUMP_PRODUCTS: Product[] = [
-  { id: "jaqueta-norisk-tornado", group: "order-bump", cat: "moto", name: "Jaqueta Norisk Tornado Preto/Cinza", price: 39.92, image: jacketImage, rating: "5.0", sold: "" },
+  { id: "jaqueta-norisk-tornado", group: "order-bump", cat: "moto", name: "Jaqueta ASX Storm Pro Impermeável Preto", price: 39.92, image: jacketImage.url, rating: "5.0", sold: "" },
   { id: "narigueira-alta-universal", group: "order-bump", cat: "moto", name: "Narigueira Alta Grande Ajuste Universal Capacete LS2 Norisk", price: 18.68, image: noseGuardImage, rating: "5.0", sold: "" },
   { id: "luva-impermeavel-ndk", group: "order-bump", cat: "moto", name: "Luva Impermeável Moto NDK Sport Térmica com Refletivo", price: 34.15, image: glovesImage, rating: "5.0", sold: "" },
   { id: "fone-capacete-v10", group: "order-bump", cat: "moto", name: "Fone Capacete Moto V10 Resistente à Água Epsilon EPS-2592", price: 22.49, image: headsetImage, rating: "5.0", sold: "" },
