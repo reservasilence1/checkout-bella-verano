@@ -105,7 +105,7 @@ export function PixPayment({ charge, onBack, summary, onPaid }: PixPaymentProps)
           </>
         )}
         {statusError && status === "pending" && !expired && <p role="status" className="payment-status-error">{statusError}</p>}
-        <p className="payment-security"><LockKeyhole size={13} aria-hidden="true" />Pagamento processado com segurança pela Pagap</p>
+        <p className="payment-security"><LockKeyhole size={13} aria-hidden="true" />Pagamento processado com segurança</p>
         {status !== "paid" && !expired && status !== "expired" && <Button type="button" variant="source" size="source" className="payment-back" onClick={onBack}><ArrowLeft size={14} aria-hidden="true" />Voltar</Button>}
       </section>
       <footer className="ttc-foot payment-footer"><div><p>Formas de pagamento</p><img src={pixLogo} alt="Pix" width="32" height="32" /></div><p className="copy">© 2026 ASX Capacetes</p><div className="ttc-pill"><ShieldCheck size={14} aria-hidden="true" />Ambiente seguro</div></footer>
