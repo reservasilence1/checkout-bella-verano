@@ -25,6 +25,13 @@ describe("Duttyfy server calls", () => {
     await expect(createDuttyfyCharge(body)).rejects.toThrow("503");
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
+  it("never asks fetch to error on redirects, which the hosting runtime rejects before sending", async () => {
+    fetchMock.mockResolvedValue(new Response(JSON.stringify({ status: "PENDING" })));
+    await getDuttyfyStatus("e674f6ae-d2ff-41e3-94b7-5b2bdc1d6276");
+    fetchMock.mockResolvedValue(new Response(JSON.stringify({ message: "recusado" }), { status: 400 }));
+    await expect(createDuttyfyCharge(body)).rejects.toThrow("400");
+    for (const call of fetchMock.mock.calls) expect((call[1] as RequestInit).redirect).toBe("manual");
+  });
   it("maps only provider COMPLETED to paid", async () => {
     fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ status: "PENDING" })));
     expect(await getDuttyfyStatus("e674f6ae-d2ff-41e3-94b7-5b2bdc1d6276")).toEqual({ status: "pending", paidAt: null });
