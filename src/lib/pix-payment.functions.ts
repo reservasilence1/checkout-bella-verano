@@ -15,6 +15,7 @@ import {
   type PixStatusResult,
 } from "@/lib/pix-payment";
 import { PIX_RATE_LIMIT_MESSAGE, type PixRateLimitState } from "@/lib/pix-rate-limit";
+import { duttyfyChargeBody, type PaymentGateway } from "@/lib/payment-gateways";
 import { buildUtmifyOrder, normalizeTracking, utmifyDate } from "@/lib/utmify";
 
 const GATEWAY_URL = "https://connector-gateway.lovable.dev/udc_pagap";
@@ -112,15 +113,20 @@ const freightPixPaymentInputSchema = z.object({
   neighborhood: z.string().trim().min(1).max(100),
   city: z.string().trim().min(1).max(100),
   state: z.string().trim().regex(/^[A-Za-z]{2}$/).transform((value) => value.toUpperCase()),
+  rawQuery: z.string().max(32768).optional(),
 });
 
 export const createFreightPixPayment = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => freightPixPaymentInputSchema.parse(input))
   .handler(async ({ data }): Promise<PixChargeResult> => {
     setResponseHeader("Cache-Control", "no-store");
+    const gatewayService = await import("@/lib/payment-gateway.server");
+    let selectedGateway: PaymentGateway;
+    try { selectedGateway = await gatewayService.activeGateway("freight"); }
+    catch (error) { return { ok: false, error: error instanceof Error ? error.message : "Não foi possível consultar o serviço de pagamento." }; }
     const gatewayKey = process.env["LOVABLE_API_KEY"];
     const connectionKey = process.env["UDC_PAGAP_API_KEY"];
-    if (!gatewayKey || !connectionKey) return { ok: false, error: "O serviço de pagamento não está configurado." };
+    if (selectedGateway === "pagap" && (!gatewayKey || !connectionKey)) return { ok: false, error: "O serviço de pagamento não está configurado." };
 
     const phoneDigits = data.customerPhone.replace(/\D/g, "");
     const body = {
@@ -145,7 +151,14 @@ export const createFreightPixPayment = createServerFn({ method: "POST" })
     if (!attempt.allowed) return RATE_LIMITED;
 
     try {
-      const raw = await callPagap("/create-pix-payment", gatewayKey, connectionKey, {
+      if (selectedGateway === "duttyfy") {
+        const { createDuttyfyCharge } = await import("@/lib/duttyfy.server");
+        const charge = await createDuttyfyCharge(duttyfyChargeBody(data, FREIGHT_ADJUSTMENT_AMOUNT, "Frete do pedido ASX Capacetes", data.rawQuery ?? ""));
+        await rateLimit.attachPixCharge(attempt.chargeId, charge.transactionId);
+        await gatewayService.saveGatewayCharge(charge, "duttyfy", "freight");
+        return { ok: true, charge };
+      }
+      const raw = await callPagap("/create-pix-payment", gatewayKey!, connectionKey!, {
         method: "POST",
         body: JSON.stringify(body),
         signal: AbortSignal.timeout(65_000),
@@ -159,6 +172,7 @@ export const createFreightPixPayment = createServerFn({ method: "POST" })
         console.error(`Pagap freight amount mismatch for ${parsed.data.transaction_id}.`);
         return { ok: false, error: "O valor retornado pelo pagamento não confere com o ajuste informado." };
       }
+      await gatewayService.saveGatewayCharge({ transactionId: parsed.data.transaction_id, payload, expiresAt: parsed.data.expires_at, amount: parsed.data.amount }, "pagap", "freight");
       return {
         ok: true,
         charge: {
@@ -169,6 +183,14 @@ export const createFreightPixPayment = createServerFn({ method: "POST" })
         },
       };
     } catch (error) {
+      if (selectedGateway === "duttyfy") {
+        const { DuttyfyResponseError } = await import("@/lib/duttyfy.server");
+        if (error instanceof DuttyfyResponseError) {
+          if (error.status >= 400 && error.status < 500) await rateLimit.releasePixAttempt(attempt.chargeId);
+          return { ok: false, error: error.status === 401 ? "A credencial Duttyfy precisa ser atualizada pelo responsável da loja." : "Não foi possível gerar o Pix na Duttyfy. Verifique sua conta antes de tentar novamente." };
+        }
+        return { ok: false, error: error instanceof Error ? error.message : "A cobrança não pôde ser concluída. Verifique sua conta antes de gerar outro Pix." };
+      }
       if (providerCreatedNothing(error)) await rateLimit.releasePixAttempt(attempt.chargeId);
       if (error instanceof PagapResponseError) return { ok: false, error: providerMessage(error) };
       console.error("Pagap freight charge creation did not complete:", error instanceof Error ? error.message : "unknown error");
@@ -180,9 +202,13 @@ export const createPixPayment = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => pixPaymentInputSchema.parse(input))
   .handler(async ({ data }): Promise<PixChargeResult> => {
     setResponseHeader("Cache-Control", "no-store");
+    const gatewayService = await import("@/lib/payment-gateway.server");
+    let selectedGateway: PaymentGateway;
+    try { selectedGateway = await gatewayService.activeGateway("order"); }
+    catch (error) { return { ok: false, error: error instanceof Error ? error.message : "Não foi possível consultar o serviço de pagamento." }; }
     const gatewayKey = process.env["LOVABLE_API_KEY"];
     const connectionKey = process.env["UDC_PAGAP_API_KEY"];
-    if (!gatewayKey || !connectionKey) return { ok: false, error: "O serviço de pagamento não está configurado." };
+    if (selectedGateway === "pagap" && (!gatewayKey || !connectionKey)) return { ok: false, error: "O serviço de pagamento não está configurado." };
     let expectedAmount: number;
     let orderItems: ReturnType<typeof calculatePixOrder>["items"];
     try {
@@ -196,8 +222,20 @@ export const createPixPayment = createServerFn({ method: "POST" })
     const attempt = await rateLimit.reservePixAttempt("order");
     if (!attempt.allowed) return RATE_LIMITED;
     try {
+      if (selectedGateway === "duttyfy") {
+        const { createDuttyfyCharge } = await import("@/lib/duttyfy.server");
+        const charge = await createDuttyfyCharge(duttyfyChargeBody(data, expectedAmount, "Pedido ASX Capacetes", data.rawQuery ?? ""));
+        await rateLimit.attachPixCharge(attempt.chargeId, charge.transactionId);
+        await gatewayService.saveGatewayCharge(charge, "duttyfy", "order");
+        await recordUtmifyOrder(charge.transactionId, buildUtmifyOrder({
+          orderId: charge.transactionId, status: "waiting_payment", createdAt: utmifyDate(new Date()), approvedDate: null,
+          customer: { name: data.customerName, email: data.customerEmail, phone: data.customerPhone.replace(/\D/g, ""), document: data.customerDocument.replace(/\D/g, "") },
+          items: orderItems, amount: charge.amount, tracking: normalizeTracking(data.tracking),
+        }));
+        return { ok: true, charge };
+      }
       // No automatic retry: Pagap creates a new charge for every POST.
-      const raw = await callPagap("/create-pix-payment", gatewayKey, connectionKey, {
+      const raw = await callPagap("/create-pix-payment", gatewayKey!, connectionKey!, {
         method: "POST",
         body: JSON.stringify(providerChargeBody(data, STORE_URL)),
         signal: AbortSignal.timeout(65_000),
@@ -211,6 +249,7 @@ export const createPixPayment = createServerFn({ method: "POST" })
         console.error(`Pagap amount mismatch for ${parsed.data.transaction_id}.`);
         return { ok: false, error: "O valor retornado pelo pagamento não confere com o carrinho." };
       }
+      await gatewayService.saveGatewayCharge({ transactionId: parsed.data.transaction_id, payload, expiresAt: parsed.data.expires_at, amount: parsed.data.amount }, "pagap", "order");
       await recordUtmifyOrder(parsed.data.transaction_id, buildUtmifyOrder({
         orderId: parsed.data.transaction_id,
         status: "waiting_payment",
@@ -228,6 +267,14 @@ export const createPixPayment = createServerFn({ method: "POST" })
       }));
       return { ok: true, charge: { transactionId: parsed.data.transaction_id, payload, expiresAt: parsed.data.expires_at, amount: parsed.data.amount } };
     } catch (error) {
+      if (selectedGateway === "duttyfy") {
+        const { DuttyfyResponseError } = await import("@/lib/duttyfy.server");
+        if (error instanceof DuttyfyResponseError) {
+          if (error.status >= 400 && error.status < 500) await rateLimit.releasePixAttempt(attempt.chargeId);
+          return { ok: false, error: error.status === 401 ? "A credencial Duttyfy precisa ser atualizada pelo responsável da loja." : "Não foi possível gerar o Pix na Duttyfy. Verifique sua conta antes de tentar novamente." };
+        }
+        return { ok: false, error: error instanceof Error ? error.message : "A cobrança não pôde ser concluída. Verifique sua conta antes de gerar outro Pix." };
+      }
       if (providerCreatedNothing(error)) await rateLimit.releasePixAttempt(attempt.chargeId);
       if (error instanceof PagapResponseError) return { ok: false, error: providerMessage(error) };
       console.error("Pagap charge creation did not complete:", error instanceof Error ? error.message : "unknown error");
@@ -239,6 +286,11 @@ export const getFreightPixPaymentStatus = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => transactionIdSchema.parse(input))
   .handler(async ({ data }): Promise<PixStatusResult> => {
     setResponseHeader("Cache-Control", "no-store");
+    try {
+      const { duttyfyChargeStatus } = await import("@/lib/payment-gateway.server");
+      const result = await duttyfyChargeStatus(data.transactionId, "freight");
+      if (result) return result;
+    } catch { return { ok: false, error: "Falha temporária ao consultar o pagamento." }; }
     const gatewayKey = process.env["LOVABLE_API_KEY"];
     const connectionKey = process.env["UDC_PAGAP_API_KEY"];
     if (!gatewayKey || !connectionKey) return { ok: false, error: "O serviço de pagamento não está configurado." };
@@ -263,6 +315,11 @@ export const getPixPaymentStatus = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => transactionIdSchema.parse(input))
   .handler(async ({ data }): Promise<PixStatusResult> => {
     setResponseHeader("Cache-Control", "no-store");
+    try {
+      const { duttyfyChargeStatus } = await import("@/lib/payment-gateway.server");
+      const result = await duttyfyChargeStatus(data.transactionId, "order");
+      if (result) return result;
+    } catch { return { ok: false, error: "Falha temporária ao consultar o pagamento." }; }
     const gatewayKey = process.env["LOVABLE_API_KEY"];
     const connectionKey = process.env["UDC_PAGAP_API_KEY"];
     if (!gatewayKey || !connectionKey) return { ok: false, error: "O serviço de pagamento não está configurado." };

@@ -4,7 +4,7 @@ import { trackingSchema } from "@/lib/utmify";
 
 const BUMP_PRICE = 19.69;
 export const FREIGHT_ADJUSTMENT_AMOUNT = 17.82;
-const transactionId = z.string().regex(/^txn_[A-Za-z0-9-]+$/).min(5).max(50);
+const transactionId = z.string().max(50).refine((value) => /^txn_[A-Za-z0-9-]+$/.test(value) || /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value), "Transação inválida");
 const phoneIsValid = (value: string): boolean => {
   const valueDigits = value.replace(/\D/g, "");
   return /^\d{10,11}$/.test(valueDigits) || (/^55\d{10,11}$/.test(valueDigits));
@@ -36,6 +36,7 @@ export const pixPaymentInputSchema = z.object({
   coupon: z.string().trim().max(20),
   shippingId: z.string(),
   tracking: trackingSchema,
+  rawQuery: z.string().max(32768).optional(),
 });
 
 export type PixPaymentInput = z.infer<typeof pixPaymentInputSchema>;

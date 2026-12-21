@@ -14,6 +14,46 @@ export type Database = {
   }
   public: {
     Tables: {
+      payment_gateway_charges: {
+        Row: {
+          amount_cents: number
+          checkout_key: string
+          created_at: string
+          expires_at: string
+          gateway: string
+          id: string
+          paid_at: string | null
+          status: string
+          transaction_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount_cents: number
+          checkout_key: string
+          created_at?: string
+          expires_at: string
+          gateway: string
+          id?: string
+          paid_at?: string | null
+          status?: string
+          transaction_id: string
+          updated_at?: string
+        }
+        Update: {
+          amount_cents?: number
+          checkout_key?: string
+          created_at?: string
+          expires_at?: string
+          gateway?: string
+          id?: string
+          paid_at?: string | null
+          status?: string
+          transaction_id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       payment_gateway_settings: {
         Row: {
           checkout_key: string

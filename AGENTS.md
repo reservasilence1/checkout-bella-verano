@@ -37,3 +37,5 @@ use the editor.
 
 - Report each Pix charge to UTMify server-side (waiting_payment on creation, paid once Pagap confirms) using stored order rows in utmify_orders; UTMify failures never block checkout.
 - Every Pix creation reserves an attempt through the `pix_rate_limit_*` database functions (keyed by HMAC of the hosting-provided IP and of an HttpOnly visitor cookie) before calling Pagap, and counters reset only where Pagap's own status reports `paid`; the page only mirrors the server's answer, because a limit enforced in the browser can be bypassed.
+- Keep gateway administration in the password-only /painel module; verify the encrypted session and request origin in every management mutation, because a hidden page is not an authorization boundary.
+- Resolve the gateway per checkout from Cloud settings before creating a charge, and persist the original provider with each new transaction before returning it; never reroute existing Pix when settings change, and keep POST creation single-attempt until provider idempotency is documented.

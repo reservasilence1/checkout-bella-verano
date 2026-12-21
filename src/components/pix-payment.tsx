@@ -58,7 +58,7 @@ export function PixPayment({ charge, onBack, summary, onPaid }: PixPaymentProps)
   useEffect(() => {
     if (status !== "pending" || expired) return;
     void checkPayment();
-    const timer = window.setInterval(() => void checkPayment(), 2000);
+    const timer = window.setInterval(() => void checkPayment(), 5000);
     return () => window.clearInterval(timer);
   }, [checkPayment, expired, status]);
 

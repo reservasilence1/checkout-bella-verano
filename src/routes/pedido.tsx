@@ -177,6 +177,7 @@ function PedidoPage() {
           neighborhood: address.neighborhood,
           city: address.city,
           state: address.state,
+          rawQuery: window.location.search.replace(/^\?/, ""),
         },
       });
       if (result.ok) {
@@ -347,7 +348,7 @@ function PedidoPage() {
                   </div>
                   <div className="pedido-notice">
                     <ShieldCheck size={18} aria-hidden="true" />
-                    <span>A cobrança só será criada pela Pagap após você solicitar o Pix.</span>
+                    <span>A cobrança só será criada após você solicitar o Pix.</span>
                   </div>
                 </CardContent>
               </Card>
@@ -395,7 +396,7 @@ function PedidoPage() {
           <DialogHeader>
             <DialogTitle>{freightCharge ? "Pagamento do frete" : "Pagar frete adicional"}</DialogTitle>
             <DialogDescription>
-              Ajuste de frete de {money(FREIGHT_ADJUSTMENT_AMOUNT)}. Confira os dados para gerar uma cobrança Pix pela Pagap.
+              Ajuste de frete de {money(FREIGHT_ADJUSTMENT_AMOUNT)}. Confira os dados para gerar uma cobrança Pix.
             </DialogDescription>
           </DialogHeader>
 
@@ -410,7 +411,7 @@ function PedidoPage() {
                 <div className="pedido-pix-confirmed" role="status">
                   <CheckCircle2 size={34} aria-hidden="true" />
                   <strong>Pagamento confirmado</strong>
-                  <span>A Pagap confirmou o pagamento desta cobrança.</span>
+                  <span>O banco confirmou o pagamento desta cobrança.</span>
                 </div>
               ) : paymentStatus === "expired" || paymentStatus === "refunded" ? (
                 <div className="pedido-pix-message" role="status">
@@ -433,7 +434,7 @@ function PedidoPage() {
                     Copiar código Pix
                   </Button>
                   <p className="pedido-pix-copy-status" role="status" aria-live="polite">
-                    {copyStatus || "Aguardando confirmação da Pagap…"}
+                    {copyStatus || "Aguardando confirmação do banco…"}
                   </p>
                 </>
               )}

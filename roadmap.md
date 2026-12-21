@@ -15,4 +15,7 @@
 - [ ] Salvar seleção independente do gateway do checkout e do frete /pedido na Lovable Cloud.
 - [ ] Exibir Pagap conectada e Duttyfy aguardando integração, sem permitir ativação incompleta.
 - [ ] Verificar proteção, persistência e telas do painel sem gerar cobranças.
-- [ ] Integrar e testar Duttyfy — aguarda documentação da API e conexão segura da credencial.
+- [ ] Integrar Duttyfy e verificar com respostas simuladas — documentação recebida e credencial salva com segurança.
+- [ ] Confirmar pagamento real na Duttyfy — aguarda autorização e pagamento de um teste real.
+- [ ] Incluir contrato Duttyfy: centavos, consulta a cada 5 segundos, vínculo permanente da cobrança ao gateway e parâmetros da URL completos.
+- [x] Manter criação sem repetição automática enquanto a Duttyfy não garantir ausência de duplicidade — confirmado pelo proprietário.

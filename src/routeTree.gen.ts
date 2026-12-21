@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AsxRouteImport } from './routes/asx'
+import { Route as PainelRouteImport } from './routes/painel'
 import { Route as PedidoRouteImport } from './routes/pedido'
 import { Route as ApiPagapWebhookRouteImport } from './routes/api/pagap-webhook'
 
@@ -22,6 +23,11 @@ const IndexRoute = IndexRouteImport.update({
 const AsxRoute = AsxRouteImport.update({
   id: '/asx',
   path: '/asx',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PainelRoute = PainelRouteImport.update({
+  id: '/painel',
+  path: '/painel',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PedidoRoute = PedidoRouteImport.update({
@@ -38,12 +44,14 @@ const ApiPagapWebhookRoute = ApiPagapWebhookRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/asx': typeof AsxRoute
+  '/painel': typeof PainelRoute
   '/pedido': typeof PedidoRoute
   '/api/pagap-webhook': typeof ApiPagapWebhookRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/asx': typeof AsxRoute
+  '/painel': typeof PainelRoute
   '/pedido': typeof PedidoRoute
   '/api/pagap-webhook': typeof ApiPagapWebhookRoute
 }
@@ -51,20 +59,22 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/asx': typeof AsxRoute
+  '/painel': typeof PainelRoute
   '/pedido': typeof PedidoRoute
   '/api/pagap-webhook': typeof ApiPagapWebhookRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/asx' | '/pedido' | '/api/pagap-webhook'
+  fullPaths: '/' | '/asx' | '/painel' | '/pedido' | '/api/pagap-webhook'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/asx' | '/pedido' | '/api/pagap-webhook'
-  id: '__root__' | '/' | '/asx' | '/pedido' | '/api/pagap-webhook'
+  to: '/' | '/asx' | '/painel' | '/pedido' | '/api/pagap-webhook'
+  id: '__root__' | '/' | '/asx' | '/painel' | '/pedido' | '/api/pagap-webhook'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AsxRoute: typeof AsxRoute
+  PainelRoute: typeof PainelRoute
   PedidoRoute: typeof PedidoRoute
   ApiPagapWebhookRoute: typeof ApiPagapWebhookRoute
 }
@@ -83,6 +93,13 @@ declare module '@tanstack/react-router' {
       path: '/asx'
       fullPath: '/asx'
       preLoaderRoute: typeof AsxRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/painel': {
+      id: '/painel'
+      path: '/painel'
+      fullPath: '/painel'
+      preLoaderRoute: typeof PainelRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/pedido': {
@@ -105,6 +122,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AsxRoute: AsxRoute,
+  PainelRoute: PainelRoute,
   PedidoRoute: PedidoRoute,
   ApiPagapWebhookRoute: ApiPagapWebhookRoute,
 }
