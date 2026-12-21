@@ -14,6 +14,31 @@ export type Database = {
   }
   public: {
     Tables: {
+      payment_gateway_settings: {
+        Row: {
+          checkout_key: string
+          created_at: string
+          gateway: string
+          id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          checkout_key: string
+          created_at?: string
+          gateway?: string
+          id?: string
+          updated_at?: string
+        }
+        Update: {
+          checkout_key?: string
+          created_at?: string
+          gateway?: string
+          id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       pix_rate_limit_charges: {
         Row: {
           created_at: string

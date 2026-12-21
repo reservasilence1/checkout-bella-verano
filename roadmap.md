@@ -9,3 +9,10 @@
 - [ ] Verify confirmation after an actual completed PIX transfer — blocked: the real charges created remain pending; the paid-state presentation is covered by an automated test.
 - [ ] Restore order persistence, tracking, and the post-payment page — blocked: original order backend and post-payment page were not supplied.
 - [ ] Import existing orders — blocked: no data export supplied.
+
+# Painel de gateways
+- [ ] Criar /painel com acesso somente por senha e saída segura.
+- [ ] Salvar seleção independente do gateway do checkout e do frete /pedido na Lovable Cloud.
+- [ ] Exibir Pagap conectada e Duttyfy aguardando integração, sem permitir ativação incompleta.
+- [ ] Verificar proteção, persistência e telas do painel sem gerar cobranças.
+- [ ] Integrar e testar Duttyfy — aguarda documentação da API e conexão segura da credencial.
