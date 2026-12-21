@@ -101,16 +101,31 @@ export async function releasePixAttempt(chargeId: string | null): Promise<void> 
 /** Links the reserved attempt to the charge the provider created. */
 export async function attachPixCharge(chargeId: string | null, transactionId: string): Promise<void> {
   if (!chargeId) return;
-  try {
-    const { error } = await supabaseAdmin
-      .from("pix_rate_limit_charges")
-      .update({ transaction_id: transactionId, status: "pending", updated_at: new Date().toISOString() })
-      .eq("id", chargeId)
-      .eq("status", "reserved");
-    if (error) throw new Error(error.message);
-  } catch (error) {
-    logFailure("Could not record the charge", error);
+  // Without this link a later payment cannot free the limit, so one transient failure is retried.
+  for (const attempt of [1, 2]) {
+    try {
+      const { error } = await supabaseAdmin
+        .from("pix_rate_limit_charges")
+        .update({ transaction_id: transactionId, status: "pending", updated_at: new Date().toISOString() })
+        .eq("id", chargeId)
+        .eq("status", "reserved");
+      if (error) throw new Error(error.message);
+      return;
+    } catch (error) {
+      logFailure(`Could not record charge ${transactionId} (attempt ${attempt})`, error);
+    }
   }
+}
+
+/** True while a tracked charge still waits for its paid confirmation to be recorded. */
+export async function isPixChargePending(transactionId: string): Promise<boolean> {
+  const { data, error } = await supabaseAdmin
+    .from("pix_rate_limit_charges")
+    .select("status")
+    .eq("transaction_id", transactionId)
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  return data?.status === "pending";
 }
 
 /** True when this transaction was created through the checkout's limiter. */
