@@ -43,7 +43,7 @@ function GatewayPanel() {
   const signOut = useMutation({ mutationFn: logout, retry: false, onSuccess: async () => {
     queryClient.setQueryData(PANEL_KEY, { unlocked: false, configured: true }); setNotice(""); await refresh();
   } });
-  const switchGateway = useMutation({ mutationFn: activate, retry: false, onSuccess: async (_result, variables) => {
+  const switchGateway = useMutation({ mutationFn: (input: { data: { checkout: CheckoutKey; gateway: PaymentGateway } }) => activate(input), retry: false, onSuccess: async (_result, variables) => {
     setNotice(`${variables.data.gateway === "pagap" ? "Pagap" : "Duttyfy"} ativada para ${variables.data.checkout === "order" ? "o checkout principal" : "o frete do /pedido"}.`);
     await refresh();
   }, onError: () => { void refresh(); } });

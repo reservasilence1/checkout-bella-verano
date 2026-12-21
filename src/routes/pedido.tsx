@@ -136,20 +136,29 @@ function PedidoPage() {
   useEffect(() => {
     if (!freightCharge || !freightDialogOpen || paymentStatus !== "pending") return;
     let active = true;
+    let inFlight = false;
     const transactionId = freightCharge.transactionId;
     const checkStatus = async () => {
+      if (inFlight || !active) return;
+      inFlight = true;
       try {
         const result = await fetchFreightStatus({ data: { transactionId } });
         if (active && result.ok) setPaymentStatus(result.status);
       } catch {
         // A falha temporária não confirma nem altera o pagamento.
-      }
+      } finally { inFlight = false; }
     };
     void checkStatus();
     const interval = window.setInterval(() => void checkStatus(), 5000);
+    const expiration = window.setTimeout(() => {
+      active = false;
+      window.clearInterval(interval);
+      setPaymentStatus("expired");
+    }, Math.max(0, Date.parse(freightCharge.expiresAt) - Date.now()));
     return () => {
       active = false;
       window.clearInterval(interval);
+      window.clearTimeout(expiration);
     };
   }, [fetchFreightStatus, freightCharge, freightDialogOpen, paymentStatus]);
 
