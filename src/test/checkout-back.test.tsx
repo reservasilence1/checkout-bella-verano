@@ -10,6 +10,7 @@ import { Storefront } from "@/routes/index";
 vi.mock("@/lib/pix-payment.functions", () => ({
   createPixPayment: vi.fn(),
   getPixPaymentStatus: vi.fn(),
+  getPixRateLimit: vi.fn().mockResolvedValue({ limit: 3, used: 0, blocked: false }),
 }));
 vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
 

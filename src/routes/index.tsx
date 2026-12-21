@@ -1,12 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { createContext, useContext, useEffect, useRef, useState, type ChangeEvent, type FormEvent, type MouseEvent, type UIEvent } from "react";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Button } from "@/components/ui/button";
 import { Trash2 } from "lucide-react";
 import { PixPayment } from "@/components/pix-payment";
 import { CheckoutPaymentMethods } from "@/components/checkout-payment-methods";
-import { createPixPayment } from "@/lib/pix-payment.functions";
+import { createPixPayment, getPixRateLimit } from "@/lib/pix-payment.functions";
+import { PIX_RATE_LIMIT, PIX_RATE_LIMIT_QUERY_KEY, type PixRateLimitState } from "@/lib/pix-rate-limit";
+import { PixLimitNotice } from "@/components/pix-limit-notice";
 import { orderPageUrl, PAID_CEP_STORAGE_KEY } from "@/lib/order-redirect";
 import { pixChargeSchema, validatePixSubmission, type PixCharge, type PixPaymentInput } from "@/lib/pix-payment";
 import storeAvatar from "@/assets/branding/asx-logo.png.asset.json";
@@ -159,7 +161,11 @@ function useStore(){
  function onFieldBlur(e:ChangeEvent<HTMLInputElement>){if(e.target.id==="cep")requestCep(e.target.value);}
  function validateIdentity():boolean{const next:Record<string,string>={};if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fields['email']??""))next['email']="E-mail inválido.";if(digits(fields['phone']??"").length<10)next['phone']="Telefone incompleto.";if(!(fields['name']??"").trim())next['name']="Informe o nome.";if(!validCpf(fields['cpf']??""))next['cpf']="CPF inválido. Verifique os números digitados.";setErrors(next);return Object.keys(next).length===0;}
  const createCharge=useServerFn(createPixPayment);const paymentLock=useRef(false);
- const payment=useMutation({retry:false,mutationFn:(input:PixPaymentInput)=>createCharge({data:input}),onSuccess:(result)=>{if(result.ok){captureTracking();setCharge(result.charge);sessionStorage.setItem("soarfly.pix-charge",JSON.stringify(result.charge));sessionStorage.setItem(PAID_CEP_STORAGE_KEY,digits(fieldsRef.current["cep"]??""));sessionStorage.setItem("soarfly.pix-lead",JSON.stringify(fieldsRef.current));setFormError("");setStep(3);}else setFormError(result.error);},onError:()=>setFormError("Não foi possível gerar o Pix. Revise os dados informados; se estiverem corretos, verifique sua conta Pagap antes de tentar novamente."),onSettled:()=>{paymentLock.current=false;}});
+ // The server decides the limit; this only mirrors it so the button is blocked before a new attempt.
+ const queryClient=useQueryClient();const fetchRateLimit=useServerFn(getPixRateLimit);
+ const rateLimit=useQuery({queryKey:PIX_RATE_LIMIT_QUERY_KEY,queryFn:()=>fetchRateLimit(),retry:false,staleTime:0});
+ const pixBlocked=rateLimit.data?.blocked===true;
+ const payment=useMutation({retry:false,mutationFn:(input:PixPaymentInput)=>createCharge({data:input}),onSuccess:(result)=>{if(result.ok){captureTracking();setCharge(result.charge);sessionStorage.setItem("soarfly.pix-charge",JSON.stringify(result.charge));sessionStorage.setItem(PAID_CEP_STORAGE_KEY,digits(fieldsRef.current["cep"]??""));sessionStorage.setItem("soarfly.pix-lead",JSON.stringify(fieldsRef.current));setFormError("");setStep(3);void queryClient.invalidateQueries({queryKey:PIX_RATE_LIMIT_QUERY_KEY});}else if(result.code==="rate_limited"){setFormError("");queryClient.setQueryData<PixRateLimitState>(PIX_RATE_LIMIT_QUERY_KEY,{limit:PIX_RATE_LIMIT,used:PIX_RATE_LIMIT,blocked:true});}else setFormError(result.error);},onError:()=>setFormError("Não foi possível gerar o Pix. Revise os dados informados; se estiverem corretos, verifique sua conta Pagap antes de tentar novamente."),onSettled:()=>{paymentLock.current=false;}});
  useEffect(()=>{captureTracking();},[]);
  useEffect(()=>{try{const params=new URLSearchParams(window.location.search);if(selectedItems.length||parseHelmetOrderItems(params.get("itens")??params.get("items")).length){sessionStorage.removeItem("soarfly.pix-charge");return;}const saved=sessionStorage.getItem("soarfly.pix-charge");if(!saved)return;const parsed=pixChargeSchema.safeParse(JSON.parse(saved));if(parsed.success){setCharge(parsed.data);setStep(3);}else sessionStorage.removeItem("soarfly.pix-charge");}catch{sessionStorage.removeItem("soarfly.pix-charge");}},[selectedItems.length]);
  // After Pagap confirms the payment, hand the delivery CEP to /pedido through the URL.
@@ -169,6 +175,7 @@ function useStore(){
   e.preventDefault();
   if(e.currentTarget.id==="omo-chat-form"){if(chatInput.trim())reply(chatInput);setChatInput("");return;}
 
+  if(pixBlocked)return;
   const tracking = captureTracking();
   if(!validateIdentity()){setStep(1);return;}
   const next:Record<string,string>={};
@@ -242,7 +249,7 @@ function useStore(){
   if(!selectedItems.length&&!inCart&&extras.every(item=>item.id===id))window.location.assign(STORE_HOME_URL);
  }
 
- return {changeItemQty,panel,setPanel,kitId,kit,pick,qty,inCart,coupon,shopQty,jacketSize,jacketSizeOpen,shopOpen,shopTab,category,search,setSearch,saved,following,live,step,setStep,shipping,fields,errors,formError,charge,payment,backFromPayment,goToOrderPage,photo,gallery,galleryRef,shellRef,chatInput,setChatInput,chatMenu,messages,extras,count,total,clock,cep,onFieldChange,onFieldBlur,onSubmit,onGalleryScroll,onClick,reviewFilter,reviewPage,helpful,selectedItems};
+ return {changeItemQty,panel,setPanel,kitId,kit,pick,qty,inCart,coupon,shopQty,jacketSize,jacketSizeOpen,shopOpen,shopTab,category,search,setSearch,saved,following,live,step,setStep,shipping,fields,errors,formError,pixBlocked,charge,payment,backFromPayment,goToOrderPage,photo,gallery,galleryRef,shellRef,chatInput,setChatInput,chatMenu,messages,extras,count,total,clock,cep,onFieldChange,onFieldBlur,onSubmit,onGalleryScroll,onClick,reviewFilter,reviewPage,helpful,selectedItems};
 }
 type StoreState=ReturnType<typeof useStore>;
 const StoreContext=createContext<StoreState|null>(null);
@@ -2691,7 +2698,9 @@ function SourceMarkup(){const ctx=useStoreContext();return (<><div id="photo-she
 
 <p id="form-error" className={"ttc-api"}>{ctx.formError}</p>
 
-<Button id="pay-btn" type="submit" className={"tt-btn"} variant={"source"} size={"source"} disabled={ctx.payment.isPending}>{ctx.payment.isPending?"GERANDO PIX…":"IR PARA O PAGAMENTO"}</Button>
+{ctx.pixBlocked&&<PixLimitNotice />}
+
+<Button id="pay-btn" type="submit" className={"tt-btn"} variant={"source"} size={"source"} disabled={ctx.payment.isPending||ctx.pixBlocked}>{ctx.payment.isPending?"GERANDO PIX…":"IR PARA O PAGAMENTO"}</Button>
 
 <Button type="button" data-ck-back="1" className={"ttc-ghost"} variant={"source"} size={"source"}>{"Voltar"}</Button>
 

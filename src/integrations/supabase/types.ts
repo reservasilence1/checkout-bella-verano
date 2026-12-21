@@ -14,6 +14,105 @@ export type Database = {
   }
   public: {
     Tables: {
+      pix_rate_limit_charges: {
+        Row: {
+          created_at: string
+          id: string
+          ip_hash: string | null
+          kind: string
+          paid_at: string | null
+          status: string
+          transaction_id: string | null
+          updated_at: string
+          visitor_hash: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          ip_hash?: string | null
+          kind: string
+          paid_at?: string | null
+          status?: string
+          transaction_id?: string | null
+          updated_at?: string
+          visitor_hash: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          ip_hash?: string | null
+          kind?: string
+          paid_at?: string | null
+          status?: string
+          transaction_id?: string | null
+          updated_at?: string
+          visitor_hash?: string
+        }
+        Relationships: []
+      }
+      pix_rate_limit_resets: {
+        Row: {
+          created_at: string
+          id: string
+          key_hash: string
+          key_type: string
+          previous_count: number
+          transaction_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          key_hash: string
+          key_type: string
+          previous_count: number
+          transaction_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          key_hash?: string
+          key_type?: string
+          previous_count?: number
+          transaction_id?: string
+        }
+        Relationships: []
+      }
+      pix_rate_limits: {
+        Row: {
+          created_at: string
+          generated_count: number
+          id: string
+          key_hash: string
+          key_type: string
+          last_generated_at: string | null
+          last_paid_at: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          generated_count?: number
+          id?: string
+          key_hash: string
+          key_type: string
+          last_generated_at?: string | null
+          last_paid_at?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          generated_count?: number
+          id?: string
+          key_hash?: string
+          key_type?: string
+          last_generated_at?: string | null
+          last_paid_at?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       utmify_orders: {
         Row: {
           created_at: string
@@ -47,7 +146,23 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      pix_rate_limit_confirm_paid: {
+        Args: { p_paid_at: string; p_transaction_id: string }
+        Returns: boolean
+      }
+      pix_rate_limit_release: {
+        Args: { p_charge_id: string }
+        Returns: boolean
+      }
+      pix_rate_limit_reserve: {
+        Args: {
+          p_ip_hash: string
+          p_kind: string
+          p_limit: number
+          p_visitor_hash: string
+        }
+        Returns: Json
+      }
     }
     Enums: {
       [_ in never]: never

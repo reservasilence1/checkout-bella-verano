@@ -71,7 +71,8 @@ export const Route = createFileRoute("/api/pagap-webhook")({
             console.error("[UTMIFY INTEGRATION] Could not find stored order:", error.message);
             return Response.json({ error: "Order lookup failed." }, { status: 503 });
           }
-          if (!order) {
+          const { confirmPixChargePaid, isTrackedPixCharge } = await import("@/lib/pix-rate-limit.server");
+          if (!order && !(await isTrackedPixCharge(id.data.transactionId))) {
             console.error("[UTMIFY INTEGRATION] Webhook received for an unknown order.");
             return Response.json({ error: "Order not found." }, { status: 404 });
           }
@@ -81,6 +82,12 @@ export const Route = createFileRoute("/api/pagap-webhook")({
             console.warn("[UTMIFY INTEGRATION] Pagap has not confirmed this payment yet.");
             return Response.json({ error: "Payment is not confirmed by Pagap." }, { status: 503 });
           }
+
+          // Pagap confirmed the payment: free the payer's Pix limit. A repeated notification
+          // finds the charge already marked paid and does not reset anything again.
+          const limitReset = await confirmPixChargePaid(id.data.transactionId, transaction.paid_at ?? null);
+          // Charges without a stored order (the freight adjustment) have nothing to report.
+          if (!order) return Response.json({ received: true, limitReset });
 
           const reported = await reportUtmifyPaidOrder(
             id.data.transactionId,

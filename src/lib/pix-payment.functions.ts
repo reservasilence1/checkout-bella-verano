@@ -14,6 +14,7 @@ import {
   type PixChargeResult,
   type PixStatusResult,
 } from "@/lib/pix-payment";
+import { PIX_RATE_LIMIT_MESSAGE, type PixRateLimitState } from "@/lib/pix-rate-limit";
 import { buildUtmifyOrder, normalizeTracking, utmifyDate } from "@/lib/utmify";
 
 const GATEWAY_URL = "https://connector-gateway.lovable.dev/udc_pagap";
@@ -78,6 +79,24 @@ async function reportUtmifyPaid(transactionId: string, paidAt: string | null, am
   await reportUtmifyPaidOrder(transactionId, paidAt, amount);
 }
 
+/** Frees the visitor's Pix limit once Pagap itself reports the charge as paid. */
+async function releaseLimitAfterPayment(transactionId: string, paidAt: string | null): Promise<void> {
+  const { confirmPixChargePaid } = await import("@/lib/pix-rate-limit.server");
+  await confirmPixChargePaid(transactionId, paidAt);
+}
+
+const RATE_LIMITED: PixChargeResult = { ok: false, error: PIX_RATE_LIMIT_MESSAGE, code: "rate_limited" };
+
+/** A refusal below 500 means the provider rejected the request and created no charge. */
+const providerCreatedNothing = (error: unknown): boolean => error instanceof PagapResponseError && error.status < 500;
+
+/** Lets the checkout show the block before the visitor tries to create a charge. */
+export const getPixRateLimit = createServerFn({ method: "POST" }).handler(async (): Promise<PixRateLimitState> => {
+  setResponseHeader("Cache-Control", "no-store");
+  const { readPixRateLimit } = await import("@/lib/pix-rate-limit.server");
+  return readPixRateLimit();
+});
+
 const freightPixPaymentInputSchema = z.object({
   customerName: z.string().trim().min(3).max(100),
   customerDocument: z.string().refine(validCpf, "CPF inválido"),
@@ -121,6 +140,10 @@ export const createFreightPixPayment = createServerFn({ method: "POST" })
       site_url: STORE_URL,
     };
 
+    const rateLimit = await import("@/lib/pix-rate-limit.server");
+    const attempt = await rateLimit.reservePixAttempt("freight");
+    if (!attempt.allowed) return RATE_LIMITED;
+
     try {
       const raw = await callPagap("/create-pix-payment", gatewayKey, connectionKey, {
         method: "POST",
@@ -129,6 +152,7 @@ export const createFreightPixPayment = createServerFn({ method: "POST" })
       });
       const parsed = pagapChargeSchema.safeParse(raw);
       if (!parsed.success) return { ok: false, error: "A resposta do pagamento está incompleta. Verifique sua conta Pagap antes de tentar novamente." };
+      await rateLimit.attachPixCharge(attempt.chargeId, parsed.data.transaction_id);
       const payload = parsed.data.pix_copy_paste ?? parsed.data.pix_qrcode ?? "";
       if (!isPayablePixPayload(payload)) return { ok: false, error: "A Pagap não retornou um código Pix válido." };
       if (Math.abs(parsed.data.amount - FREIGHT_ADJUSTMENT_AMOUNT) > 0.001) {
@@ -145,6 +169,7 @@ export const createFreightPixPayment = createServerFn({ method: "POST" })
         },
       };
     } catch (error) {
+      if (providerCreatedNothing(error)) await rateLimit.releasePixAttempt(attempt.chargeId);
       if (error instanceof PagapResponseError) return { ok: false, error: providerMessage(error) };
       console.error("Pagap freight charge creation did not complete:", error instanceof Error ? error.message : "unknown error");
       return { ok: false, error: "A Pagap não respondeu. Verifique sua conta antes de tentar gerar outra cobrança." };
@@ -167,6 +192,9 @@ export const createPixPayment = createServerFn({ method: "POST" })
     } catch (error) {
       return { ok: false, error: error instanceof Error ? error.message : "Não foi possível calcular o pedido." };
     }
+    const rateLimit = await import("@/lib/pix-rate-limit.server");
+    const attempt = await rateLimit.reservePixAttempt("order");
+    if (!attempt.allowed) return RATE_LIMITED;
     try {
       // No automatic retry: Pagap creates a new charge for every POST.
       const raw = await callPagap("/create-pix-payment", gatewayKey, connectionKey, {
@@ -176,6 +204,7 @@ export const createPixPayment = createServerFn({ method: "POST" })
       });
       const parsed = pagapChargeSchema.safeParse(raw);
       if (!parsed.success) return { ok: false, error: "A resposta do pagamento está incompleta. Não tente novamente antes de verificar sua conta Pagap." };
+      await rateLimit.attachPixCharge(attempt.chargeId, parsed.data.transaction_id);
       const payload = parsed.data.pix_copy_paste ?? parsed.data.pix_qrcode ?? "";
       if (!isPayablePixPayload(payload)) return { ok: false, error: "A Pagap não retornou um código Pix válido." };
       if (Math.abs(parsed.data.amount - expectedAmount) > 0.001) {
@@ -199,6 +228,7 @@ export const createPixPayment = createServerFn({ method: "POST" })
       }));
       return { ok: true, charge: { transactionId: parsed.data.transaction_id, payload, expiresAt: parsed.data.expires_at, amount: parsed.data.amount } };
     } catch (error) {
+      if (providerCreatedNothing(error)) await rateLimit.releasePixAttempt(attempt.chargeId);
       if (error instanceof PagapResponseError) return { ok: false, error: providerMessage(error) };
       console.error("Pagap charge creation did not complete:", error instanceof Error ? error.message : "unknown error");
       return { ok: false, error: "A Pagap não respondeu. Como cada tentativa pode criar uma cobrança, verifique sua conta Pagap antes de tentar novamente." };
@@ -221,6 +251,7 @@ export const getFreightPixPaymentStatus = createServerFn({ method: "POST" })
       if (!parsed.success || parsed.data.transaction_id !== data.transactionId) {
         return { ok: false, error: "Não foi possível confirmar o status desta cobrança." };
       }
+      if (parsed.data.status === "paid") await releaseLimitAfterPayment(data.transactionId, parsed.data.paid_at ?? null);
       return { ok: true, status: parsed.data.status, amount: parsed.data.amount, paidAt: parsed.data.paid_at ?? null };
     } catch (error) {
       if (error instanceof PagapResponseError) return { ok: false, error: providerMessage(error) };
@@ -242,7 +273,10 @@ export const getPixPaymentStatus = createServerFn({ method: "POST" })
       });
       const parsed = pagapStatusSchema.safeParse(raw);
       if (!parsed.success || parsed.data.transaction_id !== data.transactionId) return { ok: false, error: "Não foi possível confirmar o status desta cobrança." };
-      if (parsed.data.status === "paid") await reportUtmifyPaid(data.transactionId, parsed.data.paid_at ?? null, parsed.data.amount);
+      if (parsed.data.status === "paid") {
+        await releaseLimitAfterPayment(data.transactionId, parsed.data.paid_at ?? null);
+        await reportUtmifyPaid(data.transactionId, parsed.data.paid_at ?? null, parsed.data.amount);
+      }
       return { ok: true, status: parsed.data.status, amount: parsed.data.amount, paidAt: parsed.data.paid_at ?? null };
     } catch (error) {
       if (error instanceof PagapResponseError) return { ok: false, error: providerMessage(error) };

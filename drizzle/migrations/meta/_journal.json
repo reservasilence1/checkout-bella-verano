@@ -1,5 +1,13 @@
 {
   "version": "7",
   "dialect": "postgresql",
-  "entries": []
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1797832444120,
+      "tag": "0000_create_pix_rate_limit",
+      "breakpoints": true
+    }
+  ]
 }

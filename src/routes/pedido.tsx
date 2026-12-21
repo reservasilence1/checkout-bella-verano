@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { createFileRoute } from "@tanstack/react-router";
 import { QRCodeSVG } from "qrcode.react";
@@ -8,7 +9,9 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { FREIGHT_ADJUSTMENT_AMOUNT, type PixCharge, type PixPaymentStatus } from "@/lib/pix-payment";
-import { createFreightPixPayment, getFreightPixPaymentStatus } from "@/lib/pix-payment.functions";
+import { createFreightPixPayment, getFreightPixPaymentStatus, getPixRateLimit } from "@/lib/pix-payment.functions";
+import { PIX_RATE_LIMIT, PIX_RATE_LIMIT_QUERY_KEY, type PixRateLimitState } from "@/lib/pix-rate-limit";
+import { PixLimitNotice } from "@/components/pix-limit-notice";
 import storeAvatar from "@/assets/branding/asx-logo.png.asset.json";
 import { lookupCep, type CepAddress } from "@/lib/cep";
 import { money } from "@/lib/storefront-data";
@@ -64,6 +67,11 @@ function PedidoPage() {
   });
   const createFreightCharge = useServerFn(createFreightPixPayment);
   const fetchFreightStatus = useServerFn(getFreightPixPaymentStatus);
+  // The server enforces the limit; this mirrors it so the button is blocked before a new attempt.
+  const queryClient = useQueryClient();
+  const fetchRateLimit = useServerFn(getPixRateLimit);
+  const rateLimit = useQuery({ queryKey: PIX_RATE_LIMIT_QUERY_KEY, queryFn: () => fetchRateLimit(), retry: false, staleTime: 0 });
+  const pixBlocked = rateLimit.data?.blocked === true;
 
   useEffect(() => {
     let mounted = true;
@@ -147,7 +155,7 @@ function PedidoPage() {
 
   async function submitFreightPayment(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!address) return;
+    if (!address || pixBlocked) return;
     if (!address.street || !address.neighborhood || !address.city || !address.state) {
       setPaymentError("A consulta do CEP não retornou todos os dados necessários para gerar a cobrança. Confira o endereço antes de prosseguir.");
       return;
@@ -175,6 +183,9 @@ function PedidoPage() {
         setFreightCharge(result.charge);
         setPaymentStatus("pending");
         setCopyStatus("");
+        void queryClient.invalidateQueries({ queryKey: PIX_RATE_LIMIT_QUERY_KEY });
+      } else if (result.code === "rate_limited") {
+        queryClient.setQueryData<PixRateLimitState>(PIX_RATE_LIMIT_QUERY_KEY, { limit: PIX_RATE_LIMIT, used: PIX_RATE_LIMIT, blocked: true });
       } else {
         setPaymentError(result.error);
       }
@@ -465,7 +476,9 @@ function PedidoPage() {
 
               {paymentError && <p className="pedido-payment-error" role="alert">{paymentError}</p>}
 
-              <Button type="submit" className="pedido-payment-submit" disabled={paymentLoading}>
+              {pixBlocked && <PixLimitNotice />}
+
+              <Button type="submit" className="pedido-payment-submit" disabled={paymentLoading || pixBlocked}>
                 {paymentLoading ? "Gerando Pix…" : `Gerar Pix de ${money(FREIGHT_ADJUSTMENT_AMOUNT)}`}
               </Button>
             </form>

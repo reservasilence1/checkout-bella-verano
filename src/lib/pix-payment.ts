@@ -96,7 +96,7 @@ export const pixChargeSchema = z.object({
 });
 export type PixCharge = z.infer<typeof pixChargeSchema>;
 export interface PixChargeSuccess { ok: true; charge: PixCharge }
-export interface PixOperationFailure { ok: false; error: string }
+export interface PixOperationFailure { ok: false; error: string; code?: "rate_limited" }
 export type PixChargeResult = PixChargeSuccess | PixOperationFailure;
 export interface PixStatusSuccess { ok: true; status: PixPaymentStatus; amount: number; paidAt: string | null }
 export type PixStatusResult = PixStatusSuccess | PixOperationFailure;

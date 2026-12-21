@@ -8,6 +8,7 @@ const mocks = vi.hoisted(() => ({ createPixPayment: vi.fn() }));
 vi.mock("@/lib/pix-payment.functions", () => ({
   createPixPayment: mocks.createPixPayment,
   getPixPaymentStatus: vi.fn(),
+  getPixRateLimit: vi.fn().mockResolvedValue({ limit: 3, used: 0, blocked: false }),
 }));
 vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
 

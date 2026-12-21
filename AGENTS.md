@@ -36,3 +36,4 @@ use the editor.
 - Pass the existing checkout summary into the payment presentation and scope payment styling to its wrapper, so cart totals stay shared and earlier checkout steps remain unchanged.
 
 - Report each Pix charge to UTMify server-side (waiting_payment on creation, paid once Pagap confirms) using stored order rows in utmify_orders; UTMify failures never block checkout.
+- Every Pix creation reserves an attempt through the `pix_rate_limit_*` database functions (keyed by HMAC of the hosting-provided IP and of an HttpOnly visitor cookie) before calling Pagap, and counters reset only where Pagap's own status reports `paid`; the page only mirrors the server's answer, because a limit enforced in the browser can be bypassed.
