@@ -19,7 +19,7 @@ import { duttyfyChargeBody, type PaymentGateway } from "@/lib/payment-gateways";
 import { buildUtmifyOrder, normalizeTracking, utmifyDate } from "@/lib/utmify";
 
 const GATEWAY_URL = "https://connector-gateway.lovable.dev/udc_pagap";
-const STORE_URL = "https://kitferramenta4.lovable.app";
+const STORE_URL = "https://asxcapacetes.site/asx";
 
 class PagapResponseError extends Error {
   constructor(readonly status: number, readonly providerBody: string) {
