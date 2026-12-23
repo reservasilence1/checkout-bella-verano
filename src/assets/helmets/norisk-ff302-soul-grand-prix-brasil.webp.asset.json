@@ -1,11 +1,11 @@
 {
-  "version": 1,
   "asset_id": "ccbb76d0-7ed7-4ad2-8788-19886b276c19",
-  "project_id": "2d5bf54c-37fd-4a66-8b85-adccad592a5c",
-  "url": "/__l5e/assets-v1/ccbb76d0-7ed7-4ad2-8788-19886b276c19/norisk-ff302-soul-grand-prix-brasil.webp",
-  "r2_key": "a/v1/2d5bf54c-37fd-4a66-8b85-adccad592a5c/ccbb76d0-7ed7-4ad2-8788-19886b276c19/norisk-ff302-soul-grand-prix-brasil.webp",
-  "original_filename": "norisk-ff302-soul-grand-prix-brasil.webp",
-  "size": 76278,
   "content_type": "image/webp",
-  "created_at": "2026-12-15T05:38:04Z"
+  "created_at": "2026-12-15T05:38:04Z",
+  "original_filename": "norisk-ff302-soul-grand-prix-brasil.webp",
+  "project_id": "08d6961a-6c08-4054-9193-532dea9d0b4b",
+  "r2_key": "a/v1/08d6961a-6c08-4054-9193-532dea9d0b4b/ccbb76d0-7ed7-4ad2-8788-19886b276c19/norisk-ff302-soul-grand-prix-brasil.webp",
+  "size": 76278,
+  "url": "/__l5e/assets-v1/ccbb76d0-7ed7-4ad2-8788-19886b276c19/norisk-ff302-soul-grand-prix-brasil.webp",
+  "version": 1
 }

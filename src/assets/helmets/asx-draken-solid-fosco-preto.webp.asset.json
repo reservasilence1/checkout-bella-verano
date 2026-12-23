@@ -1,11 +1,11 @@
 {
-  "version": 1,
   "asset_id": "c89fd4e8-72db-4968-9a0f-9be276d17b95",
-  "project_id": "2d5bf54c-37fd-4a66-8b85-adccad592a5c",
-  "url": "/__l5e/assets-v1/c89fd4e8-72db-4968-9a0f-9be276d17b95/asx-draken-solid-fosco-preto.webp",
-  "r2_key": "a/v1/2d5bf54c-37fd-4a66-8b85-adccad592a5c/c89fd4e8-72db-4968-9a0f-9be276d17b95/asx-draken-solid-fosco-preto.webp",
-  "original_filename": "asx-draken-solid-fosco-preto.webp",
-  "size": 34772,
   "content_type": "image/webp",
-  "created_at": "2026-12-19T02:28:32Z"
+  "created_at": "2026-12-19T02:28:32Z",
+  "original_filename": "asx-draken-solid-fosco-preto.webp",
+  "project_id": "08d6961a-6c08-4054-9193-532dea9d0b4b",
+  "r2_key": "a/v1/08d6961a-6c08-4054-9193-532dea9d0b4b/c89fd4e8-72db-4968-9a0f-9be276d17b95/asx-draken-solid-fosco-preto.webp",
+  "size": 34772,
+  "url": "/__l5e/assets-v1/c89fd4e8-72db-4968-9a0f-9be276d17b95/asx-draken-solid-fosco-preto.webp",
+  "version": 1
 }

@@ -1,11 +1,11 @@
 {
-  "version": 1,
   "asset_id": "cf1029ad-4480-4ce1-80ea-2e83a42ea3a1",
-  "project_id": "2d5bf54c-37fd-4a66-8b85-adccad592a5c",
-  "url": "/__l5e/assets-v1/cf1029ad-4480-4ce1-80ea-2e83a42ea3a1/asx-city-solid-preto-grafite.webp",
-  "r2_key": "a/v1/2d5bf54c-37fd-4a66-8b85-adccad592a5c/cf1029ad-4480-4ce1-80ea-2e83a42ea3a1/asx-city-solid-preto-grafite.webp",
-  "original_filename": "asx-city-solid-preto-grafite.webp",
-  "size": 12916,
   "content_type": "image/webp",
-  "created_at": "2026-12-19T02:31:59Z"
+  "created_at": "2026-12-19T02:31:59Z",
+  "original_filename": "asx-city-solid-preto-grafite.webp",
+  "project_id": "08d6961a-6c08-4054-9193-532dea9d0b4b",
+  "r2_key": "a/v1/08d6961a-6c08-4054-9193-532dea9d0b4b/cf1029ad-4480-4ce1-80ea-2e83a42ea3a1/asx-city-solid-preto-grafite.webp",
+  "size": 12916,
+  "url": "/__l5e/assets-v1/cf1029ad-4480-4ce1-80ea-2e83a42ea3a1/asx-city-solid-preto-grafite.webp",
+  "version": 1
 }

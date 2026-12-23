@@ -1,11 +1,11 @@
 {
-  "version": 1,
   "asset_id": "be9a4604-2277-4c05-8db5-a4e2d32dcdf7",
-  "project_id": "2d5bf54c-37fd-4a66-8b85-adccad592a5c",
-  "url": "/__l5e/assets-v1/be9a4604-2277-4c05-8db5-a4e2d32dcdf7/asx-city-sv-solid-brilho-branco.webp",
-  "r2_key": "a/v1/2d5bf54c-37fd-4a66-8b85-adccad592a5c/be9a4604-2277-4c05-8db5-a4e2d32dcdf7/asx-city-sv-solid-brilho-branco.webp",
-  "original_filename": "asx-city-sv-solid-brilho-branco.webp",
-  "size": 64310,
   "content_type": "image/webp",
-  "created_at": "2026-12-19T02:31:59Z"
+  "created_at": "2026-12-19T02:31:59Z",
+  "original_filename": "asx-city-sv-solid-brilho-branco.webp",
+  "project_id": "08d6961a-6c08-4054-9193-532dea9d0b4b",
+  "r2_key": "a/v1/08d6961a-6c08-4054-9193-532dea9d0b4b/be9a4604-2277-4c05-8db5-a4e2d32dcdf7/asx-city-sv-solid-brilho-branco.webp",
+  "size": 64310,
+  "url": "/__l5e/assets-v1/be9a4604-2277-4c05-8db5-a4e2d32dcdf7/asx-city-sv-solid-brilho-branco.webp",
+  "version": 1
 }
