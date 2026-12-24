@@ -1,0 +1,70 @@
+{
+  "manifestVersion": 1,
+  "sdkVersion": "1.2.0",
+  "workflowId": "pix-sales-catch-up",
+  "description": "Envia à UTMify as vendas Pix pagas que ainda não foram registradas como pagas.",
+  "workflowVersion": "v1",
+  "triggers": [
+    {
+      "id": "pix-sales-catch-up-hourly",
+      "schedule": {
+        "cadence": {
+          "hourly": {}
+        },
+        "timeZone": "America/Sao_Paulo",
+        "enabled": true,
+        "overlapPolicy": "skip",
+        "input": {}
+      }
+    }
+  ],
+  "graph": {
+    "source": "inferred",
+    "scope": "handler",
+    "complete": true,
+    "nodes": [
+      {
+        "id": "node-0",
+        "label": "Listar pedidos sem confirmação",
+        "step": {
+          "stepId": "load-unreported-orders",
+          "description": "Lê os pedidos do checkout que ainda não foram informados à UTMify como pagos.\n- Considera apenas pedidos criados nas últimas 3 horas.\n- Deixa de fora os pedidos já informados como pagos.\n- Para em 200 pedidos por execução, começando pelos mais antigos.",
+          "executionPolicy": {
+            "maxAttempts": 3,
+            "retryBackoffStrategy": "WORKFLOW_MANIFEST_RETRY_BACKOFF_STRATEGY_V1_EXPONENTIAL",
+            "retryBaseMs": 1000,
+            "hasCustomShouldRetry": false
+          }
+        }
+      },
+      {
+        "id": "node-1",
+        "label": "Grupos de pedidos conferidos",
+        "loop": {
+          "groupId": "payment-checks",
+          "step": {
+            "stepIdTemplate": "check-payments-{chunk.id}",
+            "description": "Consulta cada pedido no serviço de pagamento que gerou o Pix e envia a venda paga à UTMify.\n- Só envia a venda quando o serviço de pagamento confirma o pagamento.\n- Não altera pedidos ainda pendentes ou expirados.\n- Usa as campanhas e os dados salvos quando o Pix foi gerado.\n- Uma venda já informada nunca é enviada de novo.",
+            "executionPolicy": {
+              "maxAttempts": 1,
+              "retryBackoffStrategy": "WORKFLOW_MANIFEST_RETRY_BACKOFF_STRATEGY_V1_EXPONENTIAL",
+              "retryBaseMs": 500,
+              "hasCustomShouldRetry": false,
+              "timeoutMs": 360000
+            }
+          }
+        }
+      }
+    ],
+    "edges": [
+      {
+        "source": "node-0",
+        "target": "node-1",
+        "order": {}
+      }
+    ],
+    "diagnostics": []
+  },
+  "current": true,
+  "routePath": "/api/workflows"
+}
