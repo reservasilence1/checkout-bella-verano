@@ -29,3 +29,7 @@
 # Troca dos adicionais
 - [x] Cadastrar Mondial, piscina, caixa térmica e lavadora Vonder com preços e fotos na sequência enviada.
 - [x] Verificar seleção, totais e recusa dos adicionais substituídos, sem gerar cobranças.
+
+# Climatizador Ventisol
+- [x] Substituir o produto principal com voltagens 127V/220V, preço e fotos enviados.
+- [x] Verificar parâmetros, troca de fotos e totais sem gerar cobranças.

@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { KITS, SHOP, couponDiscount, validCpf } from "@/lib/storefront-data";
+import { KITS, SHOP, kitFromSearch, couponDiscount, validCpf } from "@/lib/storefront-data";
 
 describe("Imported storefront pricing", () => {
-  it("sells the two fan versions at the owner prices", () => {
-    expect(KITS.map(k => [k.subtitle, k.compare, k.price])).toEqual([["Versão 120W", 106.2, 31.86],["Versão 62W", 83.1, 24.93]]);
+  it("sells the two cooler voltages at the owner prices", () => {
+    expect(KITS.map(k => [k.subtitle, k.compare, k.price])).toEqual([["Voltagem 127V", 370.4, 98.53],["Voltagem 220V", 370.4, 98.53]]);
     expect(SHOP.map(p=>[p.id,p.compare,p.price])).toEqual([["ventilador-mondial",209.98,89.52],["piscina-inflavel",169.93,68.82],["caixa-termica-primeplas",61.65,31.49],["lavadora-vonder",335.89,129.82]]);
   });
   it("requires the source minimum subtotal for OMO5", () => {
@@ -24,8 +24,8 @@ describe("Imported storefront pricing", () => {
   });
 });
 import { helmetImageFor, parseHelmetOrderItems, variationImageFor } from "@/lib/storefront-data";
-describe("New fan catalog photos", () => {
-  it.each([["Versão 120W","ventilador-120w.png"],["Versão 62W","ventilador-62w.png"]])("matches %s to its uploaded photo", (model, filename) => {
+describe("New cooler catalog photos", () => {
+  it.each([["Voltagem 127V","climatizador-ventisol-127v.png"],["Voltagem 220V","climatizador-ventisol-220v.png"]])("matches %s to its uploaded photo", (model, filename) => {
     expect(variationImageFor(model??"")).toContain(filename);
   });
   it("never restores a retired helmet cart from the URL", () => {
@@ -39,3 +39,17 @@ describe("New fan catalog photos", () => {
     ]);
   });
 });
+
+ describe("Checkout voltage parameters",()=>{
+  it.each(["variacao","modelo","voltagem"])("selects the matching catalog voltage via %s",key=>{
+   expect(kitFromSearch(new URLSearchParams({[key]:"Voltagem 127V"}))?.id).toBe("kit1");
+   expect(kitFromSearch(new URLSearchParams({[key]:"220V"}))?.id).toBe("kit2");
+  });
+  it("accepts numeric and normalized voltage values without reviving retired versions",()=>{
+   expect(kitFromSearch(new URLSearchParams("voltagem=220"))?.id).toBe("kit2");
+   expect(kitFromSearch(new URLSearchParams("variacao=voltagem+127+v"))?.id).toBe("kit1");
+   expect(kitFromSearch(new URLSearchParams("variacao=Versão+62W"))).toBeUndefined();
+   expect(kitFromSearch(new URLSearchParams("voltagem=110V"))).toBeUndefined();
+   expect(kitFromSearch(new URLSearchParams("modelo=Climatizador&voltagem=220V"))?.id).toBe("kit2");
+  });
+ });

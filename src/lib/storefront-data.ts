@@ -1,5 +1,5 @@
-import fan120 from "@/assets/products/ventilador-120w.png.asset.json";
-import fan62 from "@/assets/products/ventilador-62w.png.asset.json";
+import cooler127 from "@/assets/products/climatizador-ventisol-127v.png.asset.json";
+import cooler220 from "@/assets/products/climatizador-ventisol-220v.png.asset.json";
 import mondial from "@/assets/products/ventilador-mondial.png.asset.json";
 import pool from "@/assets/products/piscina-inflavel.png.asset.json";
 import cooler from "@/assets/products/caixa-termica-primeplas.png.asset.json";
@@ -10,11 +10,11 @@ export interface Product { id:string; group:string; cat:string; name:string; pri
 export interface HelmetOrderItem { produto_id:number; modelo:string; tamanho:string; quantidade:number; image:string }
 // Compatibility for archived checkout markup only. Helmet orders are no longer accepted.
 export const HELMET_PRICE = 0;
-export const FAN_NAME = "Ventilador De Teto LED 52cm/e27 Forte Silencioso Bivolt";
+export const MAIN_PRODUCT_NAME = "Climatizador Ventisol 5 em 1 CLIN16 Pro 3 Velocidades 16L 130W - Cinza";
 // Prices set by the owner on 24/12/2026. Zero would mean unconfigured and is rejected at payment.
 export const KITS: Kit[] = [
-  {id:"kit1",qty:1,title:FAN_NAME,headline:FAN_NAME,unitsLabel:"Versão 120W",pickerLabel:"Versão 120W",subtitle:"Versão 120W",badge:"",badgeTone:"try",price:31.86,compare:106.2,image:fan120.url,note:"Ventilador de teto com LED",dosers:1,spec:"52cm · E27 · Bivolt",volume:"Versão 120W"},
-  {id:"kit2",qty:1,title:FAN_NAME,headline:FAN_NAME,unitsLabel:"Versão 62W",pickerLabel:"Versão 62W",subtitle:"Versão 62W",badge:"",badgeTone:"try",price:24.93,compare:83.1,image:fan62.url,note:"Ventilador de teto com LED",dosers:1,spec:"52cm · E27 · Bivolt",volume:"Versão 62W"},
+  {id:"kit1",qty:1,title:MAIN_PRODUCT_NAME,headline:MAIN_PRODUCT_NAME,unitsLabel:"Voltagem 127V",pickerLabel:"Voltagem 127V",subtitle:"Voltagem 127V",badge:"",badgeTone:"try",price:98.53,compare:370.4,image:cooler127.url,note:"Climatizador Ventisol 5 em 1",dosers:1,spec:"16L · 130W · 3 velocidades",volume:"Voltagem 127V"},
+  {id:"kit2",qty:1,title:MAIN_PRODUCT_NAME,headline:MAIN_PRODUCT_NAME,unitsLabel:"Voltagem 220V",pickerLabel:"Voltagem 220V",subtitle:"Voltagem 220V",badge:"",badgeTone:"try",price:98.53,compare:370.4,image:cooler220.url,note:"Climatizador Ventisol 5 em 1",dosers:1,spec:"16L · 130W · 3 velocidades",volume:"Voltagem 220V"},
 ];
 export const SHOP: Product[] = [
   {id:"ventilador-mondial",group:"order-bump",cat:"casa",name:"Ventilador MONDIAL 140W Super Turbo 8 Pás Preto 140W 11V 40cm",price:89.52,compare:209.98,image:mondial.url,rating:"",sold:""},
@@ -23,8 +23,21 @@ export const SHOP: Product[] = [
   {id:"lavadora-vonder",group:"order-bump",cat:"casa",name:"Lavadora De Alta Pressão Vonder 1400w Lav 1600 Amarelo 127 V",price:129.82,compare:335.89,image:washer.url,rating:"",sold:""},
 ];
 const compact=(value:string):string=>value.normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
+/** Only catalog voltages are accepted; unrelated values never select another product. */
+export function kitForVariation(value:string|null):Kit|undefined {
+  if(!value)return undefined;
+  const normalized=compact(value);
+  return KITS.find(kit=>[compact(kit.subtitle),compact(kit.subtitle.replace("Voltagem ","")),compact(kit.subtitle.replace("Voltagem ","").replace("V",""))].includes(normalized));
+}
+export function kitFromSearch(params:URLSearchParams):Kit|undefined {
+  for(const key of ["variacao","modelo","voltagem"]){
+    const kit=kitForVariation(params.get(key));
+    if(kit)return kit;
+  }
+  return undefined;
+}
 export function variationImageFor(modelo:string):string|undefined {
-  return KITS.find(kit=>compact(kit.subtitle)===compact(modelo))?.image;
+  return kitForVariation(modelo)?.image;
 }
 export function helmetImageFor(modelo:string):string { return variationImageFor(modelo)??""; }
 /** Retired URL payloads must never reintroduce the old products into checkout. */
