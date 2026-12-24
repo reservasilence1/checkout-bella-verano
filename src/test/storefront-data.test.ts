@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { KITS, couponDiscount, validCpf } from "@/lib/storefront-data";
+import { KITS, SHOP, couponDiscount, validCpf } from "@/lib/storefront-data";
 
 describe("Imported storefront pricing", () => {
-  it("sells the single SOARFLY kit at the chosen price", () => {
-    expect(KITS.map(k => [k.qty, k.price])).toEqual([[1, 67.9]]);
+  it("sells the two fan versions at the owner prices", () => {
+    expect(KITS.map(k => [k.subtitle, k.compare, k.price])).toEqual([["Versão 120W", 106.2, 31.86],["Versão 62W", 83.1, 24.93]]);
+    expect(SHOP.map(p=>[p.id,p.compare,p.price])).toEqual([["talheres-tramontina",153.94,66.82],["caixa-ferramentas",199.68,59.43],["guarda-chuva-vivenpro",68.98,29.48],["kit-whey-creatina",338.84,126.78]]);
   });
   it("requires the source minimum subtotal for OMO5", () => {
     expect(couponDiscount("OMO5", 14.99)).toBe(0);
@@ -23,45 +24,18 @@ describe("Imported storefront pricing", () => {
   });
 });
 import { helmetImageFor, parseHelmetOrderItems, variationImageFor } from "@/lib/storefront-data";
-describe("Variation photos in checkout", () => {
-  const variations = [
-    ["ASX Eagle SV Lines Grafite", "asx-eagle-sv-lines-grafite.jpg"],
-    ["ASX Eagle Explorer Azul Ciano", "asx-eagle-explorer-azul-ciano.webp"],
-    ["ASX Eagle Fast Fosco Amarelo", "asx-eagle-fast-fosco-amarelo.webp"],
-    ["ASX Eagle SV Fast Lilás Rosa", "asx-eagle-sv-fast-lilas-rosa.webp"],
-    ["ASX Eagle Street Vermelho", "asx-eagle-street-vermelho.webp"],
-    ["ASX Eagle Street Preto Tiffany Rosa", "asx-eagle-street-preto-tiffany-rosa.webp"],
-    ["ASX Draken Inglaterra", "asx-draken-inglaterra.webp"],
-    ["ASX Draken Pilot Azul Escuro", "asx-draken-pilot-azul-escuro.webp"],
-    ["ASX Draken Solid Fosco Preto", "asx-draken-solid-fosco-preto.webp"],
-    ["ASX City Arrow Vermelho", "asx-city-arrow-vermelho.webp"],
-    ["ASX City SV Diagon Vermelho Grafite", "asx-city-sv-diagon-vermelho-grafite.webp"],
-    ["ASX City Start Preto Turquesa", "asx-city-start-preto-turquesa.webp"],
-    ["ASX City SV Solid Brilho Branco", "asx-city-sv-solid-brilho-branco.webp"],
-    ["ASX City SV Fosco Preto", "asx-city-sv-fosco-preto.webp"],
-    ["ASX City Solid Preto Grafite", "asx-city-solid-preto-grafite.webp"],
-    ["ASX City SV Diagon Fosco Rosa", "asx-city-sv-diagon-fosco-rosa.webp"],
-  ];
-  it.each(variations)("resolves the supplied photo for %s", (model, filename) => {
+describe("New fan catalog photos", () => {
+  it.each([["Versão 120W","ventilador-120w.png"],["Versão 62W","ventilador-62w.png"]])("matches %s to its uploaded photo", (model, filename) => {
     expect(variationImageFor(model??"")).toContain(filename);
   });
-  it("accepts accents, separators, casing and the Capacete prefix", () => {
-    expect(variationImageFor("CAPACETE asx_eagle_sv_fast_lilas_rosa")).toContain("asx-eagle-sv-fast-lilas-rosa.webp");
+  it("never restores a retired helmet cart from the URL", () => {
+    expect(parseHelmetOrderItems(JSON.stringify([{produto_id:1000,modelo:"ASX City SV Fosco Preto",tamanho:"58",quantidade:1}]))).toEqual([]);
+    expect(helmetImageFor("ASX City SV Fosco Preto")).toBe("");
   });
-  it("preserves the IDs, sizes, quantities and order received from the URL", () => {
-    const items = [
-      {produto_id: 321, modelo: "ASX Eagle Street Vermelho", tamanho: "58", quantidade: 2},
-      {produto_id: 456, modelo: "ASX Draken Inglaterra", tamanho: "60", quantidade: 1},
-    ];
-    const parsed = parseHelmetOrderItems(JSON.stringify(items));
-    expect(parsed.map(({image: _image, ...item}) => item)).toEqual(items);
-    expect(parsed.map(item => item.image)).toEqual([
-      expect.stringContaining("asx-eagle-street-vermelho.webp"),
-      expect.stringContaining("asx-draken-inglaterra.webp"),
+  it("uses the corresponding photo for each additional product", () => {
+    expect(SHOP.map(p=>p.image)).toEqual([
+      expect.stringContaining("talheres-tramontina.png"),expect.stringContaining("caixa-ferramentas.png"),
+      expect.stringContaining("guarda-chuva-vivenpro.png"),expect.stringContaining("kit-whey-creatina.png"),
     ]);
-  });
-  it("never uses an old or a different variation photo for unsupported models", () => {
-    expect(variationImageFor("Norisk FF302 Soul Azul")).toBeUndefined();
-    expect(helmetImageFor("ASX Eagle Street Azul")).toBe("");
   });
 });

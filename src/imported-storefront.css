@@ -16630,3 +16630,8 @@ body:has(#lightbox:not([hidden])) #buybar {
 }
 
 
+
+#checkout .source-fan-variants { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+#checkout .source-fan-variant { border: 1px solid var(--source-color-191); border-radius: 6px; background: var(--background); color: var(--foreground); font-size: 11px; padding: 5px 7px; cursor: pointer; }
+#checkout .source-fan-variant.is-selected { border-color: var(--source-color-356); color: var(--source-color-356); }
+#checkout .source-fan-variant:focus-visible { outline: 2px solid var(--source-color-356); outline-offset: 2px; }

@@ -19,3 +19,9 @@
 - [ ] Confirmar pagamento real na Duttyfy — aguarda autorização e pagamento de um teste real.
 - [x] Incluir contrato Duttyfy: centavos, consulta a cada 5 segundos, vínculo permanente da cobrança ao gateway e parâmetros da URL completos.
 - [x] Manter criação sem repetição automática enquanto a Duttyfy não garantir ausência de duplicidade — confirmado pelo proprietário.
+
+# Novo catálogo
+- [x] Associar as seis fotos enviadas ao ventilador e aos quatro adicionais.
+- [x] Substituir catálogo, seleção e resumo; rejeitar produtos antigos.
+- [ ] Verificar seleção, fotos e proteção de valores no computador e celular.
+- [x] Configurar preços informados das duas versões e dos quatro adicionais.

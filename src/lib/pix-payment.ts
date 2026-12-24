@@ -1,8 +1,7 @@
 import { z } from "zod";
-import { KITS, SHOP, SHIPPING, HELMET_PRICE, couponDiscount, validCpf } from "@/lib/storefront-data";
+import { KITS, SHOP, SHIPPING, couponDiscount, validCpf } from "@/lib/storefront-data";
 import { trackingSchema } from "@/lib/utmify";
 
-const BUMP_PRICE = 19.69;
 export const FREIGHT_ADJUSTMENT_AMOUNT = 17.82;
 const transactionId = z.string().max(50).refine((value) => /^txn_[A-Za-z0-9-]+$/.test(value) || /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value), "Transação inválida");
 const phoneIsValid = (value: string): boolean => {
@@ -108,34 +107,25 @@ export interface PixOrderCalculation { amount: number; items: PixOrderItem[] }
 export function calculatePixOrder(input: PixPaymentInput): PixOrderCalculation {
   const kit = KITS.find((item) => item.id === input.kitId);
   const shipping = SHIPPING.find((item) => item.id === input.shippingId);
-  if (!kit) throw new Error("Kit indisponível.");
+  if (!kit) throw new Error("Produto indisponível.");
+  if(input.helmetItems.length||input.bumpSelected) throw new Error("Os produtos anteriores não estão mais disponíveis.");
   if (!shipping) throw new Error("Entrega indisponível.");
   const seen = new Set<string>();
   const items: PixOrderItem[] = [];
   let subtotal = 0;
   if (input.includeKit) {
-    items.push({ name: kit.title, quantity: input.kitQuantity, price: kit.price });
+    if(kit.price<=0) throw new Error("O preço do produto ainda não foi configurado.");
+    items.push({ name: `${kit.title} — ${kit.subtitle}`, quantity: input.kitQuantity, price: kit.price });
     subtotal += kit.price * input.kitQuantity;
-  }
-  for (const helmet of input.helmetItems) {
-    items.push({
-      name: `${helmet.modelo} — Tamanho ${helmet.tamanho} (Produto #${helmet.produto_id})`,
-      quantity: helmet.quantidade,
-      price: HELMET_PRICE,
-    });
-    subtotal += HELMET_PRICE * helmet.quantidade;
   }
   for (const requested of input.extras) {
     if (seen.has(requested.id)) throw new Error("Produto adicional repetido.");
     seen.add(requested.id);
     const product = SHOP.find((item) => item.id === requested.id);
     if (!product) throw new Error("Produto adicional indisponível.");
+    if(product.price<=0) throw new Error("O preço do produto adicional ainda não foi configurado.");
     items.push({ name: `${product.name}${requested.size ? ` — Tamanho ${requested.size}` : ""}`, quantity: requested.quantity, price: product.price });
     subtotal += product.price * requested.quantity;
-  }
-  if (input.bumpSelected) {
-    items.push({ name: "Capa Térmica Impermeável NR | Banco de Moto", quantity: 1, price: BUMP_PRICE });
-    subtotal += BUMP_PRICE;
   }
   if (subtotal <= 0) throw new Error("O carrinho está vazio.");
   if (shipping.price > 0) items.push({ name: `Frete — ${shipping.name}`, quantity: 1, price: shipping.price });

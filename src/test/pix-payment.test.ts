@@ -24,20 +24,33 @@ const input: PixPaymentInput = {
 };
 
 describe("Real PIX charge rules", () => {
-  it("charges R$ 67.90 for one SOARFLY kit with free shipping", () => {
-    expect(calculatePixOrder(input).amount).toBe(67.9);
+  it("charges R$ 31,86 for the 120W fan with free shipping", () => {
+    expect(calculatePixOrder(input).amount).toBe(31.86);
+    expect(calculatePixOrder({ ...input, kitId: "kit2" }).amount).toBe(24.93);
   });
 
   it("derives the charge amount from the catalog instead of a browser-supplied total", () => {
     const body = providerChargeBody({ ...input, kitQuantity: 2 }, "https://kitferramenta4.lovable.app");
-    expect(body["amount"]).toBe(135.8);
+    expect(body["amount"]).toBe(63.72);
     expect(body).not.toHaveProperty("total");
   });
 
   it("applies the PIX7 coupon only through the existing discount rule", () => {
-    expect(calculatePixOrder({ ...input, coupon: "PIX7" }).amount).toBe(60.9);
+    expect(calculatePixOrder({ ...input, kitQuantity: 2, coupon: "PIX7" }).amount).toBe(56.72);
   });
 
+  it("includes the selected fan version in payment items", () => {
+    expect(calculatePixOrder({...input,kitId:"kit2"}).items[0]?.name).toContain("Versão 62W");
+  });
+  it("rejects every retired product path", () => {
+    expect(()=>calculatePixOrder({...input,helmetItems:[{produto_id:1000,modelo:"ASX",tamanho:"58",quantidade:1}]})).toThrow("anteriores");
+    expect(()=>calculatePixOrder({...input,bumpSelected:true})).toThrow("anteriores");
+    expect(()=>calculatePixOrder({...input,extras:[{id:"jaqueta-norisk-tornado",quantity:1}]})).toThrow("indisponível");
+  });
+  it("adds each extra at its sale price", () => {
+    const extras = [{ id: "talheres-tramontina", quantity: 1 }, { id: "caixa-ferramentas", quantity: 1 }, { id: "guarda-chuva-vivenpro", quantity: 1 }, { id: "kit-whey-creatina", quantity: 1 }];
+    expect(calculatePixOrder({ ...input, extras }).amount).toBe(314.37);
+  });
   it("rejects demonstration text as a real payable PIX payload", () => {
     expect(isPayablePixPayload("DEMONSTRACAO SEM COBRANCA")).toBe(false);
     expect(isPayablePixPayload("00020101021226820014br.gov.bcb.pix520400005303986")).toBe(true);
