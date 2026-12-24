@@ -8982,9 +8982,9 @@ body:has(#checkout:not([hidden])) .product-purchase-bar-module__IK5SXq__bar, bod
 }
 
 #checkout .ttc-brand img.ttc-store-avatar {
-  width: 48px;
-  height: 48px;
-  padding: 5px;
+  width: 36px;
+  height: 36px;
+  padding: 3px;
   flex-shrink: 0;
   object-fit: contain;
   border-radius: 50%;
@@ -16252,6 +16252,10 @@ body:has(#lightbox:not([hidden])) #buybar {
 .source-photo-sheet button{position:absolute;right:20px;top:16px;width:36px;height:36px;background:var(--background);color:var(--foreground);border-radius:50%;font-size:26px}
 
 @media (max-width: 480px) {
+  #checkout .ttc-brand img.ttc-store-avatar {
+    width: 32px;
+    height: 32px;
+  }
   #checkout:not([hidden]) {
     width: 100vw;
     height: 100dvh;
@@ -16320,9 +16324,9 @@ body:has(#lightbox:not([hidden])) #buybar {
   }
 
   #checkout .ttc-brand img.ttc-store-avatar {
-    width: 40px;
-    height: 40px;
-    padding: 4px;
+    width: 32px;
+    height: 32px;
+    padding: 3px;
   }
 
   #checkout .mx-storebrand b {
