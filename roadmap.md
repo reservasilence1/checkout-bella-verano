@@ -42,3 +42,14 @@
 - [x] Diagnosticar vendas pagas sem registro na UTMify e reenviar a venda `txn_84ae19f9-fcca`.
 - [x] Criar conferência automática por hora das vendas pagas não registradas.
 - [ ] Receber o aviso de pagamento da Pagap no site — aguarda o proprietário cadastrar o endereço de aviso na conta Pagap.
+
+# Integração UTMify completa
+- [x] Persistir pedido e campanhas antes da cobrança; vincular o gateway sem outro fluxo de pagamento.
+- [x] Registrar mudanças confirmadas, envio por status, trava de concorrência e reenvio durável.
+- [x] Manter webhook autenticado e conferência por hora independente do navegador.
+- [x] Testar persistência de campanhas, confirmações, repetição e falhas; documentar limitações reais.
+
+- [x] Orientar onde cadastrar o aviso na Pagap — instruções oficiais: Chaves de API → webhooks; eventos paid/refunded com assinatura ligada.
+
+- [ ] Validar aviso real da nova integração — aguarda publicação, cadastro na Pagap e segredo de assinatura correspondente em formulário seguro.
+- [ ] Informar valores líquidos reais — aguarda demonstrativo de taxas da Pagap; a consulta retorna apenas valor bruto.

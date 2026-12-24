@@ -80,6 +80,13 @@ function captureTracking(): Partial<TrackingParameters> {
     // Storage may be unavailable; URL and cookie capture can still proceed.
   }
 
+  let persistent: Partial<TrackingParameters> = {};
+  try {
+    persistent = cleanTracking(JSON.parse(localStorage.getItem(TRACKING_STORAGE_KEY) ?? "{}"));
+  } catch {
+    // Cookies, session storage and the current URL still work if storage is blocked.
+  }
+
   let referrer: Partial<TrackingParameters> = {};
   try {
     if (document.referrer) referrer = trackingFromSearch(new URL(document.referrer).search);
@@ -88,6 +95,7 @@ function captureTracking(): Partial<TrackingParameters> {
   }
 
   const merged = {
+    ...persistent,
     ...trackingFromCookies(),
     ...saved,
     ...referrer,
@@ -96,6 +104,7 @@ function captureTracking(): Partial<TrackingParameters> {
   if (Object.keys(merged).length === 0) return merged;
 
   const serialized = JSON.stringify(merged);
+  try { localStorage.setItem(TRACKING_STORAGE_KEY, serialized); } catch { /* Attribution never blocks checkout. */ }
   try {
     sessionStorage.setItem(TRACKING_STORAGE_KEY, serialized);
   } catch {
@@ -121,8 +130,7 @@ function captureTracking(): Partial<TrackingParameters> {
   return merged;
 }
 
-// Capture before the page and asynchronous tracking scripts can change the URL.
-if (typeof window !== "undefined") captureTracking();
+// The initial head script keeps landing attribution; capture again after hydration.
 import { KITS, SHOP, SHIPPING, kitFromSearch, catalogPrice, couponDiscount, money, parseOrderItems, validCpf, type OrderItem, type Product } from "@/lib/storefront-data";
 
 // The storefront's home page lives on its own domain, so the checkout's first
@@ -139,6 +147,7 @@ import { formatCep, lookupCep } from "@/lib/cep";
 const digits=(value:string):string=>value.replace(/\D/g,"");
 
 function useStore(){
+ useEffect(()=>{captureTracking();},[]);
  const [panel,setPanel]=useState<Panel>("checkout");const [kitId,setKitId]=useState("kit1");const [pick,setPick]=useState("");
  const [selectedItems,setSelectedItems]=useState<OrderItem[]>([]);
  useEffect(()=>{const params=new URLSearchParams(window.location.search);const kit=kitFromSearch(params);if(kit)setKitId(kit.id);},[]);

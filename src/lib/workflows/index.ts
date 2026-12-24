@@ -1,4 +1,6 @@
 import { defineSchedule, hourly, registerWorkflows } from "@lovable.dev/workflows-sdk";
+import { pagapWebhook } from "./pagap-webhook";
+import { utmifyDelivery } from "./utmify-delivery";
 import { pixSalesCatchUp } from "./pix-sales-catch-up";
 
 const pixSalesCatchUpSchedule = defineSchedule({
@@ -10,4 +12,4 @@ const pixSalesCatchUpSchedule = defineSchedule({
   overlapPolicy: "skip",
 });
 
-export default registerWorkflows({ workflows: [pixSalesCatchUp], triggers: [pixSalesCatchUpSchedule] });
+export default registerWorkflows({ workflows: [pixSalesCatchUp, utmifyDelivery, pagapWebhook], triggers: [pixSalesCatchUpSchedule] });

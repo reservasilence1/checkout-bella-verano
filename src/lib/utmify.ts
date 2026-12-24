@@ -38,11 +38,13 @@ export function utmifyDate(date: Date): string {
   return date.toISOString().replace("T", " ").slice(0, 19);
 }
 
+export type UtmifyStatus = "waiting_payment" | "paid" | "refused" | "refunded" | "chargedback";
+
 export interface UtmifyCustomer { name: string; email: string; phone: string; document: string }
 
 export function buildUtmifyOrder(args: {
   orderId: string;
-  status: "waiting_payment" | "paid";
+  status: UtmifyStatus;
   createdAt: string;
   approvedDate: string | null;
   customer: UtmifyCustomer;
@@ -53,7 +55,7 @@ export function buildUtmifyOrder(args: {
   const total = Math.round(args.amount * 100);
   return {
     orderId: args.orderId,
-    platform: "SOARFLY",
+    platform: "LovableCheckout",
     paymentMethod: "pix",
     status: args.status,
     createdAt: args.createdAt,
@@ -61,7 +63,7 @@ export function buildUtmifyOrder(args: {
     refundedAt: null,
     customer: { ...args.customer, country: "BR" },
     products: args.items.map((item, index) => ({
-      id: `item-${index + 1}`,
+      id: item.id ?? `item-${index + 1}`,
       name: item.name,
       planId: null,
       planName: null,
@@ -69,7 +71,7 @@ export function buildUtmifyOrder(args: {
       priceInCents: Math.round(item.price * 100),
     })),
     trackingParameters: args.tracking,
-    commission: { totalPriceInCents: total, gatewayFeeInCents: 0, userCommissionInCents: total },
+    commission: { totalPriceInCents: total, gatewayFeeInCents: 0, userCommissionInCents: total, currency: "BRL" },
     isTest: false,
   };
 }

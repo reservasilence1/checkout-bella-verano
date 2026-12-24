@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { KITS, SHOP, SHIPPING, couponDiscount, externalProductById, validCpf } from "@/lib/storefront-data";
-import { trackingSchema } from "@/lib/utmify";
+import { normalizeTracking, trackingSchema } from "@/lib/utmify";
 
 export const FREIGHT_ADJUSTMENT_AMOUNT = 17.82;
 const transactionId = z.string().max(50).refine((value) => /^txn_[A-Za-z0-9-]+$/.test(value) || /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value), "Transação inválida");
@@ -105,7 +105,7 @@ export interface PixOperationFailure { ok: false; error: string; code?: "rate_li
 export type PixChargeResult = PixChargeSuccess | PixOperationFailure;
 export interface PixStatusSuccess { ok: true; status: PixPaymentStatus; amount: number; paidAt: string | null }
 export type PixStatusResult = PixStatusSuccess | PixOperationFailure;
-export interface PixOrderItem { name: string; quantity: number; price: number }
+export interface PixOrderItem { id?: string; name: string; quantity: number; price: number }
 export interface PixOrderCalculation { amount: number; items: PixOrderItem[] }
 
 /** Prices are always resolved from the catalog, never accepted from the browser. */
@@ -123,12 +123,12 @@ export function calculatePixOrder(input: PixPaymentInput): PixOrderCalculation {
     const product = externalProductById(requested.produto_id);
     if (!product) throw new Error("Produto não cadastrado.");
     if (!product.tamanhos.includes(requested.tamanho)) throw new Error("Tamanho inválido para o produto.");
-    items.push({ name: requested.tamanho === "Único" ? product.modelo : `${product.modelo} — Tamanho ${requested.tamanho}`, quantity: requested.quantidade, price: product.price });
+    items.push({ id: String(product.produto_id), name: requested.tamanho === "Único" ? product.modelo : `${product.modelo} — Tamanho ${requested.tamanho}`, quantity: requested.quantidade, price: product.price });
     subtotal += product.price * requested.quantidade;
   }
   if (input.includeKit) {
     if(kit.price<=0) throw new Error("O preço do produto ainda não foi configurado.");
-    items.push({ name: `${kit.title} — ${kit.subtitle}`, quantity: input.kitQuantity, price: kit.price });
+    items.push({ id: kit.id === "kit1" ? "4000" : "4001", name: `${kit.title} — ${kit.subtitle}`, quantity: input.kitQuantity, price: kit.price });
     subtotal += kit.price * input.kitQuantity;
   }
   for (const requested of input.extras) {
@@ -137,11 +137,11 @@ export function calculatePixOrder(input: PixPaymentInput): PixOrderCalculation {
     const product = SHOP.find((item) => item.id === requested.id);
     if (!product) throw new Error("Produto adicional indisponível.");
     if(product.price<=0) throw new Error("O preço do produto adicional ainda não foi configurado.");
-    items.push({ name: `${product.name}${requested.size ? ` — Tamanho ${requested.size}` : ""}`, quantity: requested.quantity, price: product.price });
+    items.push({ id: product.id, name: `${product.name}${requested.size ? ` — Tamanho ${requested.size}` : ""}`, quantity: requested.quantity, price: product.price });
     subtotal += product.price * requested.quantity;
   }
   if (subtotal <= 0) throw new Error("O carrinho está vazio.");
-  if (shipping.price > 0) items.push({ name: `Frete — ${shipping.name}`, quantity: 1, price: shipping.price });
+  if (shipping.price > 0) items.push({ id: `shipping-${shipping.id}`, name: `Frete — ${shipping.name}`, quantity: 1, price: shipping.price });
   const amount = Math.round((Math.max(0, subtotal - couponDiscount(input.coupon, subtotal)) + shipping.price) * 100) / 100;
   if (amount < 1 || amount > 1_000_000) throw new Error("Valor do pedido fora do limite permitido.");
   return { amount, items };
@@ -167,7 +167,8 @@ export function providerChargeBody(input: PixPaymentInput, siteUrl: string): Rec
     customer_neighborhood: input.neighborhood,
     customer_city: input.city,
     customer_state: input.state,
-    items: order.items,
+    items: order.items.map(({ name, quantity, price }) => ({ name, quantity, price })),
+    tracking_parameters: normalizeTracking(input.tracking),
     site_url: siteUrl,
   };
 }

@@ -8,12 +8,13 @@ export async function activeGateway(checkout: CheckoutKey): Promise<PaymentGatew
   return gateway;
 }
 /** Persist provider identity before returning the charge; switching does not reroute existing Pix. */
-export async function saveGatewayCharge(charge: PixCharge, gateway: PaymentGateway, checkout: CheckoutKey): Promise<void> {
+export async function saveGatewayCharge(charge: PixCharge, gateway: PaymentGateway, checkout: CheckoutKey, orderId?: string): Promise<void> {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   for (const attempt of [1, 2]) {
     const { error } = await supabaseAdmin.from("payment_gateway_charges").upsert({
       transaction_id: charge.transactionId, gateway, checkout_key: checkout,
       amount_cents: Math.round(charge.amount * 100), expires_at: charge.expiresAt,
+      ...(orderId ? { utmify_order_id: orderId } : {}),
     }, { onConflict: "transaction_id", ignoreDuplicates: true });
     if (!error) return;
     if (attempt === 2) throw new Error("A cobrança foi criada, mas não pôde ser registrada. Verifique sua conta antes de gerar outro Pix.");
@@ -38,6 +39,10 @@ export async function duttyfyChargeStatus(transactionId: string, checkout: Check
       const { reportUtmifyPaidOrder } = await import("./utmify.server");
       await reportUtmifyPaidOrder(transactionId, result.paidAt, row.amount_cents / 100);
     }
+  }
+  if (result.status === "refunded" && checkout === "order") {
+    const { reportUtmifyStatus } = await import("./utmify.server");
+    await reportUtmifyStatus(transactionId, "refunded", result.paidAt, row.amount_cents / 100);
   }
   const status = result.status === "pending" && Date.parse(row.expires_at) <= Date.now() ? "expired" : result.status;
   return { ok: true, status, amount: row.amount_cents / 100, paidAt: result.paidAt };

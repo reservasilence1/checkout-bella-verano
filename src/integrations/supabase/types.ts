@@ -14,6 +14,40 @@ export type Database = {
   }
   public: {
     Tables: {
+      pagap_webhook_receipts: {
+        Row: {
+          created_at: string
+          event: string
+          id: string
+          last_error: string | null
+          paid_at: string | null
+          processed_at: string | null
+          transaction_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          event: string
+          id?: string
+          last_error?: string | null
+          paid_at?: string | null
+          processed_at?: string | null
+          transaction_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          event?: string
+          id?: string
+          last_error?: string | null
+          paid_at?: string | null
+          processed_at?: string | null
+          transaction_id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       payment_gateway_charges: {
         Row: {
           amount_cents: number
@@ -26,6 +60,7 @@ export type Database = {
           status: string
           transaction_id: string
           updated_at: string
+          utmify_order_id: string | null
         }
         ComputedFields: never
         Insert: {
@@ -39,6 +74,7 @@ export type Database = {
           status?: string
           transaction_id: string
           updated_at?: string
+          utmify_order_id?: string | null
         }
         Update: {
           amount_cents?: number
@@ -51,8 +87,17 @@ export type Database = {
           status?: string
           transaction_id?: string
           updated_at?: string
+          utmify_order_id?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "payment_gateway_charges_utmify_order_id_fkey"
+            columns: ["utmify_order_id"]
+            isOneToOne: false
+            referencedRelation: "utmify_orders"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       payment_gateway_settings: {
         Row: {
@@ -178,29 +223,95 @@ export type Database = {
         }
         Relationships: []
       }
-      utmify_orders: {
+      utmify_order_events: {
         Row: {
+          attempts: number
           created_at: string
           id: string
+          last_error: string | null
+          last_http_status: number | null
+          order_id: string
+          payload: NonNullable<Json>
+          reported_at: string | null
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempts?: number
+          created_at?: string
+          id?: string
+          last_error?: string | null
+          last_http_status?: number | null
+          order_id: string
+          payload: NonNullable<Json>
+          reported_at?: string | null
+          status: string
+          updated_at?: string
+        }
+        Update: {
+          attempts?: number
+          created_at?: string
+          id?: string
+          last_error?: string | null
+          last_http_status?: number | null
+          order_id?: string
+          payload?: NonNullable<Json>
+          reported_at?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "utmify_order_events_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "utmify_orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      utmify_orders: {
+        Row: {
+          approved_at: string | null
+          created_at: string
+          id: string
+          last_provider_check_at: string | null
           order_payload: NonNullable<Json>
           paid_reported_at: string | null
+          payment_status: string
+          refunded_at: string | null
+          report_lease_until: string | null
+          report_token: string | null
           transaction_id: string
           updated_at: string
         }
         ComputedFields: never
         Insert: {
+          approved_at?: string | null
           created_at?: string
           id?: string
+          last_provider_check_at?: string | null
           order_payload: NonNullable<Json>
           paid_reported_at?: string | null
+          payment_status?: string
+          refunded_at?: string | null
+          report_lease_until?: string | null
+          report_token?: string | null
           transaction_id: string
           updated_at?: string
         }
         Update: {
+          approved_at?: string | null
           created_at?: string
           id?: string
+          last_provider_check_at?: string | null
           order_payload?: NonNullable<Json>
           paid_reported_at?: string | null
+          payment_status?: string
+          refunded_at?: string | null
+          report_lease_until?: string | null
+          report_token?: string | null
           transaction_id?: string
           updated_at?: string
         }
@@ -227,6 +338,53 @@ export type Database = {
           p_visitor_hash: string
         }
         Returns: Json
+      }
+      utmify_claim_event: {
+        Args: { p_order_id: string; p_token: string }
+        Returns: {
+          attempts: number
+          created_at: string
+          id: string
+          last_error: string | null
+          last_http_status: number | null
+          order_id: string
+          payload: NonNullable<Json>
+          reported_at: string | null
+          status: string
+          updated_at: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "utmify_order_events"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      utmify_finish_event: {
+        Args: {
+          p_error?: string
+          p_event_id: string
+          p_http_status?: number
+          p_success: boolean
+          p_token: string
+        }
+        Returns: boolean
+      }
+      utmify_queue_event: {
+        Args: {
+          p_approved_at?: string
+          p_order_id: string
+          p_payload: Json
+          p_refunded_at?: string
+          p_status: string
+        }
+        Returns: boolean
+      }
+      utmify_recovery_orders: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          transaction_id: string
+        }[]
       }
     }
     Enums: {

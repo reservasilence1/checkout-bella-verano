@@ -16,7 +16,6 @@ import {
 } from "@/lib/pix-payment";
 import { PIX_RATE_LIMIT_MESSAGE, type PixRateLimitState } from "@/lib/pix-rate-limit";
 import { duttyfyChargeBody, type PaymentGateway } from "@/lib/payment-gateways";
-import { buildUtmifyOrder, normalizeTracking, utmifyDate } from "@/lib/utmify";
 
 const GATEWAY_URL = "https://connector-gateway.lovable.dev/udc_pagap";
 const STORE_URL = "https://asxcapacetes.site/asx";
@@ -59,19 +58,6 @@ function providerMessage(error: PagapResponseError): string {
   if (error.status === 429) return "Muitas cobranças foram criadas. Aguarde um minuto antes de tentar novamente.";
   if (error.status === 400 || error.status === 422) return "Confira os dados do pagador e do endereço.";
   return "Não foi possível gerar o Pix agora. Tente novamente em instantes.";
-}
-
-/** Saves the order with its UTMs and tells UTMify it awaits payment; never blocks the charge. */
-async function recordUtmifyOrder(transactionId: string, order: Record<string, unknown>): Promise<void> {
-  try {
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { error } = await supabaseAdmin.from("utmify_orders").insert({ transaction_id: transactionId, order_payload: order as never });
-    if (error) console.error("Could not save UTMify order:", error.message);
-    const { sendUtmifyOrder } = await import("@/lib/utmify.server");
-    await sendUtmifyOrder(order);
-  } catch (error) {
-    console.error("UTMify order recording failed:", error instanceof Error ? error.message : "unknown error");
-  }
 }
 
 /** Reports a Pagap-confirmed payment to UTMify once per charge. */
@@ -221,17 +207,21 @@ export const createPixPayment = createServerFn({ method: "POST" })
     const rateLimit = await import("@/lib/pix-rate-limit.server");
     const attempt = await rateLimit.reservePixAttempt("order");
     if (!attempt.allowed) return RATE_LIMITED;
+    const { prepareUtmifyOrder, bindUtmifyOrder } = await import("@/lib/utmify-order.server");
+    let orderId: string;
+    try { orderId = await prepareUtmifyOrder(data, orderItems, expectedAmount); }
+    catch (error) {
+      await rateLimit.releasePixAttempt(attempt.chargeId);
+      return { ok: false, error: error instanceof Error ? error.message : "Não foi possível salvar o pedido." };
+    }
     try {
       if (selectedGateway === "duttyfy") {
         const { createDuttyfyCharge } = await import("@/lib/duttyfy.server");
         const charge = await createDuttyfyCharge(duttyfyChargeBody(data, expectedAmount, "Pedido Ventisol", data.rawQuery ?? ""));
         await rateLimit.attachPixCharge(attempt.chargeId, charge.transactionId);
-        await gatewayService.saveGatewayCharge(charge, "duttyfy", "order");
-        await recordUtmifyOrder(charge.transactionId, buildUtmifyOrder({
-          orderId: charge.transactionId, status: "waiting_payment", createdAt: utmifyDate(new Date()), approvedDate: null,
-          customer: { name: data.customerName, email: data.customerEmail, phone: data.customerPhone.replace(/\D/g, ""), document: data.customerDocument.replace(/\D/g, "") },
-          items: orderItems, amount: charge.amount, tracking: normalizeTracking(data.tracking),
-        }));
+        await gatewayService.saveGatewayCharge(charge, "duttyfy", "order", orderId);
+        try { await bindUtmifyOrder(orderId, charge.transactionId); }
+        catch { console.error("[UTMIFY INTEGRATION] Waiting order delivery needs recovery."); }
         return { ok: true, charge };
       }
       // No automatic retry: Pagap creates a new charge for every POST.
@@ -244,27 +234,14 @@ export const createPixPayment = createServerFn({ method: "POST" })
       if (!parsed.success) return { ok: false, error: "A resposta do pagamento está incompleta. Não tente novamente antes de verificar sua conta Pagap." };
       await rateLimit.attachPixCharge(attempt.chargeId, parsed.data.transaction_id);
       const payload = parsed.data.pix_copy_paste ?? parsed.data.pix_qrcode ?? "";
+      await gatewayService.saveGatewayCharge({ transactionId: parsed.data.transaction_id, payload, expiresAt: parsed.data.expires_at, amount: parsed.data.amount }, "pagap", "order", orderId);
       if (!isPayablePixPayload(payload)) return { ok: false, error: "A Pagap não retornou um código Pix válido." };
       if (Math.abs(parsed.data.amount - expectedAmount) > 0.001) {
         console.error(`Pagap amount mismatch for ${parsed.data.transaction_id}.`);
         return { ok: false, error: "O valor retornado pelo pagamento não confere com o carrinho." };
       }
-      await gatewayService.saveGatewayCharge({ transactionId: parsed.data.transaction_id, payload, expiresAt: parsed.data.expires_at, amount: parsed.data.amount }, "pagap", "order");
-      await recordUtmifyOrder(parsed.data.transaction_id, buildUtmifyOrder({
-        orderId: parsed.data.transaction_id,
-        status: "waiting_payment",
-        createdAt: utmifyDate(new Date()),
-        approvedDate: null,
-        customer: {
-          name: data.customerName,
-          email: data.customerEmail,
-          phone: data.customerPhone.replace(/\D/g, ""),
-          document: data.customerDocument.replace(/\D/g, ""),
-        },
-        items: orderItems,
-        amount: parsed.data.amount,
-        tracking: normalizeTracking(data.tracking),
-      }));
+      try { await bindUtmifyOrder(orderId, parsed.data.transaction_id); }
+      catch { console.error("[UTMIFY INTEGRATION] Waiting order delivery needs recovery."); }
       return { ok: true, charge: { transactionId: parsed.data.transaction_id, payload, expiresAt: parsed.data.expires_at, amount: parsed.data.amount } };
     } catch (error) {
       if (selectedGateway === "duttyfy") {
@@ -304,6 +281,10 @@ export const getFreightPixPaymentStatus = createServerFn({ method: "POST" })
         return { ok: false, error: "Não foi possível confirmar o status desta cobrança." };
       }
       if (parsed.data.status === "paid") await releaseLimitAfterPayment(data.transactionId, parsed.data.paid_at ?? null);
+      if (parsed.data.status === "refunded") {
+        const { reportUtmifyStatus } = await import("@/lib/utmify.server");
+        await reportUtmifyStatus(data.transactionId, "refunded", parsed.data.paid_at ?? null, parsed.data.amount);
+      }
       return { ok: true, status: parsed.data.status, amount: parsed.data.amount, paidAt: parsed.data.paid_at ?? null };
     } catch (error) {
       if (error instanceof PagapResponseError) return { ok: false, error: providerMessage(error) };
@@ -333,6 +314,10 @@ export const getPixPaymentStatus = createServerFn({ method: "POST" })
       if (parsed.data.status === "paid") {
         await releaseLimitAfterPayment(data.transactionId, parsed.data.paid_at ?? null);
         await reportUtmifyPaid(data.transactionId, parsed.data.paid_at ?? null, parsed.data.amount);
+      }
+      if (parsed.data.status === "refunded") {
+        const { reportUtmifyStatus } = await import("@/lib/utmify.server");
+        await reportUtmifyStatus(data.transactionId, "refunded", parsed.data.paid_at ?? null, parsed.data.amount);
       }
       return { ok: true, status: parsed.data.status, amount: parsed.data.amount, paidAt: parsed.data.paid_at ?? null };
     } catch (error) {

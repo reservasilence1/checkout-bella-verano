@@ -1,5 +1,20 @@
 {
   "version": "7",
   "dialect": "postgresql",
-  "entries": []
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1798136132517,
+      "tag": "0000_utmify_reliable_order_reporting",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798136245143,
+      "tag": "0001_utmify_webhook_receipts_and_recovery",
+      "breakpoints": true
+    }
+  ]
 }

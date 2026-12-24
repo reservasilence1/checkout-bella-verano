@@ -40,3 +40,6 @@ use the editor.
 - Keep gateway administration in the password-only /painel module; verify the encrypted session and request origin in every management mutation, because a hidden page is not an authorization boundary.
 - Resolve the gateway per checkout from Cloud settings before creating a charge, and persist the original provider with each new transaction before returning it; never reroute existing Pix when settings change, and keep POST creation single-attempt until provider idempotency is documented.
 - Keep sale reporting independent of the open payment page: the `pix-sales-catch-up` App Workflow re-checks unreported orders with the provider, because the buyer may leave before the page sees the payment and the provider webhook may not be registered.
+
+- Persist original attribution before a non-idempotent charge request and link the gateway registry to that order; report confirmed statuses through private per-order event records with database leases and durable workflow retries, so external outages and closed browsers do not lose sales.
+- Authenticate Pagap webhooks with HMAC-SHA256 over timestamp and raw body, persist minimal receipts before acknowledging, and verify against the original provider in a workflow; raw webhook status and browser state never authorize payment.
