@@ -324,10 +324,12 @@ html body #checkout .source-shipping-option > strong.source-free-text { color: v
 
 .pedido-store-avatar {
   display: block;
-  width: 86px;
-  height: 36px;
+  width: 48px;
+  height: 48px;
+  padding: 5px;
   flex-shrink: 0;
-  border-radius: 4px;
+  border-radius: 50%;
+  background: #fff;
   object-fit: contain;
 }
 
@@ -364,7 +366,7 @@ html body #checkout .source-shipping-option > strong.source-free-text { color: v
 @media (max-width: 380px) {
   .pedido-header { gap: 6px; padding: 8px; }
   .pedido-store { gap: 5px; }
-  .pedido-store-avatar { width: 64px; height: 30px; }
+  .pedido-store-avatar { width: 40px; height: 40px; padding: 4px; }
   .pedido-store-name b { font-size: 12px; }
   .pedido-store-name small { font-size: 9px; }
   .pedido-secure { gap: 4px; font-size: 8px; }
