@@ -1,0 +1,47 @@
+{
+  "manifestVersion": 1,
+  "sdkVersion": "1.2.0",
+  "workflowId": "pagap-webhook",
+  "description": "Confere um aviso assinado da Pagap e informa a venda à UTMify.",
+  "workflowVersion": "v1",
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+      "receiptId": {
+        "format": "uuid",
+        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+        "type": "string"
+      }
+    },
+    "required": [
+      "receiptId"
+    ],
+    "type": "object"
+  },
+  "triggers": [],
+  "graph": {
+    "source": "inferred",
+    "scope": "handler",
+    "complete": true,
+    "nodes": [
+      {
+        "id": "node-0",
+        "label": "Confirmar aviso na Pagap",
+        "step": {
+          "stepId": "verify-and-report",
+          "description": "Consulta a transação na Pagap, registra seu estado real e envia as campanhas salvas à UTMify, sem depender do comprador.",
+          "executionPolicy": {
+            "maxAttempts": 12,
+            "retryBackoffStrategy": "WORKFLOW_MANIFEST_RETRY_BACKOFF_STRATEGY_V1_EXPONENTIAL",
+            "retryBaseMs": 30000,
+            "hasCustomShouldRetry": false
+          }
+        }
+      }
+    ],
+    "edges": [],
+    "diagnostics": []
+  },
+  "current": true,
+  "routePath": "/api/workflows"
+}

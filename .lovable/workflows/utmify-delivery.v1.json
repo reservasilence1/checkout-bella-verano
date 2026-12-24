@@ -1,0 +1,47 @@
+{
+  "manifestVersion": 1,
+  "sdkVersion": "1.2.0",
+  "workflowId": "utmify-delivery",
+  "description": "Reenvia o estado confirmado de um pedido à UTMify sem depender do navegador.",
+  "workflowVersion": "v1",
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+      "orderId": {
+        "format": "uuid",
+        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+        "type": "string"
+      }
+    },
+    "required": [
+      "orderId"
+    ],
+    "type": "object"
+  },
+  "triggers": [],
+  "graph": {
+    "source": "inferred",
+    "scope": "handler",
+    "complete": true,
+    "nodes": [
+      {
+        "id": "node-0",
+        "label": "Enviar pedido à UTMify",
+        "step": {
+          "stepId": "deliver-order-status",
+          "description": "Envia o estado confirmado e as campanhas originais. Reenvia após falhas; nunca cria ou aprova pagamentos.",
+          "executionPolicy": {
+            "maxAttempts": 12,
+            "retryBackoffStrategy": "WORKFLOW_MANIFEST_RETRY_BACKOFF_STRATEGY_V1_EXPONENTIAL",
+            "retryBaseMs": 30000,
+            "hasCustomShouldRetry": false
+          }
+        }
+      }
+    ],
+    "edges": [],
+    "diagnostics": []
+  },
+  "current": true,
+  "routePath": "/api/workflows"
+}
