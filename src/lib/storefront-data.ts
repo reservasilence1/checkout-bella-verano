@@ -19,7 +19,7 @@ export const HELMET_PRICE = 0;
 export const MAIN_PRODUCT_NAME = "Climatizador Ventisol 5 em 1 CLIN16 Pro 3 Velocidades 16L 130W - Cinza";
 // Prices set by the owner on 24/12/2026. Zero would mean unconfigured and is rejected at payment.
 export const KITS: Kit[] = [
-  {id:"kit1",qty:1,title:MAIN_PRODUCT_NAME,headline:MAIN_PRODUCT_NAME,unitsLabel:"Voltagem 127V",pickerLabel:"Voltagem 127V",subtitle:"Voltagem 127V",badge:"",badgeTone:"try",price:98.53,compare:370.4,image:cooler127.url,note:"Climatizador Ventisol 5 em 1",dosers:1,spec:"16L · 130W · 3 velocidades",volume:"Voltagem 127V"},
+  {id:"kit1",qty:1,title:MAIN_PRODUCT_NAME,headline:MAIN_PRODUCT_NAME,unitsLabel:"Voltagem 127V",pickerLabel:"Voltagem 127V",subtitle:"Voltagem 127V",badge:"",badgeTone:"try",price:98.92,compare:370.4,image:cooler127.url,note:"Climatizador Ventisol 5 em 1",dosers:1,spec:"16L · 130W · 3 velocidades",volume:"Voltagem 127V"},
   {id:"kit2",qty:1,title:MAIN_PRODUCT_NAME,headline:MAIN_PRODUCT_NAME,unitsLabel:"Voltagem 220V",pickerLabel:"Voltagem 220V",subtitle:"Voltagem 220V",badge:"",badgeTone:"try",price:129.61,compare:558.99,image:cooler220.url,note:"Climatizador Ventisol 5 em 1",dosers:1,spec:"16L · 130W · 3 velocidades",volume:"Voltagem 220V"},
 ];
 export const SHOP: Product[] = [
@@ -34,7 +34,7 @@ export interface OrderItem { produto_id:number; modelo:string; tamanho:string; c
 
 /** Products accepted in the store's `itens` URL payload. Prices never come from the URL. */
 export const EXTERNAL_PRODUCTS: ExternalProduct[] = [
-  {produto_id:4000,modelo:`${MAIN_PRODUCT_NAME} — Voltagem 127V`,price:98.53,compare:370.4,tamanhos:["Único"],cor:"Branco e Cinza",image:cooler127.url},
+  {produto_id:4000,modelo:`${MAIN_PRODUCT_NAME} — Voltagem 127V`,price:98.92,compare:370.4,tamanhos:["Único"],cor:"Branco e Cinza",image:cooler127.url},
   {produto_id:4001,modelo:`${MAIN_PRODUCT_NAME} — Voltagem 220V`,price:129.61,compare:558.99,tamanhos:["Único"],cor:"Branco e Cinza",image:cooler220.url},
   {produto_id:5000,modelo:"Mochila Térmica 20L Impermeável Conservação 16 Horas",price:58.93,compare:139.8,tamanhos:["Único"],cor:"Conforme imagem",image:backpack.url},
   {produto_id:5001,modelo:"Cadeira de Praia Alta Botafogo Lar & Lazer CAD0047 Alumínio",price:49.68,compare:78.9,tamanhos:["Único"],cor:"Conforme imagem",image:beachChair.url},
