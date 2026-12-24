@@ -130,7 +130,7 @@ import { KITS, SHOP, SHIPPING, kitFromSearch, catalogPrice, couponDiscount, mone
 const STORE_HOME_URL = "https://asxcapacetes.site/asx";
 
 export const Route = createFileRoute("/")({
- head:()=>({meta:[{title:"ASX Capacetes | Checkout"},{name:"description",content:"Escolha a voltagem do climatizador Ventisol e complete seu pedido."},{property:"og:title",content:"ASX Capacetes | Checkout"},{property:"og:description",content:"Escolha a voltagem do climatizador Ventisol e complete seu pedido."},{property:"og:type",content:"website"},{name:"twitter:card",content:"summary_large_image"}],links:[{rel:"stylesheet",href:"https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"}]}),
+ head:()=>({meta:[{title:"Ventisol | Checkout"},{name:"description",content:"Escolha a voltagem do climatizador Ventisol e complete seu pedido."},{property:"og:title",content:"Ventisol | Checkout"},{property:"og:description",content:"Escolha a voltagem do climatizador Ventisol e complete seu pedido."},{property:"og:type",content:"website"},{name:"twitter:card",content:"summary_large_image"}],links:[{rel:"stylesheet",href:"https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"}]}),
  component:Storefront,
 });
 type Panel = "kit"|"cart"|"checkout"|"chat"|"protect"|"search"|"coupon"|"photo"|null;
@@ -2424,9 +2424,9 @@ function SourceMarkup(){const ctx=useStoreContext();return (<><div id="photo-she
 </svg>
 </Button>
 
-<img src={storeAvatar.url} alt="Logo ASX Capacetes" className="ttc-store-avatar" />
+<img src={storeAvatar.url} alt="Logo Ventisol" className="ttc-store-avatar" />
 
-<span className={"mx-storebrand on-orange"}><span ><b >{"ASX Capacetes"}</b>
+<span className={"mx-storebrand on-orange"}><span ><b >{"Ventisol"}</b>
 <small >{"21.3K vendido(s)"}</small>
 </span>
 </span>
@@ -2547,7 +2547,7 @@ function SourceMarkup(){const ctx=useStoreContext();return (<><div id="photo-she
 <img src="/__l5e/assets-v1/dfbfb703-26ca-4a40-bb6f-c15ffdcf64c5/images--checkout--pix-logo.webp" alt="Pix" />
 </div>
 
-<p className={"copy"}>{"© 2026 ASX Capacetes"}</p>
+<p className={"copy"}>{"© 2026 Ventisol"}</p>
 
 <div className={"ttc-pill"}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path>
 <path d="m9 12 2 2 4-4"></path>
@@ -2685,7 +2685,7 @@ function SourceMarkup(){const ctx=useStoreContext();return (<><div id="photo-she
 <img src="/__l5e/assets-v1/dfbfb703-26ca-4a40-bb6f-c15ffdcf64c5/images--checkout--pix-logo.webp" alt="Pix" />
 </div>
 
-<p className={"copy"}>{"© 2026 ASX Capacetes"}</p>
+<p className={"copy"}>{"© 2026 Ventisol"}</p>
 
 <div className={"ttc-pill"}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path>
 <path d="m9 12 2 2 4-4"></path>
@@ -2813,7 +2813,7 @@ function SourceMarkup(){const ctx=useStoreContext();return (<><div id="photo-she
 <img src="/__l5e/assets-v1/dfbfb703-26ca-4a40-bb6f-c15ffdcf64c5/images--checkout--pix-logo.webp" alt="Pix" />
 </div>
 
-<p className={"copy"}>{"© 2026 ASX Capacetes"}</p>
+<p className={"copy"}>{"© 2026 Ventisol"}</p>
 
 <div className={"ttc-pill"}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path>
 <path d="m9 12 2 2 4-4"></path>

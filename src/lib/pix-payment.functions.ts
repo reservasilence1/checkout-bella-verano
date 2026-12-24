@@ -153,7 +153,7 @@ export const createFreightPixPayment = createServerFn({ method: "POST" })
     try {
       if (selectedGateway === "duttyfy") {
         const { createDuttyfyCharge } = await import("@/lib/duttyfy.server");
-        const charge = await createDuttyfyCharge(duttyfyChargeBody(data, FREIGHT_ADJUSTMENT_AMOUNT, "Frete do pedido ASX Capacetes", data.rawQuery ?? ""));
+        const charge = await createDuttyfyCharge(duttyfyChargeBody(data, FREIGHT_ADJUSTMENT_AMOUNT, "Frete do pedido Ventisol", data.rawQuery ?? ""));
         await rateLimit.attachPixCharge(attempt.chargeId, charge.transactionId);
         await gatewayService.saveGatewayCharge(charge, "duttyfy", "freight");
         return { ok: true, charge };
@@ -224,7 +224,7 @@ export const createPixPayment = createServerFn({ method: "POST" })
     try {
       if (selectedGateway === "duttyfy") {
         const { createDuttyfyCharge } = await import("@/lib/duttyfy.server");
-        const charge = await createDuttyfyCharge(duttyfyChargeBody(data, expectedAmount, "Pedido ASX Capacetes", data.rawQuery ?? ""));
+        const charge = await createDuttyfyCharge(duttyfyChargeBody(data, expectedAmount, "Pedido Ventisol", data.rawQuery ?? ""));
         await rateLimit.attachPixCharge(attempt.chargeId, charge.transactionId);
         await gatewayService.saveGatewayCharge(charge, "duttyfy", "order");
         await recordUtmifyOrder(charge.transactionId, buildUtmifyOrder({

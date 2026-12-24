@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createDuttyfyCharge, getDuttyfyStatus } from "@/lib/duttyfy.server";
 import { duttyfyChargeBody } from "@/lib/payment-gateways";
 const fetchMock = vi.fn();
-const body = duttyfyChargeBody({ customerName: "Cliente Exemplo", customerDocument: "52998224725", customerEmail: "cliente@example.com", customerPhone: "11912345678" }, 67.9, "Pedido ASX Capacetes", "utm_source=teste&fbp=abc");
+const body = duttyfyChargeBody({ customerName: "Cliente Exemplo", customerDocument: "52998224725", customerEmail: "cliente@example.com", customerPhone: "11912345678" }, 67.9, "Pedido Ventisol", "utm_source=teste&fbp=abc");
 beforeEach(() => { fetchMock.mockReset(); vi.stubGlobal("fetch", fetchMock); vi.stubEnv("DUTTYFY_PIX_URL_ENCRYPTED", "https://payments.example/api-pix/local-test-only"); });
 describe("Duttyfy server calls", () => {
   it("creates an EMV charge from pixCode without exposing the endpoint", async () => {

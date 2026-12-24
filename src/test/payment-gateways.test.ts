@@ -19,9 +19,9 @@ describe("Independent gateway selection", () => {
 describe("Duttyfy payment contract", () => {
   it("sends cents, digit-only payer data, and the complete raw query unchanged", () => {
     const raw = "utm_source=FB&fbp=fb.1.123&checkouturl=https%3A%2F%2Fcheckout.example&custom=a%2Bb&itens=%5B%5D";
-    expect(duttyfyChargeBody(customer, 67.9, "Pedido ASX Capacetes", raw)).toEqual({
+    expect(duttyfyChargeBody(customer, 67.9, "Pedido Ventisol", raw)).toEqual({
       amount: 6790, customer: { name: customer.customerName, document: "52998224725", email: customer.customerEmail, phone: "11912345678" },
-      item: { title: "Pedido ASX Capacetes", price: 6790, quantity: 1 }, paymentMethod: "PIX", utm: raw,
+      item: { title: "Pedido Ventisol", price: 6790, quantity: 1 }, paymentMethod: "PIX", utm: raw,
     });
   });
   it("rejects invalid phones before calling the gateway", () => {

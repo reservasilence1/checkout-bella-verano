@@ -4,10 +4,10 @@ import { Storefront } from "./index";
 export const Route = createFileRoute("/asx")({
   head: () => ({
     meta: [
-      { title: "ASX Capacetes | Checkout" },
-      { name: "description", content: "Confira os capacetes ASX da ASX Capacetes." },
-      { property: "og:title", content: "ASX Capacetes | Checkout" },
-      { property: "og:description", content: "Confira os capacetes ASX da ASX Capacetes." },
+      { title: "Ventisol | Checkout" },
+      { name: "description", content: "Confira os capacetes ASX da Ventisol." },
+      { property: "og:title", content: "Ventisol | Checkout" },
+      { property: "og:description", content: "Confira os capacetes ASX da Ventisol." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

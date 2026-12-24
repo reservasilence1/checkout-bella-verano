@@ -12,10 +12,10 @@ import type { CheckoutKey, PaymentGateway } from "@/lib/payment-gateways";
 const PANEL_KEY = ["gateway-panel"];
 export const Route = createFileRoute("/painel")({
   head: () => ({ meta: [
-    { title: "Painel de gateways | ASX Capacetes" },
-    { name: "description", content: "Painel privado de configuração dos pagamentos ASX Capacetes." },
+    { title: "Painel de gateways | Ventisol" },
+    { name: "description", content: "Painel privado de configuração dos pagamentos Ventisol." },
     { name: "robots", content: "noindex, nofollow" },
-    { property: "og:title", content: "Painel de gateways | ASX Capacetes" },
+    { property: "og:title", content: "Painel de gateways | Ventisol" },
     { property: "og:description", content: "Administração privada dos gateways de pagamento." },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
   ] }),
@@ -53,7 +53,7 @@ function GatewayPanel() {
   const state = panel.data;
   return <main className="min-h-screen bg-muted/40 text-foreground">
     <header className="border-b border-border bg-card"><div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-5 py-5">
-      <div><p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">ASX Capacetes</p><p className="mt-1 font-semibold">Central de pagamentos</p></div>
+      <div><p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">Ventisol</p><p className="mt-1 font-semibold">Central de pagamentos</p></div>
       {state?.unlocked ? <Button variant="outline" disabled={busy} onClick={() => signOut.mutate({})}><LogOut />Sair</Button> : <LockKeyhole className="size-5 text-muted-foreground" aria-hidden="true" />}
     </div></header>
     <div className="mx-auto max-w-5xl px-5 py-10 sm:py-14">

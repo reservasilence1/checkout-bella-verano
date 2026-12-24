@@ -18,10 +18,10 @@ import { money } from "@/lib/storefront-data";
 
 export const Route = createFileRoute("/pedido")({
   head: () => ({ meta: [
-    { title: "Seu pedido | ASX Capacetes" },
-    { name: "description", content: "Confira os dados do seu pedido na ASX Capacetes." },
-    { property: "og:title", content: "Seu pedido | ASX Capacetes" },
-    { property: "og:description", content: "Confira os dados do seu pedido na ASX Capacetes." },
+    { title: "Seu pedido | Ventisol" },
+    { name: "description", content: "Confira os dados do seu pedido na Ventisol." },
+    { property: "og:title", content: "Seu pedido | Ventisol" },
+    { property: "og:description", content: "Confira os dados do seu pedido na Ventisol." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary_large_image" },
   ] }),
@@ -224,9 +224,9 @@ function PedidoPage() {
         {/* Same header as the main checkout, without the back arrow. */}
         <header className="pedido-header">
           <div className="pedido-store">
-            <img className="pedido-store-avatar" src={storeAvatar.url} alt="Logo ASX Capacetes" />
+            <img className="pedido-store-avatar" src={storeAvatar.url} alt="Logo Ventisol" />
             <span className="pedido-store-name">
-              <b>ASX Capacetes</b>
+              <b>Ventisol</b>
               <small>21.3K vendido(s)</small>
             </span>
             <img className="pedido-seal" src={VERIFIED_SEAL_URL} alt="Verificado" width="15" height="15" />
