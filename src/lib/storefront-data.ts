@@ -20,7 +20,7 @@ export const MAIN_PRODUCT_NAME = "Climatizador Ventisol 5 em 1 CLIN16 Pro 3 Velo
 // Prices set by the owner on 24/12/2026. Zero would mean unconfigured and is rejected at payment.
 export const KITS: Kit[] = [
   {id:"kit1",qty:1,title:MAIN_PRODUCT_NAME,headline:MAIN_PRODUCT_NAME,unitsLabel:"Voltagem 127V",pickerLabel:"Voltagem 127V",subtitle:"Voltagem 127V",badge:"",badgeTone:"try",price:98.53,compare:370.4,image:cooler127.url,note:"Climatizador Ventisol 5 em 1",dosers:1,spec:"16L · 130W · 3 velocidades",volume:"Voltagem 127V"},
-  {id:"kit2",qty:1,title:MAIN_PRODUCT_NAME,headline:MAIN_PRODUCT_NAME,unitsLabel:"Voltagem 220V",pickerLabel:"Voltagem 220V",subtitle:"Voltagem 220V",badge:"",badgeTone:"try",price:129.61,compare:370.4,image:cooler220.url,note:"Climatizador Ventisol 5 em 1",dosers:1,spec:"16L · 130W · 3 velocidades",volume:"Voltagem 220V"},
+  {id:"kit2",qty:1,title:MAIN_PRODUCT_NAME,headline:MAIN_PRODUCT_NAME,unitsLabel:"Voltagem 220V",pickerLabel:"Voltagem 220V",subtitle:"Voltagem 220V",badge:"",badgeTone:"try",price:129.61,compare:558.99,image:cooler220.url,note:"Climatizador Ventisol 5 em 1",dosers:1,spec:"16L · 130W · 3 velocidades",volume:"Voltagem 220V"},
 ];
 export const SHOP: Product[] = [
   {id:"ventilador-mondial",group:"order-bump",cat:"casa",name:"Ventilador MONDIAL 140W Super Turbo 8 Pás Preto 140W 11V 40cm",price:89.52,compare:209.98,image:mondial.url,rating:"",sold:""},
@@ -29,17 +29,17 @@ export const SHOP: Product[] = [
   {id:"lavadora-vonder",group:"order-bump",cat:"casa",name:"Lavadora De Alta Pressão Vonder 1400w Lav 1600 Amarelo 127 V",price:129.82,compare:335.89,image:washer.url,rating:"",sold:""},
 ];
 
-export interface ExternalProduct { produto_id:number; modelo:string; price:number; tamanhos:readonly string[]; cor:string; image:string }
-export interface OrderItem { produto_id:number; modelo:string; tamanho:string; cor:string; quantidade:number; image:string; price:number }
+export interface ExternalProduct { produto_id:number; modelo:string; price:number; compare?:number; tamanhos:readonly string[]; cor:string; image:string }
+export interface OrderItem { produto_id:number; modelo:string; tamanho:string; cor:string; quantidade:number; image:string; price:number; compare?:number }
 
 /** Products accepted in the store's `itens` URL payload. Prices never come from the URL. */
 export const EXTERNAL_PRODUCTS: ExternalProduct[] = [
-  {produto_id:4000,modelo:`${MAIN_PRODUCT_NAME} — Voltagem 127V`,price:98.53,tamanhos:["Único"],cor:"Branco e Cinza",image:cooler127.url},
-  {produto_id:4001,modelo:`${MAIN_PRODUCT_NAME} — Voltagem 220V`,price:129.61,tamanhos:["Único"],cor:"Branco e Cinza",image:cooler220.url},
-  {produto_id:5000,modelo:"Mochila Térmica 20L Impermeável Conservação 16 Horas",price:58.93,tamanhos:["Único"],cor:"Conforme imagem",image:backpack.url},
-  {produto_id:5001,modelo:"Cadeira de Praia Alta Botafogo Lar & Lazer CAD0047 Alumínio",price:49.68,tamanhos:["Único"],cor:"Conforme imagem",image:beachChair.url},
-  {produto_id:5002,modelo:"Chinelo Havaianas Tradicional com Bandeira do Brasil",price:24.89,tamanhos:["37/38","39/40","41/42","43/44"],cor:"Conforme imagem",image:flipFlops.url},
-  {produto_id:5003,modelo:"Caixa De Som JBL Boombox 4 Bluetooth Som 210w",price:186.92,tamanhos:["Único"],cor:"Conforme imagem",image:speaker.url},
+  {produto_id:4000,modelo:`${MAIN_PRODUCT_NAME} — Voltagem 127V`,price:98.53,compare:370.4,tamanhos:["Único"],cor:"Branco e Cinza",image:cooler127.url},
+  {produto_id:4001,modelo:`${MAIN_PRODUCT_NAME} — Voltagem 220V`,price:129.61,compare:558.99,tamanhos:["Único"],cor:"Branco e Cinza",image:cooler220.url},
+  {produto_id:5000,modelo:"Mochila Térmica 20L Impermeável Conservação 16 Horas",price:58.93,compare:139.8,tamanhos:["Único"],cor:"Conforme imagem",image:backpack.url},
+  {produto_id:5001,modelo:"Cadeira de Praia Alta Botafogo Lar & Lazer CAD0047 Alumínio",price:49.68,compare:78.9,tamanhos:["Único"],cor:"Conforme imagem",image:beachChair.url},
+  {produto_id:5002,modelo:"Chinelo Havaianas Tradicional com Bandeira do Brasil",price:24.89,compare:59.9,tamanhos:["37/38","39/40","41/42","43/44"],cor:"Conforme imagem",image:flipFlops.url},
+  {produto_id:5003,modelo:"Caixa De Som JBL Boombox 4 Bluetooth Som 210w",price:186.92,compare:729.9,tamanhos:["Único"],cor:"Conforme imagem",image:speaker.url},
   {produto_id:2000,modelo:"Ventilador De Teto LED 120w 52cm/e27 Forte Silencioso Bivolt — Versão 120W",price:31.86,tamanhos:["Único"],cor:"Branco",image:fan120.url},
   {produto_id:2001,modelo:"Ventilador De Teto LED 120w 52cm/e27 Forte Silencioso Bivolt — Versão 62W",price:24.93,tamanhos:["Único"],cor:"Branco",image:fan62.url},
   {produto_id:2002,modelo:"Ventilador De Teto LED 120w 52cm/e27 Forte Silencioso Bivolt — 2 Ventilador 120W",price:48.92,tamanhos:["Único"],cor:"Branco",image:fan120.url},
@@ -69,7 +69,7 @@ export function parseOrderItems(value:string|null):OrderItem[] {
     const quantidade=item["quantidade"];
     if(typeof quantidade!=="number"||!Number.isInteger(quantidade)||quantidade<1||quantidade>20)throw new Error("Quantidade inválida.");
     const cor=typeof item["cor"]==="string"&&item["cor"].trim()?item["cor"].trim().slice(0,80):product.cor;
-    return {produto_id:product.produto_id,modelo:product.modelo,tamanho,cor,quantidade,image:product.image,price:product.price};
+    return {produto_id:product.produto_id,modelo:product.modelo,tamanho,cor,quantidade,image:product.image,price:product.price,...(product.compare!==undefined?{compare:product.compare}:{})};
   });
 }
 

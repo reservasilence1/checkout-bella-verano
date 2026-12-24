@@ -15962,6 +15962,19 @@ body:has(#lightbox:not([hidden])) #buybar {
   display: block;
 }
 
+.source-checkout-item-copy > .source-checkout-prices {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.source-checkout-prices > del {
+  color: var(--source-color-177);
+  font-size: 11px;
+  font-weight: 400;
+}
+
 .source-checkout-item-copy > .source-order-original-price {
   color: var(--source-color-177);
   margin-top: 3px;

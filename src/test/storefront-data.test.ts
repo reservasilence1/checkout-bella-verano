@@ -3,7 +3,7 @@ import { KITS, SHOP, EXTERNAL_PRODUCTS, kitFromSearch, couponDiscount, validCpf 
 
 describe("Imported storefront pricing", () => {
   it("sells the two cooler voltages at the owner prices", () => {
-    expect(KITS.map(k => [k.subtitle, k.compare, k.price])).toEqual([["Voltagem 127V", 370.4, 98.53],["Voltagem 220V", 370.4, 129.61]]);
+    expect(KITS.map(k => [k.subtitle, k.compare, k.price])).toEqual([["Voltagem 127V", 370.4, 98.53],["Voltagem 220V", 558.99, 129.61]]);
     expect(SHOP.map(p=>[p.id,p.compare,p.price])).toEqual([["ventilador-mondial",209.98,89.52],["piscina-inflavel",169.93,68.82],["caixa-termica-primeplas",61.65,31.49],["lavadora-vonder",335.89,129.82]]);
   });
   it("requires the source minimum subtotal for OMO5", () => {
@@ -37,6 +37,11 @@ describe("New cooler catalog photos", () => {
       [4000, 98.53], [4001, 129.61], [5000, 58.93], [5001, 49.68], [5002, 24.89], [5003, 186.92],
       [2000, 31.86], [2001, 24.93], [2002, 48.92], [2003, 69.31],
     ]);
+  });
+  it("keeps the owner original prices in URL carts, ignoring supplied prices", () => {
+    const expected = [[4000,370.4,98.53],[4001,558.99,129.61],[5000,139.8,58.93],[5001,78.9,49.68],[5002,59.9,24.89],[5003,729.9,186.92]];
+    const items = parseOrderItems(JSON.stringify(expected.map(([produto_id]) => ({produto_id,tamanho:produto_id===5002?"39/40":"Único",quantidade:1,compare:1,price:1}))));
+    expect(items.map(item => [item.produto_id,item.compare,item.price])).toEqual(expected);
   });
   it("uses the corresponding photo for each additional product", () => {
     expect(SHOP.map(p=>p.image)).toEqual([
