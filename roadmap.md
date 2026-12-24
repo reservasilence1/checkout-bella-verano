@@ -23,5 +23,9 @@
 # Novo catálogo
 - [x] Associar as seis fotos enviadas ao ventilador e aos quatro adicionais.
 - [x] Substituir catálogo, seleção e resumo; rejeitar produtos antigos.
-- [ ] Verificar seleção, fotos e proteção de valores no computador e celular.
+- [x] Verificar seleção, fotos e proteção de valores no computador e celular.
 - [x] Configurar preços informados das duas versões e dos quatro adicionais.
+
+# Troca dos adicionais
+- [x] Cadastrar Mondial, piscina, caixa térmica e lavadora Vonder com preços e fotos na sequência enviada.
+- [x] Verificar seleção, totais e recusa dos adicionais substituídos, sem gerar cobranças.

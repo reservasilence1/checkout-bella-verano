@@ -48,8 +48,14 @@ describe("Real PIX charge rules", () => {
     expect(()=>calculatePixOrder({...input,extras:[{id:"jaqueta-norisk-tornado",quantity:1}]})).toThrow("indisponível");
   });
   it("adds each extra at its sale price", () => {
-    const extras = [{ id: "talheres-tramontina", quantity: 1 }, { id: "caixa-ferramentas", quantity: 1 }, { id: "guarda-chuva-vivenpro", quantity: 1 }, { id: "kit-whey-creatina", quantity: 1 }];
-    expect(calculatePixOrder({ ...input, extras }).amount).toBe(314.37);
+    const extras = [{ id: "ventilador-mondial", quantity: 1 }, { id: "piscina-inflavel", quantity: 1 }, { id: "caixa-termica-primeplas", quantity: 1 }, { id: "lavadora-vonder", quantity: 1 }];
+    expect(calculatePixOrder({ ...input, extras }).amount).toBe(351.51);
+  });
+  it.each([["ventilador-mondial",89.52],["piscina-inflavel",68.82],["caixa-termica-primeplas",31.49],["lavadora-vonder",129.82]] as const)("charges the configured sale price for %s", (id, price) => {
+    expect(calculatePixOrder({...input,includeKit:false,extras:[{id,quantity:2}]}).amount).toBe(Math.round(price*200)/100);
+  });
+  it.each(["talheres-tramontina","caixa-ferramentas","guarda-chuva-vivenpro","kit-whey-creatina"])("rejects the replaced additional product %s", id => {
+    expect(()=>calculatePixOrder({...input,extras:[{id,quantity:1}]})).toThrow("indisponível");
   });
   it("rejects demonstration text as a real payable PIX payload", () => {
     expect(isPayablePixPayload("DEMONSTRACAO SEM COBRANCA")).toBe(false);

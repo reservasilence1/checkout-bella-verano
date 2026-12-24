@@ -33,6 +33,9 @@ describe("Fan checkout replacement",()=>{
   }
   expect(checkout.textContent).not.toContain("Jaqueta ASX");
   expect(checkout.textContent).not.toContain("Kit Ferramentas 4 em 1");
+  for(const retired of ["Jogo de Talheres Tramontina Búzios","Caixa Sanfonada de Ferramentas 168 Peças","Guarda-chuva Dobrável Vivenpro","Kit Whey Protein 1kg + Creatina Monohidratada 250g Growth"]){
+   expect(checkout.textContent).not.toContain(retired);
+  }
   expect(checkout.querySelector<HTMLButtonElement>("#pay-btn")?.disabled).toBe(false);
  });
  it.each(KITS)("charges only the server price for $subtitle",kit=>{

@@ -1,9 +1,9 @@
 import fan120 from "@/assets/products/ventilador-120w.png.asset.json";
 import fan62 from "@/assets/products/ventilador-62w.png.asset.json";
-import cutlery from "@/assets/products/talheres-tramontina.png.asset.json";
-import toolbox from "@/assets/products/caixa-ferramentas.png.asset.json";
-import umbrella from "@/assets/products/guarda-chuva-vivenpro-preto.png.asset.json";
-import supplements from "@/assets/products/kit-whey-creatina.png.asset.json";
+import mondial from "@/assets/products/ventilador-mondial.png.asset.json";
+import pool from "@/assets/products/piscina-inflavel.png.asset.json";
+import cooler from "@/assets/products/caixa-termica-primeplas.png.asset.json";
+import washer from "@/assets/products/lavadora-vonder.png.asset.json";
 
 export interface Kit { id:string; qty:number; title:string; headline:string; unitsLabel:string; pickerLabel:string; subtitle:string; badge:string; badgeTone:string; price:number; compare:number; image:string; note:string; dosers:number; spec:string; volume:string; featured?:boolean }
 export interface Product { id:string; group:string; cat:string; name:string; price:number; image:string; rating:string; sold:string; flags?:string; pix?:boolean; off?:string; compare?:number }
@@ -17,10 +17,10 @@ export const KITS: Kit[] = [
   {id:"kit2",qty:1,title:FAN_NAME,headline:FAN_NAME,unitsLabel:"Versão 62W",pickerLabel:"Versão 62W",subtitle:"Versão 62W",badge:"",badgeTone:"try",price:24.93,compare:83.1,image:fan62.url,note:"Ventilador de teto com LED",dosers:1,spec:"52cm · E27 · Bivolt",volume:"Versão 62W"},
 ];
 export const SHOP: Product[] = [
-  {id:"talheres-tramontina",group:"order-bump",cat:"casa",name:"Jogo de Talheres Tramontina Búzios",price:66.82,compare:153.94,image:cutlery.url,rating:"",sold:""},
-  {id:"caixa-ferramentas",group:"order-bump",cat:"casa",name:"Caixa Sanfonada de Ferramentas 168 Peças",price:59.43,compare:199.68,image:toolbox.url,rating:"",sold:""},
-  {id:"guarda-chuva-vivenpro",group:"order-bump",cat:"casa",name:"Guarda-chuva Dobrável Vivenpro",price:29.48,compare:68.98,image:umbrella.url,rating:"",sold:""},
-  {id:"kit-whey-creatina",group:"order-bump",cat:"saude",name:"Kit Whey Protein 1kg + Creatina Monohidratada 250g Growth",price:126.78,compare:338.84,image:supplements.url,rating:"",sold:""},
+  {id:"ventilador-mondial",group:"order-bump",cat:"casa",name:"Ventilador MONDIAL 140W Super Turbo 8 Pás Preto 140W 11V 40cm",price:89.52,compare:209.98,image:mondial.url,rating:"",sold:""},
+  {id:"piscina-inflavel",group:"order-bump",cat:"casa",name:"Piscina Inflavel Retangular Até 2330l Com Bomba Eletrica",price:68.82,compare:169.93,image:pool.url,rating:"",sold:""},
+  {id:"caixa-termica-primeplas",group:"order-bump",cat:"casa",name:"Caixa Térmica Primeplas Compact 360 Média 20 Litros Preto",price:31.49,compare:61.65,image:cooler.url,rating:"",sold:""},
+  {id:"lavadora-vonder",group:"order-bump",cat:"casa",name:"Lavadora De Alta Pressão Vonder 1400w Lav 1600 Amarelo 127 V",price:129.82,compare:335.89,image:washer.url,rating:"",sold:""},
 ];
 const compact=(value:string):string=>value.normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
 export function variationImageFor(modelo:string):string|undefined {

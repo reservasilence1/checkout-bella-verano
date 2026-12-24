@@ -4,7 +4,7 @@ import { KITS, SHOP, couponDiscount, validCpf } from "@/lib/storefront-data";
 describe("Imported storefront pricing", () => {
   it("sells the two fan versions at the owner prices", () => {
     expect(KITS.map(k => [k.subtitle, k.compare, k.price])).toEqual([["Versão 120W", 106.2, 31.86],["Versão 62W", 83.1, 24.93]]);
-    expect(SHOP.map(p=>[p.id,p.compare,p.price])).toEqual([["talheres-tramontina",153.94,66.82],["caixa-ferramentas",199.68,59.43],["guarda-chuva-vivenpro",68.98,29.48],["kit-whey-creatina",338.84,126.78]]);
+    expect(SHOP.map(p=>[p.id,p.compare,p.price])).toEqual([["ventilador-mondial",209.98,89.52],["piscina-inflavel",169.93,68.82],["caixa-termica-primeplas",61.65,31.49],["lavadora-vonder",335.89,129.82]]);
   });
   it("requires the source minimum subtotal for OMO5", () => {
     expect(couponDiscount("OMO5", 14.99)).toBe(0);
@@ -34,8 +34,8 @@ describe("New fan catalog photos", () => {
   });
   it("uses the corresponding photo for each additional product", () => {
     expect(SHOP.map(p=>p.image)).toEqual([
-      expect.stringContaining("talheres-tramontina.png"),expect.stringContaining("caixa-ferramentas.png"),
-      expect.stringContaining("guarda-chuva-vivenpro-preto.png"),expect.stringContaining("kit-whey-creatina.png"),
+      expect.stringContaining("ventilador-mondial.png"),expect.stringContaining("piscina-inflavel.png"),
+      expect.stringContaining("caixa-termica-primeplas.png"),expect.stringContaining("lavadora-vonder.png"),
     ]);
   });
 });
