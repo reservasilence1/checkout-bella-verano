@@ -37,3 +37,8 @@
 # Produtos recebidos pela loja
 - [x] Cadastrar IDs 4000–4001, 5000–5003 e 2000–2003, com fotos e preços do documento, e aceitar o parâmetro `itens` com validação no checkout e no pagamento.
 - [x] Verificar o carrinho de exemplo (R$ 179,39), fotos e recusa de IDs/tamanhos inválidos no computador e celular, sem gerar cobranças.
+
+# Rastreamento de vendas
+- [x] Diagnosticar vendas pagas sem registro na UTMify e reenviar a venda `txn_84ae19f9-fcca`.
+- [x] Criar conferência automática por hora das vendas pagas não registradas.
+- [ ] Receber o aviso de pagamento da Pagap no site — aguarda o proprietário cadastrar o endereço de aviso na conta Pagap.
