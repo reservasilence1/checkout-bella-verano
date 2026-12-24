@@ -33,3 +33,7 @@
 # Climatizador Ventisol
 - [x] Substituir o produto principal com voltagens 127V/220V, preço e fotos enviados.
 - [x] Verificar parâmetros, troca de fotos e totais sem gerar cobranças.
+
+# Produtos recebidos pela loja
+- [x] Cadastrar IDs 4000–4001, 5000–5003 e 2000–2003, com fotos e preços do documento, e aceitar o parâmetro `itens` com validação no checkout e no pagamento.
+- [x] Verificar o carrinho de exemplo (R$ 179,39), fotos e recusa de IDs/tamanhos inválidos no computador e celular, sem gerar cobranças.

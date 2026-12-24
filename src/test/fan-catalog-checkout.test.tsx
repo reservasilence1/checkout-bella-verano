@@ -40,6 +40,6 @@ describe("Cooler checkout replacement",()=>{
   expect(checkout.querySelector<HTMLButtonElement>("#pay-btn")?.disabled).toBe(false);
  });
  it.each(KITS)("charges only the server price for $subtitle",kit=>{
-  expect(calculatePixOrder({...input,kitId:kit.id}).amount).toBe(98.53);
+  expect(calculatePixOrder({...input,kitId:kit.id}).amount).toBe(kit.price);
  });
 });

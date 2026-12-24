@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { calculatePixOrder, isPayablePixPayload, providerChargeBody, type PixPaymentInput } from "@/lib/pix-payment";
 
 const input: PixPaymentInput = {
+  orderItems: [],
   helmetItems: [],
   customerName: "Cliente Exemplo",
   customerDocument: "41836295782",
@@ -24,19 +25,21 @@ const input: PixPaymentInput = {
 };
 
 describe("Real PIX charge rules", () => {
-  it("charges R$ 98,53 for the 127V cooler with free shipping", () => {
+  it("charges the configured price for each cooler voltage with free shipping", () => {
     expect(calculatePixOrder(input).amount).toBe(98.53);
-    expect(calculatePixOrder({ ...input, kitId: "kit2" }).amount).toBe(98.53);
+    expect(calculatePixOrder({ ...input, kitId: "kit2" }).amount).toBe(129.61);
   });
 
   it("derives the charge amount from the catalog instead of a browser-supplied total", () => {
     const body = providerChargeBody({ ...input, kitQuantity: 2 }, "https://kitferramenta4.lovable.app");
     expect(body["amount"]).toBe(197.06);
+    expect(providerChargeBody({ ...input, kitId: "kit2", kitQuantity: 2 }, "https://kitferramenta4.lovable.app")["amount"]).toBe(259.22);
     expect(body).not.toHaveProperty("total");
   });
 
   it("applies the PIX7 coupon only through the existing discount rule", () => {
     expect(calculatePixOrder({ ...input, kitQuantity: 2, coupon: "PIX7" }).amount).toBe(190.06);
+    expect(calculatePixOrder({ ...input, kitId: "kit2", kitQuantity: 2, coupon: "PIX7" }).amount).toBe(252.22);
   });
 
   it("includes the selected cooler voltage in payment items", () => {
@@ -56,6 +59,24 @@ describe("Real PIX charge rules", () => {
   });
   it.each(["talheres-tramontina","caixa-ferramentas","guarda-chuva-vivenpro","kit-whey-creatina"])("rejects the replaced additional product %s", id => {
     expect(()=>calculatePixOrder({...input,extras:[{id,quantity:1}]})).toThrow("indisponível");
+  });
+  it("calculates the documented URL cart using catalog prices", () => {
+    const order = calculatePixOrder({ ...input, includeKit: false, orderItems: [
+      { produto_id: 4001, tamanho: "Único", quantidade: 1 },
+      { produto_id: 5002, tamanho: "39/40", quantidade: 2 },
+    ] });
+    expect(order.amount).toBe(179.39);
+    expect(order.items.map(item => [item.name, item.quantity, item.price])).toEqual([
+      ["Climatizador Ventisol 5 em 1 CLIN16 Pro 3 Velocidades 16L 130W - Cinza — Voltagem 220V", 1, 129.61],
+      ["Chinelo Havaianas Tradicional com Bandeira do Brasil — Tamanho 39/40", 2, 24.89],
+    ]);
+  });
+  it.each([3000, 3001, 3002, 3003])("rejects retired URL product %s", produtoId => {
+    expect(() => calculatePixOrder({ ...input, includeKit: false, orderItems: [{ produto_id: produtoId, tamanho: "Único", quantidade: 1 }] })).toThrow("não cadastrado");
+  });
+  it("rejects an invalid size and a duplicated main product path", () => {
+    expect(() => calculatePixOrder({ ...input, includeKit: false, orderItems: [{ produto_id: 5002, tamanho: "35/36", quantidade: 1 }] })).toThrow("Tamanho inválido");
+    expect(() => calculatePixOrder({ ...input, orderItems: [{ produto_id: 4000, tamanho: "Único", quantidade: 1 }] })).toThrow("apenas uma vez");
   });
   it("rejects demonstration text as a real payable PIX payload", () => {
     expect(isPayablePixPayload("DEMONSTRACAO SEM COBRANCA")).toBe(false);

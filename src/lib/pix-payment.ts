@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { KITS, SHOP, SHIPPING, couponDiscount, validCpf } from "@/lib/storefront-data";
+import { KITS, SHOP, SHIPPING, couponDiscount, externalProductById, validCpf } from "@/lib/storefront-data";
 import { trackingSchema } from "@/lib/utmify";
 
 export const FREIGHT_ADJUSTMENT_AMOUNT = 17.82;
@@ -25,6 +25,11 @@ export const pixPaymentInputSchema = z.object({
   kitId: z.string(),
   kitQuantity: z.number().int().min(1).max(100),
   extras: z.array(z.object({ id: z.string(), quantity: z.number().int().min(1).max(100), size: z.enum(["P", "M", "G", "GG"]).optional() })).max(30),
+  orderItems: z.array(z.object({
+    produto_id: z.number().int().positive(),
+    tamanho: z.string().trim().min(1).max(20),
+    quantidade: z.number().int().min(1).max(20),
+  })).max(30).default([]),
   helmetItems: z.array(z.object({
     produto_id: z.number().int().positive(),
     modelo: z.string().trim().min(1).max(120),
@@ -109,10 +114,18 @@ export function calculatePixOrder(input: PixPaymentInput): PixOrderCalculation {
   const shipping = SHIPPING.find((item) => item.id === input.shippingId);
   if (!kit) throw new Error("Produto indisponível.");
   if(input.helmetItems.length||input.bumpSelected) throw new Error("Os produtos anteriores não estão mais disponíveis.");
+  if(input.orderItems.length&&input.includeKit) throw new Error("O produto principal deve ser enviado apenas uma vez.");
   if (!shipping) throw new Error("Entrega indisponível.");
   const seen = new Set<string>();
   const items: PixOrderItem[] = [];
   let subtotal = 0;
+  for (const requested of input.orderItems) {
+    const product = externalProductById(requested.produto_id);
+    if (!product) throw new Error("Produto não cadastrado.");
+    if (!product.tamanhos.includes(requested.tamanho)) throw new Error("Tamanho inválido para o produto.");
+    items.push({ name: requested.tamanho === "Único" ? product.modelo : `${product.modelo} — Tamanho ${requested.tamanho}`, quantity: requested.quantidade, price: product.price });
+    subtotal += product.price * requested.quantidade;
+  }
   if (input.includeKit) {
     if(kit.price<=0) throw new Error("O preço do produto ainda não foi configurado.");
     items.push({ name: `${kit.title} — ${kit.subtitle}`, quantity: input.kitQuantity, price: kit.price });
