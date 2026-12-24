@@ -7,7 +7,7 @@ import { PaymentSteps } from "@/components/payment-steps";
 import { getPixPaymentStatus } from "@/lib/pix-payment.functions";
 import type { PixCharge, PixPaymentStatus } from "@/lib/pix-payment";
 import { money } from "@/lib/storefront-data";
-import brandLogo from "@/assets/branding/asx-helmets-transparent.png.asset.json";
+import brandLogo from "@/assets/branding/ventisol-logo.png.asset.json";
 
 const pixLogo = "/__l5e/assets-v1/dfbfb703-26ca-4a40-bb6f-c15ffdcf64c5/images--checkout--pix-logo.webp";
 const remainingTime = (expiresAt: string): number => Math.max(0, Math.floor((Date.parse(expiresAt) - Date.now()) / 1000));

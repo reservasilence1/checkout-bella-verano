@@ -8982,11 +8982,11 @@ body:has(#checkout:not([hidden])) .product-purchase-bar-module__IK5SXq__bar, bod
 }
 
 #checkout .ttc-brand img.ttc-store-avatar {
-  width: 36px;
+  width: 86px;
   height: 36px;
   flex-shrink: 0;
-  object-fit: cover;
-  border-radius: 50%;
+  object-fit: contain;
+  border-radius: 4px;
   display: block;
 }
 
@@ -16297,7 +16297,7 @@ body:has(#lightbox:not([hidden])) #buybar {
   }
 
   #checkout .ttc-brand img.ttc-store-avatar {
-    width: 30px;
+    width: 64px;
     height: 30px;
   }
 

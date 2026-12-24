@@ -12,7 +12,7 @@ import { FREIGHT_ADJUSTMENT_AMOUNT, type PixCharge, type PixPaymentStatus } from
 import { createFreightPixPayment, getFreightPixPaymentStatus, getPixRateLimit } from "@/lib/pix-payment.functions";
 import { PIX_RATE_LIMIT, PIX_RATE_LIMIT_QUERY_KEY, type PixRateLimitState } from "@/lib/pix-rate-limit";
 import { PixLimitNotice } from "@/components/pix-limit-notice";
-import storeAvatar from "@/assets/branding/asx-logo.png.asset.json";
+import storeAvatar from "@/assets/branding/ventisol-logo.png.asset.json";
 import { lookupCep, type CepAddress } from "@/lib/cep";
 import { money } from "@/lib/storefront-data";
 

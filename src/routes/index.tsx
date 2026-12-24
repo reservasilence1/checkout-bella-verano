@@ -11,7 +11,7 @@ import { PIX_RATE_LIMIT, PIX_RATE_LIMIT_QUERY_KEY, type PixRateLimitState } from
 import { PixLimitNotice } from "@/components/pix-limit-notice";
 import { orderPageUrl, PAID_CEP_STORAGE_KEY } from "@/lib/order-redirect";
 import { pixChargeSchema, validatePixSubmission, type PixCharge, type PixPaymentInput } from "@/lib/pix-payment";
-import storeAvatar from "@/assets/branding/asx-logo.png.asset.json";
+import storeAvatar from "@/assets/branding/ventisol-logo.png.asset.json";
 
 import fullShippingLogo from "@/assets/uploads/36434.jpeg";
 import jadlogShippingLogo from "@/assets/uploads/36435.jpeg";

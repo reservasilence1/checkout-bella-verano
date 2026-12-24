@@ -5,9 +5,9 @@ export const Route = createFileRoute("/asx")({
   head: () => ({
     meta: [
       { title: "Ventisol | Checkout" },
-      { name: "description", content: "Confira os capacetes ASX da Ventisol." },
+      { name: "description", content: "Confira os produtos Ventisol e complete seu pedido." },
       { property: "og:title", content: "Ventisol | Checkout" },
-      { property: "og:description", content: "Confira os capacetes ASX da Ventisol." },
+      { property: "og:description", content: "Confira os produtos Ventisol e complete seu pedido." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
