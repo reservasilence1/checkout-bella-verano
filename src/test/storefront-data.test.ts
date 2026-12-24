@@ -35,7 +35,7 @@ describe("New fan catalog photos", () => {
   it("uses the corresponding photo for each additional product", () => {
     expect(SHOP.map(p=>p.image)).toEqual([
       expect.stringContaining("talheres-tramontina.png"),expect.stringContaining("caixa-ferramentas.png"),
-      expect.stringContaining("guarda-chuva-vivenpro.png"),expect.stringContaining("kit-whey-creatina.png"),
+      expect.stringContaining("guarda-chuva-vivenpro-preto.png"),expect.stringContaining("kit-whey-creatina.png"),
     ]);
   });
 });

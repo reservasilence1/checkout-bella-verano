@@ -2,7 +2,7 @@ import fan120 from "@/assets/products/ventilador-120w.png.asset.json";
 import fan62 from "@/assets/products/ventilador-62w.png.asset.json";
 import cutlery from "@/assets/products/talheres-tramontina.png.asset.json";
 import toolbox from "@/assets/products/caixa-ferramentas.png.asset.json";
-import umbrella from "@/assets/products/guarda-chuva-vivenpro.png.asset.json";
+import umbrella from "@/assets/products/guarda-chuva-vivenpro-preto.png.asset.json";
 import supplements from "@/assets/products/kit-whey-creatina.png.asset.json";
 
 export interface Kit { id:string; qty:number; title:string; headline:string; unitsLabel:string; pickerLabel:string; subtitle:string; badge:string; badgeTone:string; price:number; compare:number; image:string; note:string; dosers:number; spec:string; volume:string; featured?:boolean }
