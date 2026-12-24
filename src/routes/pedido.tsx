@@ -226,10 +226,9 @@ function PedidoPage() {
           <div className="pedido-store">
             <img className="pedido-store-avatar" src={storeAvatar.url} alt="Logo Ventisol" />
             <span className="pedido-store-name">
-              <b>Ventisol</b>
+              <span className="pedido-store-name-line"><b>Ventisol</b><img className="pedido-seal" src={VERIFIED_SEAL_URL} alt="Verificado" width="15" height="15" /></span>
               <small>21.3K vendido(s)</small>
             </span>
-            <img className="pedido-seal" src={VERIFIED_SEAL_URL} alt="Verificado" width="15" height="15" />
           </div>
           <div className="pedido-secure">
             <ShieldCheck size={16} strokeWidth={2} aria-hidden="true" />
